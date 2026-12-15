@@ -78,11 +78,11 @@
 <div class="shots two wide">
 <figure>
   <img src="../media/my-cool-os-boot.webp" width="800" height="600" alt="The teal desktop right after boot: a terminal window reports the framebuffer at 800 by 600, says Welcome to My Cool OS and that persistent storage, ATA and FAT16, loaded. A taskbar with a Start button runs along the bottom." loading="lazy">
-  <figcaption>About 20 seconds after power-on in QEMU: framebuffer up, FAT32 disk mounted, shell waiting.</figcaption>
+  <figcaption>About 20 seconds after power-on in QEMU: framebuffer up, disk mounted, shell waiting. The welcome line still says FAT16, a leftover string from before I moved the disk to FAT32; the serial log shows it mounting FAT32.</figcaption>
 </figure>
 <figure>
   <img src="../media/my-cool-os-shell.png" width="800" height="600" alt="The same desktop after typing help: the shell lists ls, cat, touch, write, mkdir, rmdir, rm -rf, ps, kill, exec and doom." loading="lazy">
-  <figcaption>The shell's own help. Both are real framebuffer captures. The startup banner still says FAT16, but the serial log shows it mounting the FAT32 disk.</figcaption>
+  <figcaption>The shell's own help. Both are real framebuffer captures.</figcaption>
 </figure>
 </div>
 

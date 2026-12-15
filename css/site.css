@@ -251,7 +251,7 @@ tr.me td { font-weight: 700; }
 .tl-panel { display: none; }
 .js .tl .more { overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.45s ease, opacity 0.35s ease; }
 .js .tl > li.open .more { max-height: 40rem; opacity: 1; }
-.js .tl > li.open { background: linear-gradient(90deg, var(--panel) 0, var(--panel) 100%); box-shadow: inset 3px 0 0 var(--accent); }
+.js .tl > li.open { background: var(--panel); box-shadow: inset 3px 0 0 var(--accent); }
 .js .tl > li { padding-left: 0.6rem; padding-right: 0.4rem; margin-inline: -0.6rem -0.4rem; border-radius: 4px; }
 .tl > li:focus-visible { outline-offset: 0; }
 @media (min-width: 1240px) {
@@ -406,3 +406,19 @@ tr.me td { font-weight: 700; }
 .deep .k { margin-bottom: 0.35rem; }
 .deep .d { margin-top: 0; }
 .deep .u { margin: 0.55rem 0 0; padding-top: 0.45rem; border-top: 1px dashed var(--line); color: var(--muted); opacity: 1; }
+
+/* unslop polish: weights 400-600, quiet labels, 4px rhythm */
+b, strong, .note b, .facts b, .item .name, .tl .w b, thead th, tr.me td { font-weight: 600; }
+.log h2, .instrument > h3, .instrument > .i-title, .s-chart .i-title, .feature .more { font-weight: 600; }
+.rail a[aria-current] { font-weight: 600; }
+.rail-h { font-weight: 500; color: var(--muted); }
+h1, h2, h3 { font-weight: 500; }
+.site-name, .rail-name { font-weight: 500; }
+.deep .t { font-weight: 600; font-size: 1rem; }
+.deep a { padding: 20px 0 24px; }
+.deep .k { margin: 4px 0 8px; font-weight: 500; }
+.deep .u { margin: 12px 0 0; padding-top: 8px; }
+.look .tile .cap { padding: 24px 12px 8px; font-weight: 500; }
+.look .mosaic { gap: 12px; }
+.is-index .hero { padding: 96px 0 48px; }
+@media (max-width: 760px) { .is-index .hero { padding: 48px 0 32px; } }

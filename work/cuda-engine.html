@@ -69,7 +69,7 @@
 <article class="prose">
 <p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
 <h1>A CUDA engine for Qwen3.5-9B</h1>
-<p class="lead">I wrote a language-model engine in raw CUDA for one model, Qwen3.5-9B, on one chip: the RTX 4070 Laptop GPU in my laptop, an 8 GB part from early 2023. It decodes <mark>91 tokens a second for one user and 1,100 for 32</mark>, and its output matches a PyTorch reference to a KL divergence of 0.00007.</p>
+<p class="lead">I wrote a language-model engine in raw CUDA for one model, Qwen3.5-9B, on one chip: the RTX 4070 Laptop GPU in my laptop, an 8 GB part from early 2023. It decodes <mark>91 tokens a second for one user and 1,100 for 32</mark>, and its output matches a PyTorch reference to a KL divergence of 0.00007. On GSM8K it scores 83.6%, against 77% for Ollama running the same weights.</p>
 <p>The question behind it: what is the least a laptop GPU has to do to produce a token?</p>
 
 <h2 id="why">Why</h2>
@@ -82,8 +82,8 @@
 <p>No kernel, however clever, beats that for a single user reading one token per pass. There are only two ways past it. Make one read of the weights serve many people at once: if 32 users share a step, the same 5 GB produces 32 tokens. Or make one read check several tokens for the same person. The engine does both.</p>
 
 <h2 id="fast-first-then-right">Fast first, then right</h2>
-<p>The first version, in October, chased speed: FP8 state, 4-bit weights repacked my own way, kernels tuned until the benchmarks looked spectacular. They were measured on synthetic and repacked weights, and on the real checkpoint I couldn't yet trust what it wrote.</p>
-<p>So in December I started again, with a rule: nothing stays unless it matches a PyTorch reference. The rebuilt engine runs the <mark>exact Q4_K_M GGUF weights</mark>, bit for bit the blocks llama.cpp reads, repacked only in layout. Every technique below was checked for divergence before it was kept, and several were rewritten when it showed.</p>
+<p>The first version, in October, chased speed: FP8 state, 4-bit weights repacked my own way, kernels tuned until the benchmarks looked spectacular. They were measured on synthetic and repacked weights, and on the real checkpoint I couldn't yet trust what it wrote. That first version is retired; everything on this page is the rebuilt engine.</p>
+<p>So in December I started again, with a rule: nothing stays unless it matches a PyTorch reference. The rebuilt engine runs the exact Q4_K_M GGUF weights, bit for bit the blocks llama.cpp reads, repacked only in layout. Every technique below was checked for divergence before it was kept, and several were rewritten when it showed.</p>
 
 <div class="instrument wide" data-demo="floor" aria-label="Decode throughput as more users share one read of the weights, with and without speculative decoding">
   <p class="i-title">Share the read</p>
@@ -107,7 +107,7 @@
 <h3>Guess several tokens, check them in one pass</h3>
 <p>Qwen3.5 ships a small draft head (MTP) that guesses the next few tokens. One batched pass checks them all, and acceptance is decided on the GPU. The engine times its graphs for every pair of batch size and guess count, keeps a running average of how often guesses land, and picks the guess count with the most expected tokens per millisecond each round: three guesses for one user, one guess at 32.</p>
 <p>Accepted rows are folded into the DeltaNet state inside the next pass, with no snapshots and no extra pass, which saved 9.5 ms a round at 32 users. The draft head itself is stored at 4 bits, from 313 MB down to 218 MB, with the same acceptance.</p>
-<p>With greedy decoding, the speculative output is <mark>token-identical</mark> to plain decoding at every batch size from 1 to 32.</p>
+<p>With greedy decoding, the speculative output is token-identical to plain decoding at every batch size from 1 to 32.</p>
 
 <h3>Every free megabyte becomes context</h3>
 <p>On an 8 GB card memory is the real budget. The engine builds its graphs, measures what they actually use, and gives everything left except 64 MB to the attention cache. One user gets about 60,000 tokens of context with speculation on, 88,000 without; 32 users share 10,000 with speculation, 38,000 without. An OpenAI-compatible server with continuous batching sits on top.</p>
@@ -123,7 +123,7 @@
   </tbody>
 </table>
 </div>
-<p>Plain decode for one user, 41 tokens a second, is about 80% of the 50 the floor allows. With the draft head it's <mark>91</mark>: past the one-token floor, because one read of the weights now checks several tokens. At 32 users the engine produces <mark>1,100 tokens a second</mark> from one 8 GB laptop GPU. Through the server, with streaming 256-token replies, 32 people get 943 tokens a second between them.</p>
+<p>Plain decode for one user, 41 tokens a second, is about 80% of the 50 the floor allows. With the draft head it's 91: past the one-token floor, because one read of the weights now checks several tokens. At 32 users the engine produces <mark>1,100 tokens a second</mark> from one 8 GB laptop GPU. Through the server, with streaming 256-token replies, 32 people get 943 tokens a second between them.</p>
 <p>Then correctness. On 2,048 tokens of WikiText-2, the engine's next-token distributions sit at a KL divergence of <mark>0.00007</mark> from a PyTorch reference running the same GGUF weights, agreeing on the top token 99.9% of the time. Quantising the original model to Q4_K_M costs about 600 times more than that; the engine adds almost nothing on top.</p>
 <div class="table-scroll wide">
 <table>
@@ -135,7 +135,7 @@
   </tbody>
 </table>
 </div>
-<p>MMLU is identical, as it should be with the same weights. On Ollama's same 100 GSM8K questions the engine scored 83% against Ollama's 77%. It ran its 850 questions in <mark>180 seconds</mark>, about 524 tokens a second; Ollama took 1,368 seconds for 700. Per question that is about 9 times less time, mostly because the engine answers many questions in one batch.</p>
+<p>MMLU is identical, as it should be with the same weights. On Ollama's same 100 GSM8K questions the engine scored 83% against Ollama's 77%. It ran its 850 questions in 180 seconds, about 524 tokens a second; Ollama took 1,368 seconds for 700. Per question that is about 9 times less time, mostly because the engine answers many questions in one batch.</p>
 
 <h2 id="what-s-left">What's left</h2>
 <p>A profile of one 32-user step says where the time goes. The matrix multiplies are about 72% of it and run at about 60% of the weight-bandwidth limit, so a faster 4-bit GEMM is the biggest lever left. The DeltaNet update already runs at memory bandwidth; only a smaller state format would speed it up, and that would change the numbers the model computes. Fusing the small kernels is worth at most 3%.</p>
