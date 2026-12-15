@@ -403,3 +403,6 @@ tr.me td { font-weight: 700; }
 .look .mosaic { gap: 0.8rem; }
 @media (min-width: 960px) { .look .mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; } .look .tile.t-big { grid-column: span 2; grid-row: span 2; } }
 .deep .k mark, .deep .k mark.lit { background: none !important; color: var(--ink); padding: 0; }
+.deep .k { margin-bottom: 0.35rem; }
+.deep .d { margin-top: 0; }
+.deep .u { margin: 0.55rem 0 0; padding-top: 0.45rem; border-top: 1px dashed var(--line); color: var(--muted); opacity: 1; }
