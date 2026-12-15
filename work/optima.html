@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPTIMA, CPU schedulers as kernel programs | Risheendra</title>
+<meta name="description" content="Two Linux CPU schedulers I wrote as sched_ext eBPF programs for a laptop with fast and slow cores: a learning one (scx_rdtai) and OPTIMA, built from algorithms-course ideas, with a paper, proofs and an artifact bundle. VM and bare-metal results side by side.">
+<meta property="og:title" content="OPTIMA, CPU schedulers as kernel programs | Risheendra">
+<meta property="og:description" content="Two Linux CPU schedulers I wrote as sched_ext eBPF programs for a laptop with fast and slow cores: a learning one (scx_rdtai) and OPTIMA, built from algorithms-course ideas, with a paper, proofs and an artifact bundle. VM and bare-metal results side by side.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#the-nagging-observation">The nagging observation</a></li>
+<li><a href="#the-learning-one-came-first">The learning one came first</a></li>
+<li><a href="#optima-from-first-principles">OPTIMA, from first principles</a></li>
+<li><a href="#measuring-it-honestly">Measuring it honestly</a></li>
+<li><a href="#the-paper">The paper</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html" aria-current="page">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#below">Back to the story</a></p>
+<h1>OPTIMA</h1>
+<p class="lead">OPTIMA is my second Linux CPU scheduler, built from three textbook algorithms instead of learning. On my bare laptop, against Linux's default scheduler, it cut the delay of a message between two processes from <mark>1.70 to 1.26 µs</mark> (26% lower), moved 35% more pipe messages a second, and built the Linux kernel in 10.22 s instead of 13.58. Its weak spot is the request tail: 39.74 ms at the 99th percentile, against the default's 26.40.</p>
+<p>It started from one observation: my laptop has four fast cores and eight slow ones, and Linux treats them nearly the same.</p>
+
+<h2 id="the-nagging-observation">The nagging observation</h2>
+<p>The scheduler is the part of the operating system that decides which task runs next, and on which core. My laptop has an AMD Ryzen AI 9 HX 370: 4 Zen 5 cores that boost to 5.16 GHz and 8 Zen 5c cores that stop at 3.29 GHz, 24 threads in all. A fast core does about 1.57 times the work of a slow one in the same millisecond.</p>
+<p>Linux's default scheduler is built around fairness across cores that are mostly alike. So a quick, interactive task, like the one drawing what you type, can land on a slow core while a long compile sits on a fast one. I wanted to know how much that costs, and whether I could do better.</p>
+<p>Since kernel 6.12, Linux lets you do that without rebuilding the kernel. sched_ext loads a scheduler as an eBPF program, which the kernel's verifier checks for safety before it runs. If your scheduler misbehaves or stalls, the kernel throws it out and falls back to the default.</p>
+
+<div class="instrument wide" data-demo="sched" aria-label="Toy: placing short and long tasks on fast and slow cores">
+  <p class="i-title">The idea, as a toy</p>
+  <p class="i-sub">26 short tasks and 8 long jobs on 4 fast and 8 slow cores. Switch the rule and watch where the short ones land. This is a model to show the idea, not my benchmark.</p>
+</div>
+
+<h2 id="the-learning-one-came-first">The learning one came first</h2>
+<p>My first scheduler, <a href="rdtai.html">scx_rdtai</a>, learns from what it measures, and it is the one I care most about. OPTIMA asks the opposite question: how far do you get with no learning at all, only ideas from a textbook?</p>
+
+<h2 id="optima-from-first-principles">OPTIMA, from first principles</h2>
+<p>In October I set the learning aside and went back to the algorithms course I was taking, CS301, Design and Analysis of Algorithms. OPTIMA became my capstone. Three textbook ideas map onto the scheduler's hooks:</p>
+<ol>
+  <li><b>Smith's rule, weighted shortest processing time.</b> In each queue, a task's virtual deadline advances more slowly the heavier its weight, so important short work goes first. Slices are clamped between 500 µs for interactive tasks and 12 ms for batch work.</li>
+  <li><b>A knapsack view of the cores.</b> Fast-core time is worth 1.57 times slow-core time. Which tasks deserve the scarce fast cores? In the kernel this runs as a constant-time threshold rule over weight, average runtime and queue depth, not a full dynamic-programming table, because a scheduler hook can't afford one.</li>
+  <li><b>Branch and bound for preemption.</b> When a real-time task wakes and no core is idle, scan what's running on the fast cores, prune idle, heavier and nearly finished tasks, and preempt the cheapest victim left.</li>
+</ol>
+<p>The biggest single win turned out to be the simplest trick. When a task wakes another and is about to sleep, as in a pipe or a socket ping-pong, OPTIMA hands the woken task to the waker's own core or its hyperthread sibling. The data it needs is still warm in that core's cache.</p>
+
+<h2 id="measuring-it-honestly">Measuring it honestly</h2>
+<p>Scheduler numbers are easy to fool yourself with, so I built an isolated rig first: a QEMU/KVM guest with 12 virtual CPUs pinned one-to-one to 2 fast and 4 slow cores, the host fenced off with cgroups, the L3 cache split with AMD's cache allocation, interrupts steered away, 16 workloads, 3 runs each, energy read from RAPL. Then I ran the same comparison on bare metal across all 24 threads against ten schedulers.</p>
+<p>The two rigs don't agree, and both matter. Here they are side by side, OPTIMA against Linux's default (CFS/EEVDF):</p>
+<div class="instrument wide">
+  <p class="i-title">OPTIMA against the default scheduler</p>
+  <div class="chart" style="height:400px" role="img" aria-label="Pipe latency: VM 16.06 to 2.55 microseconds, bare metal 1.70 to 1.26. Pipe throughput: VM 62,335 to 392,691 messages per second, bare metal 587 thousand to 794 thousand. Kernel compile: VM 3.29 to 6.03 seconds, slower; bare metal 13.58 to 10.22 seconds, faster." data-chart='{"type":"pairs","groups":[{"label":"Pipe latency, VM (lower is better)","delta":"−84%","a":{"value":16.06,"text":"default 16.06 µs"},"b":{"value":2.55,"text":"OPTIMA 2.55 µs"}},{"label":"Pipe latency, bare metal","delta":"−26%","a":{"value":1.70,"text":"default 1.70 µs"},"b":{"value":1.26,"text":"OPTIMA 1.26 µs"}},{"label":"Pipe throughput, VM (higher is better)","delta":"+530%","a":{"value":62335,"text":"default 62,335/s"},"b":{"value":392691,"text":"OPTIMA 392,691/s"}},{"label":"Pipe throughput, bare metal","delta":"+35%","a":{"value":587,"text":"default 587k/s"},"b":{"value":794,"text":"OPTIMA 794k/s"}},{"label":"Kernel compile, VM (lower is better)","delta":"+83% slower","bad":1,"a":{"value":3.29,"text":"default 3.29 s"},"b":{"value":6.03,"text":"OPTIMA 6.03 s"}},{"label":"Kernel compile, bare metal","delta":"−25%","a":{"value":13.58,"text":"default 13.58 s"},"b":{"value":10.22,"text":"OPTIMA 10.22 s"}}]}'></div>
+  <p class="out">In each pair the first bar is the default scheduler and the second is OPTIMA. From the VM and bare-metal reports in the repository.</p>
+</div>
+<p>Where programs talk to each other, OPTIMA wins on both rigs. In the VM it also moved loopback network traffic from 57.6 to 111.5 Gbit/s and cut the worst cyclictest latency spike from 8,383 to 450 µs, with zero audio dropouts against 3.67 for the default. Two caveats belong next to that.</p>
+<p>The VM's default scheduler was unusually slow (16.06 µs against 1.70 on bare metal), which inflates the 84%. And the stock sched_ext schedulers, rusty and rlfifo, get much of the same messaging and audio gain in the VM, so part of the credit belongs to sched_ext and to the wake-up handoff itself.</p>
+<p>Where it loses: in the VM, heavy number-crunching. Kernel compile took 83% longer and sysbench CPU throughput fell 48.5%, and schbench's request tail grew 343%, a bimodal profile I describe in the paper. On bare metal, compile went the other way and got faster, while schbench's wake-up median rose from 3 to 33 µs and its 99th-percentile request latency from 26.40 to 39.74 ms. So the trade-off depends on the machine under it.</p>
+
+<h2 id="the-paper">The paper</h2>
+<p>I wrote OPTIMA up as a 12-page systems paper in USENIX format, with a separate document of proofs for the scheduling model and an artifact bundle so anyone can rebuild the rig and rerun every number. The <a href="https://github.com/rishindra2005/scx_optima">public repository</a> has the bundle and every benchmark report. I'm preparing a workshop submission.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>A learned policy only beats a good rule if it sees something the rule can't, and my six measurements didn't. The simplest idea, keep a woken task near the cache that knows its data, beat both the learning and the cleverer algorithms.</p>
+<p> Measuring on two rigs mattered: the VM's 84% latency cut was real but flattered by a slow baseline, and on bare metal it was 26%. And having two schedulers built on opposite ideas taught me more than either alone: the learning one and the rule-based one each won where the other lost.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="rdtai.html">Earlier: scx_rdtai</a><a href="x402.html">Later: x402-avm</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

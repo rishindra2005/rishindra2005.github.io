@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scx_rdtai, a CPU scheduler that learns | Risheendra</title>
+<meta name="description" content="scx_rdtai is a Linux CPU scheduler I wrote as a sched_ext eBPF program with a Rust learner beside it. It turns six live measurements of every task into a 13-bit state and learns which of three moves works best. Real results, real costs, and a paper in progress.">
+<meta property="og:title" content="scx_rdtai, a CPU scheduler that learns | Risheendra">
+<meta property="og:description" content="scx_rdtai is a Linux CPU scheduler I wrote as a sched_ext eBPF program with a Rust learner beside it. It turns six live measurements of every task into a 13-bit state and learns which of three moves works best. Real results, real costs, and a paper in progress.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#rules-written-in-advance">Rules written in advance</a></li>
+<li><a href="#what-it-sees">What it sees</a></li>
+<li><a href="#what-it-can-do">What it can do</a></li>
+<li><a href="#how-it-learns">How it learns</a></li>
+<li><a href="#from-a-tree-to-a-table">From a tree to a table</a></li>
+<li><a href="#what-it-did">What it did</a></li>
+<li><a href="#what-it-cost">What it cost</a></li>
+<li><a href="#upstream-and-a-companion">Upstream, and a companion</a></li>
+<li><a href="#the-paper">The paper</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html" aria-current="page">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#below">Back to the story</a></p>
+<h1>scx_rdtai</h1>
+<p class="lead">scx_rdtai is a Linux CPU scheduler that learns where each task should run. On my laptop it cut the slowest 1% of server requests to <mark>17.50 ms, against 26.40 ms under Linux's default scheduler</mark> (EEVDF): 34% lower, and the best of the ten schedulers I tested. It pays for that with slower wake-ups: 9.07 ms against the default's 3.48.</p>
+<p>How it works: I gave the scheduler a small table of moves, loaded it into the running kernel, and let it rewrite the table while the machine worked.</p>
+
+<h2 id="rules-written-in-advance">Rules written in advance</h2>
+<p>Every program on a computer takes turns on the processor. The part of the operating system that decides whose turn it is, and on which core, is the scheduler. Linux's default scheduler is a careful set of rules about fairness, written in advance for machines its authors never saw.</p>
+<p>My laptop is one of those machines. Its AMD Ryzen AI 9 HX 370 has 4 fast Zen 5 cores and 8 slower Zen 5c cores, 24 threads in all. The rules don't really know that. So in March 2026 I asked a different question: instead of me writing better rules, could the scheduler watch what happens to each task and work out the rules itself?</p>
+<p>Linux had just made that a safe thing to try. Since kernel 6.12, sched_ext lets you load a whole scheduler as an eBPF program. The kernel's verifier checks the program before it runs, and if it stalls or misbehaves, the kernel throws it out and goes back to the default. I started from scx_rusty, an existing sched_ext scheduler that already balances load across groups of cores, and built the learning on top of it.</p>
+
+<h2 id="what-it-sees">What it sees</h2>
+<p>Each time a task wakes up and needs a core, rdtai measures six things about it. How long it has been waiting. How many cache misses it caused last time, read straight from the CPU's hardware counters. How often it blocks. How long it usually runs, and how long it ran last time. And whether the task that woke it is busy waking others.</p>
+<p>A table can't have a row for every possible number, so each measurement is sorted into a few buckets and the buckets are packed into one 13-bit number. That number is the task's <em>state</em>, and there are 8,192 of them. Try it:</p>
+<div class="instrument wide" data-demo="rdtai" aria-label="Build an rdtai state from six measurements">
+  <p class="i-title">Pack a task into 13 bits</p>
+  <p class="i-sub">The buckets are the ones in the scheduler's code. The move shown is the table's starting policy, before any learning.</p>
+</div>
+
+<h2 id="what-it-can-do">What it can do</h2>
+<p>For every state the table holds one of three moves:</p>
+<ol>
+  <li><b>Keep local.</b> Run the task on the core it last used, where its data is probably still in the cache.</li>
+  <li><b>Migrate.</b> Move it to another core or another group of cores to spread the load.</li>
+  <li><b>Run now.</b> Skip the queue and put it on an idle core straight away.</li>
+</ol>
+<p>Learning means making mistakes, and a scheduler's mistakes are felt by the person at the keyboard. So three rules sit above the table. Any task that has waited more than 20 ms runs now, whatever the table says. A task with a heavy cache-miss count is never migrated, because moving it would throw away the cache it depends on. And tasks with very short runs, the interactive ones, never get a random exploratory move.</p>
+
+<h2 id="how-it-learns">How it learns</h2>
+<p>The split that makes this work is speed. The kernel side has to decide in nanoseconds, so all it does is look up a number in the table. The learning happens slowly, in an ordinary Rust program beside it. In my course slides I called them the muscle and the brain.</p>
+<p>When a task stops running, the kernel side writes down how that move went. The score is a penalty: the time the task spent waiting, plus 200 for every cache miss. Each core keeps its own tally, so no core waits on another to record it.</p>
+<p>Every tuning step, the Rust side collects the tallies for all 8,192 states and 3 moves and updates its estimate of each one: 90% of what it believed before, 10% of the new average. If a different move now looks best for some state, it writes that one change back into the kernel's table.</p>
+<p>At first it tries a random move 5% of the time, and that rate decays by 5% each step down to 0.5%. When the scheduler stops, the learned table is saved to disk, so next time it starts from what it already knows.</p>
+<p>Strictly speaking this is a contextual bandit rather than full Q-learning: it learns how good each move is right now, without looking ahead to what that move leads to. That keeps it simple. A look-ahead would need far more data than a laptop's few minutes of benchmarks can supply.</p>
+
+<h2 id="from-a-tree-to-a-table">From a tree to a table</h2>
+<p>It didn't start as a table. The first version, on 26 March, was a hand-built decision tree stored in a kernel map: is the wait long, is the cache busy, is the burst short, then pick a move. My commit message on the first test run says it plainly: "works but not much improvements".</p>
+<p>A tree only knows the questions I thought to ask. So I replaced it with the state table, and in early April the learner ran end to end. In June I benchmarked it against the other sched_ext schedulers and wrote up where it won and where it lost. In September I acted on the losses: the cache veto on migration, per-core reward tallies, and batched table updates.</p>
+
+<h2 id="what-it-did">What it did</h2>
+<p>In my June runs it was best at the thing users feel most, the slowest requests. In schbench, a benchmark that imitates a server under heavy load, the slowest 0.1% of requests finished in 20.96 ms. The scheduler it grew from, scx_rusty, took 64.70 ms.</p>
+<div class="instrument wide">
+  <p class="i-title">Slowest 0.1% of requests, schbench, June runs</p>
+  <div class="chart" style="height:210px" role="img" aria-label="Request latency at the 99.9th percentile: scx_rdtai 20.96 ms, scx_rustland 45.25 ms, scx_rlfifo 48.19 ms, scx_rusty 64.70 ms. Lower is better." data-chart='{"type":"bars","max":70,"rows":[{"label":"scx_rdtai (mine)","value":20.96,"text":"20.96 ms","hi":1},{"label":"scx_rustland","value":45.248,"text":"45.25 ms"},{"label":"scx_rlfifo","value":48.192,"text":"48.19 ms"},{"label":"scx_rusty, where it started","value":64.704,"text":"64.70 ms","base":1}]}'></div>
+  <p class="out">Lower is better. From my June benchmark report.</p>
+</div>
+<p>The same runs had it moving 121.24 Gbit/s over the loopback network, against 78.23 for rusty, and building the Linux kernel within half a second of the fastest.</p>
+<p>In October I ran a bigger comparison on the bare laptop, all 24 threads, against nine other schedulers including the Linux default. rdtai again had the shortest tail: 17.50 ms at the 99th percentile, against 26.40 ms for the default.</p>
+<div class="instrument wide">
+  <p class="i-title">Slowest 1% of requests, bare metal, ten schedulers</p>
+  <div class="chart" style="height:380px" role="img" aria-label="Request latency at the 99th percentile on bare metal: scx_rdtai 17.5 ms, scx_rusty 24.7, Linux default 26.4, scx_rustland 27.8, scx_rlfifo 34.5, scx_optima 39.7, scx_beerland 42.9, scx_lavd 46.1, scx_bpfland 47.7, scx_flash 52.8." data-chart='{"type":"bars","max":55,"rows":[{"label":"scx_rdtai (mine)","value":17.504,"text":"17.50 ms","hi":1},{"label":"scx_rusty","value":24.736,"text":"24.74 ms"},{"label":"Linux default (EEVDF)","value":26.4,"text":"26.40 ms","base":1},{"label":"scx_rustland","value":27.808,"text":"27.81 ms"},{"label":"scx_rlfifo","value":34.496,"text":"34.50 ms"},{"label":"scx_optima (also mine)","value":39.744,"text":"39.74 ms"},{"label":"scx_beerland","value":42.944,"text":"42.94 ms"},{"label":"scx_lavd","value":46.144,"text":"46.14 ms"},{"label":"scx_bpfland","value":47.68,"text":"47.68 ms"},{"label":"scx_flash","value":52.8,"text":"52.80 ms"}]}'></div>
+  <p class="out">Lower is better. From my October bare-metal benchmark report.</p>
+</div>
+
+<h2 id="what-it-cost">What it cost</h2>
+<p>rdtai pays for its short request tail in three places.</p>
+<p>First, wake-ups. In the June runs the slowest 1% of wake-ups took 7.96 ms, where the plain FIFO scheduler took 1.99. On bare metal it was 9.07 ms against the default's 3.48. My reading of it: the table learns to hold back minor background threads so the busy ones keep running, and the held-back threads notice.</p>
+<p>Second, the cache. In June it had the highest cache-miss rate of the four, 20.71% against 13.45% for FIFO, because the migrate move was too eager. That's what the September cache veto was for, and on bare metal in October its rate was down to 12.82%, below the default's 14.12%.</p>
+<p>Third, very short jobs. Measuring and looking up every decision has a cost, and for tiny Redis lookups the median went from 0.079 ms under rustland to 0.215 ms. On bare metal, hackbench, which is almost nothing but short messages, took 0.289 s against the default's 0.144.</p>
+
+<h2 id="upstream-and-a-companion">Upstream, and a companion</h2>
+<p>I offered rdtai to the sched_ext project as a pull request. The maintainer closed it within hours and asked for what kernel projects expect: a series of small, descriptive commits, each with a clear plan and motivation. That was fair, and it changed how I write commits.</p>
+<p>In October I tried the opposite approach for my algorithms course: no learning at all, just three textbook algorithms mapped onto the same hooks. That became <a href="optima.html">OPTIMA</a>. The two turned out to be good at different things. OPTIMA is the one to pick for programs that talk to each other through pipes. rdtai is the one that protects the slowest requests.</p>
+
+<h2 id="the-paper">The paper</h2>
+<p>scx_rdtai was also my operating-systems course project, which I presented with my group. I'm now writing a paper on it: the state design, the safety rules, and an honest account of the trade-off between request tails and wake-up tails. The code is in <a href="https://github.com/rishindra2005/scx/tree/DAA">my fork of the sched_ext schedulers</a>.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>A learner is only as good as what it can see. The six measurements decide everything, and a cache-miss counter turned out to be worth more than any clever update rule. The three safety rules are what made it acceptable to experiment on the laptop I type on. And I report both sides: the same scheduler had the best request tail and one of the worst wake-up tails in the same table.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="my-cool-os.html">Earlier: my_cool_os</a><a href="optima.html">Later: OPTIMA</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

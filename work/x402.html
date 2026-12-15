@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>x402-avm, pay-per-call tools for agents | Risheendra</title>
+<meta name="description" content="Open-source SDKs that let software agents pay per API call or MCP tool on Algorand over HTTP 402, charged only when the tool works. Three published packages, a 64-tool demo marketplace and 129 pages of docs.">
+<meta property="og:title" content="x402-avm, pay-per-call tools for agents | Risheendra">
+<meta property="og:description" content="Open-source SDKs that let software agents pay per API call or MCP tool on Algorand over HTTP 402, charged only when the tool works. Three published packages, a 64-tool demo marketplace and 129 pages of docs.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#an-error-code-from-the-nineties">An error code from the nineties</a></li>
+<li><a href="#how-a-payment-works">How a payment works</a></li>
+<li><a href="#what-i-built">What I built</a></li>
+<li><a href="#shipping-it-properly">Shipping it properly</a></li>
+<li><a href="#where-it-stands">Where it stands</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html" aria-current="page">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#now">Back to the story</a></p>
+<h1>x402-avm</h1>
+<p class="lead">x402-avm lets a program pay for an API call inside the request itself, on Algorand. It is charged only if the tool works. I published three open-source packages on PyPI and npm, built a demo shop of 64 paid tools, and wrote 129 pages of docs.</p>
+<p>The problem: a person can pay for an API by the call, but a program can't fill in a sign-up form, and a tool worth a tenth of a cent can't go through card networks.</p>
+
+<h2 id="an-error-code-from-the-nineties">An error code from the nineties</h2>
+<p>HTTP has had a status code for this since the 1990s: <code>402 Payment Required</code>, reserved for future use and almost never used. Coinbase's x402 protocol finally gives it a meaning. A server answers a request with 402 and a price; the client pays and retries in the same exchange. No account, no card, no API key.</p>
+<p>That's exactly what software agents need, and the official SDK didn't cover Algorand, where a payment settles in seconds for a fraction of a cent. I started a private prototype on 31 July 2026 with a question that sounded simple: if an agent pays for a tool, what happens when the tool fails? My answer became the rule the whole project is built around. <mark>The buyer is never charged for a failure.</mark></p>
+
+<h2 id="how-a-payment-works">How a payment works</h2>
+<p>The agent signs a payment but doesn't send it to the chain. It's a two-transaction atomic group: the payment itself, and a separate fee transaction the server signs later, so a buyer holding only USDC can still pay.</p>
+<p>The server checks the signed group by simulating it against an Algorand node, runs the tool, and submits the group only if the tool succeeded. If the tool fails, the reservation is released and no transaction ever exists, so there's nothing to refund. Each signed payment's SHA-256 is reserved, so the same group can't buy two calls.</p>
+<div class="instrument wide" data-demo="x402" aria-label="Step through an x402 payment">
+  <p class="i-title">Step through a call</p>
+  <p class="i-sub">Then press "Make the tool fail" and run it again.</p>
+</div>
+
+<h2 id="what-i-built">What I built</h2>
+<ul>
+  <li><b><a href="https://pypi.org/project/ai-economy-sdk/">ai-economy-sdk</a></b> (Python, MIT, 0.5.1): wraps a FastMCP server so every tool carries a price, with the charge-on-success middleware, a paying client, prepaid passes, identity proofs and spending controls, over Streamable HTTP and SSE.</li>
+  <li><b>x402-avm-js</b> (TypeScript, MIT, 0.4.1): a payer for browser wallets and Node, with a default spending cap.</li>
+  <li><b>x402-algorand</b> (Python, Apache-2.0, 0.3.0): the Algorand scheme as a plug-in for the official x402 SDK. It's a modified copy of GoPlausible's x402-avm 2.0.2, itself derived from Coinbase's x402, and its NOTICE says so and lists my changes: native ALGO payments, multisig and logic-signature payments, CAIP-2 network ids, a genesis check, and more.</li>
+  <li><b>A demo marketplace:</b> 64 paid tools from four simulated vendors behind one gateway, with a React storefront, running on a local Algorand network.</li>
+  <li><b>Examples and a 129-page documentation site</b>, searchable, with an llms.txt for machines.</li>
+</ul>
+<aside class="note"><p>The protocol and its "exact" scheme belong to Coinbase and the x402 Foundation. The base of the Algorand scheme is GoPlausible's. The charge-only-on-success gate, the MCP SDK, the JS payer, the marketplace and the docs are mine.</p></aside>
+
+<figure class="wide">
+  <video controls preload="none" playsinline poster="../media/x402-demo-poster.jpg" width="1280" height="720"><source src="../media/x402-demo.mp4" type="video/mp4"></video>
+  <figcaption>The 1 minute 58 second demo. Every terminal and code frame is taken verbatim from captured runs: a real run on a local Algorand network, and read-only simulations against TestNet and MainNet.</figcaption>
+</figure>
+
+<h2 id="shipping-it-properly">Shipping it properly</h2>
+<p>The Python packages are published through PyPI trusted publishing with attestations, CodeQL and Dependabot watch the repositories, and every package was verified in a fresh environment at three levels: offline, against a local Algorand network, and as read-only simulation on the public networks. About 590 test functions run across the five code repositories.</p>
+<p>During the release review I found a hole in my own gate. In 0.4.x the middleware only inspected POST requests whose path ended in <code>/messages</code>, so a FastMCP app served over Streamable HTTP at <code>/mcp</code>, or an SSE app mounted under a prefix, would have run priced tools without payment. I fixed it in 0.5.0, made the middleware fail closed, and moved the server key out of a public attribute.</p>
+
+<h2 id="where-it-stands">Where it stands</h2>
+<p>Released and lightly maintained. Real payments have run on a local Algorand network; on TestNet and MainNet it has been exercised by read-only simulation, and the vendors in the marketplace are simulated. Nobody is paying anybody real money through it yet, and I don't pretend otherwise.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>Get the money rule right first and design everything else around it; "charge only on success" removed a whole refund system before it existed. And I review my own security boundary now as if a stranger wrote it: the bug I found would have let anyone use a paid tool for free, and it was hiding in the most boring line of the middleware: a path check.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="optima.html">Earlier: OPTIMA</a><a href="prime.html">Later: The billionth prime</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

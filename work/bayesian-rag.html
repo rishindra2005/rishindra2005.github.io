@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayesian Active RAG, retrieval only when meanings disagree | Risheendra</title>
+<meta name="description" content="My AI301 course project: a language model that stops mid-sentence to fetch evidence only when its candidate next words disagree in meaning, not when they are synonyms. Uncertainty split by clustering, a Bayesian update on the evidence, and nine retrieval systems side by side in one studio.">
+<meta property="og:title" content="Bayesian Active RAG, retrieval only when meanings disagree | Risheendra">
+<meta property="og:description" content="My AI301 course project: a language model that stops mid-sentence to fetch evidence only when its candidate next words disagree in meaning, not when they are synonyms. Uncertainty split by clustering, a Bayesian update on the evidence, and nine retrieval systems side by side in one studio.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#two-kinds-of-unsure">Two kinds of "unsure"</a></li>
+<li><a href="#how-it-works">How it works</a></li>
+<li><a href="#nine-systems-one-question">Nine systems, one question</a></li>
+<li><a href="#where-the-benchmark-stands">Where the benchmark stands</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html" aria-current="page">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
+<h1>Bayesian Active RAG</h1>
+<p class="lead">A language model that stops in the middle of a sentence to look something up, but only when it is unsure <em>what</em> the fact is, and not when it is only choosing between ways to say it. I built it for my AI course (AI301) in October 2026, with a local 9B model and eight other retrieval systems running beside it for comparison.</p>
+
+<h2 id="two-kinds-of-unsure">Two kinds of "unsure"</h2>
+<p>A language model writes one word at a time, and for each word it has a probability for every candidate. When those probabilities are spread out, the model is unsure. Retrieval systems like FLARE use exactly that signal: if the spread (the entropy) is high, pause and search.</p>
+<p>The problem is that the spread mixes two different things. After "The results were", the model might split its bets between <em>good</em>, <em>great</em> and <em>excellent</em>. High entropy, but all three mean the same thing, and a search won't help. After "Inception was directed by", a split between <em>Christopher</em>, <em>Steven</em> and <em>James</em> is real ignorance: these are different facts, and only one is true.</p>
+<p>So I split the entropy in two. Group the candidates by meaning. The entropy <em>between</em> groups measures doubt about the fact (the textbook name is epistemic uncertainty). What's left, the entropy <em>within</em> a group, is only about phrasing (aleatoric). Only the first kind should stop the model.</p>
+
+<div class="instrument wide" data-demo="entropy" aria-label="Split a model's doubt into doubt between meanings and doubt within a meaning">
+  <p class="i-title">Split the doubt yourself</p>
+  <p class="i-sub">Four candidate next words with their probabilities. Drag the probabilities, or move a word into another meaning group, and watch which part of the entropy crosses the threshold. The arithmetic and thresholds are the ones in my code.</p>
+</div>
+
+<h2 id="how-it-works">How it works</h2>
+<p>At each step the engine asks the model (Qwen 3.5 9B, running locally through Ollama on my laptop's RTX 4070) for its top candidate tokens and their probabilities.</p>
+<ol>
+  <li><b>Group by meaning.</b> Each candidate is embedded with a small sentence model (all-MiniLM-L6-v2). Two candidates join the same group when their cosine similarity is at least 0.70.</li>
+  <li><b>Split the entropy.</b> Total entropy over the candidates, entropy over the groups, and the difference between them, all in nats.</li>
+  <li><b>Pick the threshold by word type.</b> The base threshold is 0.65 nats. For a name or a number it drops to 0.42, because a wrong name is the expensive kind of mistake. For connectors like "the" or "of" it rises to 1.43, and they never stop the model.</li>
+  <li><b>Stop and search.</b> If doubt between meanings crosses the threshold, decoding pauses. The engine writes a short query from the question and the clause it is in the middle of ("Inception film director"), and searches a 1,207-document corpus with two retrievers at once, FAISS for meaning and BM25 for exact words, merged by reciprocal rank fusion.</li>
+  <li><b>Update by Bayes' rule.</b> The evidence shifts the candidate's log-odds: posterior = prior + λ × support, where support is 1.0 if the word appears in the passage, 0.85 for a partial match and 0.40 otherwise, and λ = 4.5. Then decoding resumes. If the evidence doesn't settle it, the model answers "I don't know" instead of guessing.</li>
+</ol>
+
+<figure class="wide">
+  <img src="../media/barag-halt.webp" width="1400" height="875" alt="The Concept Lab view of the studio: the sentence The sci-fi film Inception was directed by, halted at the word Christopher. A meter shows epistemic uncertainty at 0.88 nats over a threshold of 0.65, and the generated subquery reads Inception film director." loading="lazy">
+  <figcaption>The studio's step-by-step view, halted at "Christopher": 0.88 nats of doubt between meanings, over the 0.65 threshold, and the query it wrote for itself.</figcaption>
+</figure>
+
+<h2 id="nine-systems-one-question">Nine systems, one question</h2>
+<p>A new method only means something next to the old ones, so I built them too and put them behind one interface: no retrieval at all, always-on dense retrieval, BM25 keyword retrieval, retrieval every 16 tokens, FLARE, and my own re-implementations of the retrieval patterns LangChain, LlamaIndex and RAGFlow use. The same question goes to all nine at once.</p>
+<p>Around them is a studio: a FastAPI back end with 19 routes and a Next.js front end with six views. A step-by-step explainer, a chat that shows every token's uncertainty when you click it, an execution trace, the side-by-side arena, an entropy inspector and a benchmark dashboard. You can also upload your own PDFs, Word files or CSVs into a project and chat over them.</p>
+
+<figure class="wide">
+  <img src="../media/barag-trace.webp" width="1400" height="875" alt="The Execution Trace view: a waterfall of seven spans from request ingestion to resumed decoding, totalling 181.4 ms, with the epistemic entropy gate span selected and its formula 1.42 minus 0.54 equals 0.88, above 0.65, so trigger the halt." loading="lazy">
+  <figcaption>The trace view for the Inception example: total entropy 1.42 nats, 0.54 of it phrasing, 0.88 left as doubt about the fact, so the gate fires and one search runs.</figcaption>
+</figure>
+
+<h2 id="where-the-benchmark-stands">Where the benchmark stands</h2>
+<p>The harness runs 150 questions, 25 each from six public datasets (PopQA, TriviaQA, TruthfulQA, HotpotQA, FEVER and Natural Questions), through all nine systems. In the course version I tuned the thresholds on those same questions, so I don't count its scores as a result. The next step is a clean run: held-out questions, the same tuning budget for every system, and a softer rule for names, which currently trigger a search every time.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>The split itself is cheap: one small embedding model and a few lines of arithmetic per token. The hard part is everything around it: when to trust a cluster, what a fair comparison looks like, and how easily a dashboard fills up with numbers nobody measured. Going back through my own harness taught me more about evaluation than building the method did.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="jev.html">Earlier: A fast decision model</a><a href="cuda-engine.html">Later: A CUDA engine for Qwen3.5-9B</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

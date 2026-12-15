@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The billionth prime in about 30 ms | Risheendra</title>
+<meta name="description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in about 30 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
+<meta property="og:title" content="The billionth prime in about 30 ms | Risheendra">
+<meta property="og:description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in about 30 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#the-question">The question</a></li>
+<li><a href="#why-the-obvious-way-is-slow">Why the obvious way is slow</a></li>
+<li><a href="#the-assembly">The assembly</a></li>
+<li><a href="#changing-the-question">Changing the question</a></li>
+<li><a href="#the-bug-i-shipped">The bug I shipped</a></li>
+<li><a href="#against-the-best-tool-there-is">Against the best tool there is</a></li>
+<li><a href="#film">The film</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html" aria-current="page">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
+<h1>The billionth prime</h1>
+<p class="lead">My laptop names the billionth prime, 22,801,763,489, in <mark>about 30 milliseconds</mark>, about a tenth of a blink, starting from no stored primes. My first method, a sieve in hand-written assembly over all 22.8 billion numbers, took 0.898 s. Counting the primes with arithmetic instead of listing them made it 30 times faster.</p>
+
+<h2 id="the-question">The question</h2>
+<p>A blink takes about a third of a second. I gave myself a rule: the program starts with nothing, no table of primes, no stored answers, and must print the billionth prime faster than that.</p>
+<p>There is no formula that hands you "the nth prime". The obvious method is to walk along the number line, cross out everything that has a smaller factor, and count what survives until the count hits a billion. That means walking past 22.8 billion numbers. A computer can do that, but slowly, and the reason it's slow is more interesting than the arithmetic.</p>
+<p>Here is the trick that makes it possible at all. Try it below.</p>
+<div class="instrument wide" data-demo="prime" aria-label="Find the nth prime in your browser">
+  <p class="i-title">Find a prime in your browser</p>
+  <p class="i-sub">A segmented sieve in plain JavaScript, the same idea as my engine without the assembly. Each answer is checked against the published table.</p>
+</div>
+
+<h2 id="why-the-obvious-way-is-slow">Why the obvious way is slow</h2>
+<p>Every composite number up to N has a prime factor no bigger than √N. For N = 22.8 billion that's about 151,000, and there are only 13,847 primes below it. Stored as 32-bit numbers that's 55 KB, small enough to sit in the processor's fastest caches for the whole run. Those few primes are all you need to cross out everything else.</p>
+<p>The problem is the scoreboard. One mark per number for 22.8 billion numbers is gigabytes, and memory is far slower than the processor. A naive sieve spends most of its life waiting for RAM. So the scoreboard has to be small: slide a window along the number line, finish it completely while it's in cache, then move on. Each prime remembers where its next multiple falls, so moving the window costs a subtraction, never a division.</p>
+<div class="instrument" data-demo="sievewin" aria-label="One sieve window, crossed out prime by prime">
+  <p class="i-title">One window, by hand</p>
+  <p class="i-sub">120 numbers. Cross out the multiples of each small prime and watch what's left.</p>
+</div>
+<p>In the real engine the window is 64 KiB holding odd numbers only, because even numbers are never prime. I timed windows from 16 to 512 KiB, and 64 KiB was the fastest on my laptop's Zen 5 cores.</p>
+
+<h2 id="the-assembly">The assembly</h2>
+<p>The inner loop is hand-written x86-64 assembly. Primes are sorted by size because they behave differently: 3 hits a window thousands of times, 150,001 hits it once or not at all. So the smallest primes run a loop unrolled 16 ways, larger ones 8 and 4 ways, and the biggest a single branch-free store.</p>
+<p>Counting the survivors uses AVX-512: load 64 bytes, compare all 64 against zero in one instruction, move the result into a 64-bit mask, and count its set bits with <code>popcnt</code>. When the running total crosses one billion, <code>tzcnt</code> and <code>blsr</code> peel off exactly the bit that made it.</p>
+<p>One result surprised me. Storing one bit per number should be eight times kinder to the cache than one byte per number. In my measurement the byte version was <mark>27.7 times faster</mark>: 4,304,220 cycles against 119,299,860 for the bit-clearing version. Clearing a bit means read, modify, write, and those chains serialise; a plain byte store doesn't wait for anything.</p>
+<p>With all 24 threads pulling chunks off one atomic counter, the full sieve walks all 22.8 billion numbers in <mark>0.898 seconds</mark>, about 25 billion numbers a second. A pure-assembly version on one core takes 9.1 seconds. That is still about three blinks, not one.</p>
+
+<h2 id="changing-the-question">Changing the question</h2>
+<p>The sieve does far more than it has to. I don't need a list of a billion primes; I need to know where the billionth one is. That's a counting problem, and counting can be done with arithmetic instead of walking.</p>
+<p>First, an estimate. Formulas in the style of Dusart give a point x₀ just below the billionth prime. Second, count exactly how many primes lie below x₀ without listing them, using Meissel and Lehmer's idea:</p>
+<p class="wide" style="font-family:var(--serif);font-size:var(--s-sub);text-align:center">π(x) = φ(x, a) + a − 1 − P₂(x, a)</p>
+<p>Here φ(x, a) counts the numbers up to x with no factor among the first a primes. For the first four primes, 2, 3, 5 and 7, φ has a closed form, because their product is 210 and exactly 48 numbers in every block of 210 share no factor with it. A memo of a million entries and a bitmap of the primes below 8.2 million answer the small cases in about four cycles each, with <code>bzhi</code> and <code>popcnt</code>. Third, sieve the tiny stretch between x₀ and the answer.</p>
+<p>That took the time from 0.9 seconds to about 30 milliseconds, roughly one frame of video. It runs about as fast on one core as on 24, because at this size there's nothing left worth splitting. Every engine prints 22,801,763,489 and checks it, and the answers at 10¹⁰, 10¹¹ and 10¹² match OEIS too.</p>
+<div class="table-scroll wide">
+<table>
+  <caption>Measured on my laptop. Sources: the README tables and a rebuild of the current main branch on 6 December 2026.</caption>
+  <thead><tr><th>What</th><th>Method</th><th class="n">Time</th></tr></thead>
+  <tbody>
+    <tr class="me"><td>p(10⁹) = 22,801,763,489</td><td>count, then sieve a small window</td><td class="n">about 30 ms</td></tr>
+    <tr><td>p(10¹⁰) = 252,097,800,623</td><td>same</td><td class="n">77 to 88 ms</td></tr>
+    <tr><td>p(10¹¹) = 2,760,727,302,517</td><td>same</td><td class="n">345 to 365 ms</td></tr>
+    <tr><td>p(10¹²) = 29,996,224,275,833</td><td>same</td><td class="n">3.4 to 3.8 s</td></tr>
+    <tr><td>Every number up to 22.8 billion</td><td>full sieve, 24 threads</td><td class="n">898 ms</td></tr>
+    <tr><td>Every number up to 22.8 billion</td><td>pure assembly, 1 core</td><td class="n">9.1 s</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="the-bug-i-shipped">The bug I shipped</h2>
+<p>The first public version was wrong above about 1.5 billion. Some tables were sized for the billionth prime and not for N, so bigger inputs crashed or printed wrong primes. I found it, sized every table from N, and pushed the fix to main as commit <a href="https://github.com/rishindra2005/quest-to-find-1billion-primes-under-a-sec/commit/5eb0975">5eb0975</a>.</p>
+<p>The counting engine now answers exactly for any N from 1 to 10¹² and refuses anything outside that range with a clear error. Early benchmark rows that showed nth-prime timings of "0.00 ms" came from a lookup table, not from computing; they are not results, and the numbers on this page don't use them.</p>
+
+<h2 id="against-the-best-tool-there-is">Against the best tool there is</h2>
+<p>Kim Walisch's primecount is the reference for counting primes. On a separate branch I asked whether my laptop's AVX-512 could beat it on its own home ground. Its hottest loops spend their time on 64-bit integer division, which x86 can't vectorise.</p>
+<p>But a double-precision division gives exactly the integer quotient as long as the numbers stay below 2⁵³, and in Gourdon's formula they do, up to x of about 8.7×10²³. So I replaced those divisions with 512-bit vector divisions, 16 at a time across Zen 5's two vector pipes. In 5,000,000 test pairs inside that bound there were zero mismatches.</p>
+<div class="instrument wide">
+  <p class="i-title">Counting primes up to x: my patched copy against stock primecount</p>
+  <div class="chart" style="height:200px" role="img" aria-label="Speed-up over primecount: 1.41x at 10^13, 1.57x at 10^14, 1.13x at 10^15, 1.14x at 10^16." data-chart='{"type":"bars","max":1.7,"rows":[{"label":"x = 10¹³","value":1.41,"text":"1.41x faster","hi":1},{"label":"x = 10¹⁴","value":1.57,"text":"1.57x faster","hi":1},{"label":"x = 10¹⁵","value":1.13,"text":"1.13x faster","hi":1},{"label":"x = 10¹⁶","value":1.14,"text":"1.14x faster","hi":1}]}'></div>
+  <p class="out">Below 10¹² it is slightly slower (0.89 to 0.93x): the divisions aren't where the time goes there.</p>
+</div>
+
+<h2 id="film">The film</h2>
+<p>I like explaining things as much as building them, so I made an 11-minute documentary in Manim about the whole climb, from the sieve to the counting trick, in the spirit of 3Blue1Brown and Veritasium.</p>
+<figure class="wide">
+  <video controls preload="none" playsinline poster="../media/1bgem-documentary-poster.jpg" width="1280" height="720"><source src="../media/1bgem-documentary.mp4" type="video/mp4"></video>
+  <figcaption>The billionth prime, 11 minutes 13 seconds, animated in Manim with a synthetic narrator. It and the <a href="https://github.com/rishindra2005/quest-to-find-1billion-primes-under-a-sec/blob/main/prime_1b_guide.pdf">written guide</a> are in the repository.</figcaption>
+</figure>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>Most of the speed didn't come from clever code. The assembly and the cache-sized window got the full sieve to 0.9 s; counting instead of listing cut that 30 times in one step. I now ask "what is the least this has to compute?" before I ask "how do I compute it faster?". I also learned to put the fix for my own bug where people can see it.</p>
+<p>Try it if you have an AVX-512 machine:</p>
+<pre id="prime-cmd"><code>git clone https://github.com/rishindra2005/quest-to-find-1billion-primes-under-a-sec
+cd quest-to-find-1billion-primes-under-a-sec
+make all
+make run-ultra     # the counting engine, about 30 ms
+make run           # the full 24-thread sieve, under 0.9 s
+make test          # checks p(10^1) to p(10^9) against OEIS</code></pre>
+<p><button class="btn" type="button" data-copy="prime-cmd" id="copy-prime">Copy</button></p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="x402.html">Earlier: x402-avm</a><a href="jev.html">Later: A fast decision model</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

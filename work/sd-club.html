@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A cloud for my college&#x27;s developer club | Risheendra</title>
+<meta name="description" content="A self-hosted, branded Appwrite platform for my college&#x27;s software development club: student profiles, git-connected deploys, CI/CD, databases and storage, plus an admin room I wrote on top. Shelved when the college couldn&#x27;t fund the servers.">
+<meta property="og:title" content="A cloud for my college&#x27;s developer club | Risheendra">
+<meta property="og:description" content="A self-hosted, branded Appwrite platform for my college&#x27;s software development club: student profiles, git-connected deploys, CI/CD, databases and storage, plus an admin room I wrote on top. Shelved when the college couldn&#x27;t fund the servers.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#the-idea">The idea</a></li>
+<li><a href="#standing-on-appwrite">Standing on Appwrite</a></li>
+<li><a href="#what-i-wrote">What I wrote</a></li>
+<li><a href="#why-it-stopped">Why it stopped</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html" aria-current="page">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#company">Back to the story</a></p>
+<h1>The SD club platform</h1>
+<p class="lead">A small cloud for my college's developer club. I self-hosted Appwrite, an open-source backend platform, so every student could sign in, get a profile, connect a GitHub repository and have each push built and deployed. In July 2025 I wrote the admin room the club needed on top of it. The college didn't fund the servers, so it was shelved.</p>
+
+<h2 id="the-idea">The idea</h2>
+<p>Most student projects live and die on a laptop. Hosting means a credit card, a cloud console and an afternoon of configuration, which is where most of them stop. I wanted the club to have its own platform: a student signs in, gets a profile, creates a project, connects a GitHub repository, and every push builds and deploys. Databases, file storage and sign-in for their apps would come with it. And the club's organisers would get one room to see everybody and everything.</p>
+
+<h2 id="standing-on-appwrite">Standing on Appwrite</h2>
+<p>Writing a cloud from nothing would have taken a year. Appwrite is an open-source backend platform that already does most of it, and its BSD 3-Clause licence allows use, modification and redistribution as long as the copyright notice stays and Appwrite's name isn't used to endorse the result. I checked that before anything else. So I self-hosted it for the club, gave it the club's own identity, and built what was missing on top.</p>
+<p>From Appwrite, configured and branded by me: <b>git connect</b> with automatic builds and deploys for functions and sites (the CI/CD), <b>databases</b>, <b>storage</b>, <b>sign-in</b> by email and password, OAuth and magic link with sessions, <b>teams and projects</b> with role-based permissions, and <b>student profiles</b> for every member. Underneath: a Swoole PHP backend, MariaDB, Redis and a SvelteKit console, deployed with Docker Compose.</p>
+
+<h2 id="what-i-wrote">What I wrote</h2>
+<p>Appwrite gives each developer a console for their own projects. It doesn't give a club an overview of all of them. That's the part I wrote, in July 2025.</p>
+<h3>An admin API</h3>
+<p>Admin-only endpoints for platform statistics, every user, every project, every organisation and its members, behind a gate that checks the caller against an allow-list. A response model for the statistics. And an "impersonate user" route for support: it issues a magic-link token for the student and emails it, rate-limited and written to the audit log, so an admin can see exactly what a student sees without ever knowing their password.</p>
+<h3>An admin room in the console</h3>
+<p>A new admin section in the SvelteKit console: a dashboard with statistics cards, and pages to browse and manage users, organisations, projects and platform settings, with an admin SDK client and types. Plus a landing page for the club, email one-time-code sign-in, the registration flow and the logos.</p>
+
+<h2 id="why-it-stopped">Why it stopped</h2>
+<p>A platform like this needs servers that run all year and someone paying for them. The college didn't provide the budget, so it was shelved before the club could use it at scale. The code stays private: almost all of it is Appwrite's, and my part is a small, specific layer on top. If I ever publish it, it will be that layer alone, with Appwrite's notice kept.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>Appwrite already solved hosting, git deploys and sign-in, so I spent my time on what it lacked: an overview of every student and project, and a safe support path. And the project ended over money: a platform like this needs a server running all year, and someone has to pay for it.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="alephtex.html">Earlier: Alephtex</a><a href="my-cool-os.html">Later: my_cool_os</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

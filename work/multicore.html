@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The multicore server challenge | Risheendra</title>
+<meta name="description" content="My clean-room entry to the Multicore Server Challenge: Rust, C and x86-64 assembly on io_uring with a hand-written Postgres client and interleaved bcrypt. 115,000 users on an 8-core box, and the database query plan that was eating the machine.">
+<meta property="og:title" content="The multicore server challenge | Risheendra">
+<meta property="og:description" content="My clean-room entry to the Multicore Server Challenge: Rust, C and x86-64 assembly on io_uring with a hand-written Postgres client and interleaved bcrypt. 115,000 users on an 8-core box, and the database query plan that was eating the machine.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#the-contest">The contest</a></li>
+<li><a href="#starting-over">Starting over</a></li>
+<li><a href="#what-i-built">What I built</a></li>
+<li><a href="#where-the-time-really-went">Where the time really went</a></li>
+<li><a href="#bcrypt-interleaved">bcrypt, interleaved</a></li>
+<li><a href="#where-it-stands">Where it stands</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html" aria-current="page">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#now">Back to the story</a></p>
+<h1>The multicore server</h1>
+<p class="lead">For a public contest I wrote a web server from bare system calls, with no framework. On one 8-core, 16 GB box it served <mark>115,000 simulated users</mark>: 30,323 requests a second, 95% of replies within 79 ms, no errors. The leading entry holds 150,000 on the same box.</p>
+<p>The question was how many people one machine can serve if I stop trusting every library on the hot path.</p>
+
+<h2 id="the-contest">The contest</h2>
+<p>One modest server, 8 cores and 16 GB, has to run the back end of a blogging site (the RealWorld "Conduit" API, 19 endpoints) and its PostgreSQL database. A load generator adds pretend users until the site gets too slow: 95% of replies must come back within half a second, 99% within a second, errors under 1%, held for five minutes. Your score is the most users it survives.</p>
+<p>The rules close every shortcut I'd have reached for. No caching answers between requests. Every login really runs bcrypt at cost 10, which is slow on purpose. Every token is checked. Every write is committed before the reply. Each pretend user pauses about seven seconds between actions, so 100,000 users is only about 26,000 requests a second, but it's 100,000 open connections. It's a contest about making one machine do more than it should, the same itch as my prime and GPU work.</p>
+
+<h2 id="starting-over">Starting over</h2>
+<p>My first entry, on 1 November, began from the leading entry's design. The challenge's reviewer compared the two, found the same eight source files with about 220 of 7,600 lines changed, and declined to benchmark it, while inviting my additions as a contribution to the leader's folder. That was the right call. I wanted a result that was mine, so I started again from nothing.</p>
+<p>The rebuild is clean-room. I wrote an originality checker and ran my code against all 119 other entries. It caught 20 functions in my own starting base, mostly crypto, that were too close to other entrants' code, and I rewrote each from the specifications.</p>
+
+<h2 id="what-i-built">What I built</h2>
+<p>No web framework and no async runtime: only the C library and the kernel.</p>
+<ul>
+  <li><b>Network:</b> four io_uring threads with multishot accept and receive, provided-buffer rings and direct descriptors, with an epoll fallback kept alongside.</li>
+  <li><b>HTTP:</b> my own HTTP/1.1 parser and router.</li>
+  <li><b>Database:</b> a hand-written Postgres wire-protocol client. Requests go through single-producer queues and an eventfd to driver threads, and each driver batches one loop's worth of requests into pipelined statements, one round trip per batch, merging lookups of the same kind into one statement.</li>
+  <li><b>Passwords:</b> bcrypt in about 710 lines of x86-64 assembly, described below.</li>
+  <li><b>Build:</b> ThinLTO across Rust and C, profile-guided optimisation from a built-in training run, and optional BOLT.</li>
+</ul>
+<div class="instrument" data-demo="uring" aria-label="Counting system calls: epoll against io_uring">
+  <p class="i-title">Why io_uring</p>
+  <p class="i-sub">A counting model of trips into the kernel, not a benchmark. With epoll, every ready socket costs its own read and write calls. With io_uring, a whole loop's worth goes in one.</p>
+</div>
+
+<h2 id="where-the-time-really-went">Where the time really went</h2>
+<p>The first full run at 100,000 users failed badly: 7,766 requests a second and 93% errors, while the leader on the same rig did 26,113 and passed. My instinct said my code was slow. The profile said otherwise. Per request, Postgres was fetching <mark>2,102.6 rows</mark>; the leader's server caused 7.83. That's 268 times more work in the database, with index fetches on the users table 1,080 times higher.</p>
+<p>The cause was one listing query. With a generic plan forced, the planner chose to merge-join the entire users table to build a page of 20 articles. The fix was to fetch the page of article ids first and join only those. Rows per request fell to 70.4 and throughput rose 2.5 times, to 19,946 requests a second. Latency still failed at 100,000, so I kept going: buffered socket reads, no spinning threads, one request in flight per connection, batched logins, group commit, packed point lookups.</p>
+<div class="table-scroll wide">
+<table>
+  <caption>Runs on my Docker copy of the official 8-core box, from the run-by-run scoreboard.</caption>
+  <thead><tr><th>Run</th><th class="n">Users</th><th class="n">Requests/s</th><th class="n">p95</th><th>Verdict</th></tr></thead>
+  <tbody>
+    <tr><td>First full run</td><td class="n">100,000</td><td class="n">7,766</td><td class="n"></td><td>fail, 93% errors</td></tr>
+    <tr><td>After the query fix</td><td class="n">100,000</td><td class="n">19,946</td><td class="n">1,501 ms</td><td>fail, too slow</td></tr>
+    <tr><td>First pass</td><td class="n">100,000</td><td class="n">26,244</td><td class="n">131.8 ms</td><td>pass</td></tr>
+    <tr class="me"><td>Final</td><td class="n">115,000</td><td class="n">30,323</td><td class="n">79.1 ms</td><td>pass, p99 235.1 ms, 0% errors</td></tr>
+    <tr><td>Final, pushed further</td><td class="n">120,000</td><td class="n">31,200</td><td class="n">210 ms</td><td>fail, p99 1.12 s</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="bcrypt-interleaved">bcrypt, interleaved</h2>
+<p>A login at cost 10 runs 1,024 rounds of Blowfish key setup, and each step is a table lookup that depends on the one before. One hash leaves most of the core idle, waiting. So my assembly kernel runs four to six independent hashes interleaved, each still a full, honest bcrypt, filling the gaps of one with the work of the others.</p>
+<p>In the lab that gave <mark>86.5 hashes a second per core</mark> against 23.9 for the reference Rust crate. Logins arriving within a 120 ms window are hashed together. An AVX2 gather version was slower, and 16 lanes collapsed once the tables no longer fitted in L1. The Blowfish tables themselves are generated from the digits of π by a script, as the spec says.</p>
+
+<h2 id="where-it-stands">Where it stands</h2>
+<p>On my copy of the test box it holds 115,000 users. The leading entry holds 150,000 on the same copy, and 230,000 on the official box. My entry doesn't beat it, and its README says so in the first lines. I submitted it as <a href="https://github.com/arjaythedev/multicore-server-challenge/pull/237">PR #237</a> on 18 November; the challenge has since stopped benchmarking automatically, so there's no official score.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>Profile the whole system before optimising your own code: my server was fine, and the database was doing 268 times the work it needed because of one query plan. Owning every layer meant I could see that. Originality can be checked with a tool, so I checked mine against all 119 entries. And I published a lower number that is mine instead of a higher one built on someone else's design.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="rtx-unlock.html">Earlier: RTX 4070 laptop unlock</a><a href="wa-desk.html">Later: wa-desk</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

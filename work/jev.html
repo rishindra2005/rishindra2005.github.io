@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A fast decision model, rebuilt in the open | Risheendra</title>
+<meta name="description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in about 12 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
+<meta property="og:title" content="A fast decision model, rebuilt in the open | Risheendra">
+<meta property="og:description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in about 12 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#what-launched">What launched</a></li>
+<li><a href="#the-test">The test</a></li>
+<li><a href="#building-it">Building it</a></li>
+<li><a href="#pushing-the-boundaries">Pushing the boundaries</a></li>
+<li><a href="#a-spin-off-that-worked">A spin-off that worked</a></li>
+<li><a href="#the-walkthrough">The walkthrough</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html" aria-current="page">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
+<h1>A fast decision model</h1>
+<p class="lead">In 12 days I rebuilt a closed "decision model", TypeSafe's Jev, in the open on my laptop. A cut-down 0.8B Qwen model with my own decision heads went from <mark>27.7% to 66.46%</mark> on a 22-task, 11,000-question benchmark, at 12 ms per decision. That is 12 points above the best open model (Laya Max, 54.4%) and 7 below Jev itself (73.4%).</p>
+<p>The day Jev launched, I saw it. It felt really good, and super basic: just a small change to existing models. So I went for it, built it, and then pushed the boundaries to see what moved.</p>
+
+<h2 id="what-launched">What launched</h2>
+<p>On 18 September 2026 TypeSafe launched Jev, a "System One" model. It isn't a chatbot. You give it a situation and typed questions, such as "pick one of these 77 options", "rate this from 1 to 5" or "yes or no", and in one forward pass it returns calibrated probabilities. Nothing is generated. It's meant to be the fast, instinctive part of an agent, the bit that picks the next click. No paper, weights or data were released.</p>
+<aside class="note"><p><b>Built on:</b> Qwen3.5-0.8B (Alibaba); Jevify by Praveen Raj U S, whose decision-head engine I extended; the benchmark data from laya-jev-benchmark. Laya Max (Convai Innovations) was the open model to beat.</p></aside>
+<p>I probed the live API the next day with tens of thousands of requests to see how it behaved, and my read was: this is an ordinary pretrained language model with a decision readout on top. If that's right, I can build one in the open, on my laptop, under its 20 ms budget. My project files start on 21 September.</p>
+
+<h2 id="the-test">The test</h2>
+<p>22 tasks and 500 items each, 11,000 questions a run, from intent detection with 150 labels to fact checking and reasoning. Every answer is averaged over candidate orders in both directions, so a model can't win by liking the first option. Six tasks were held out of training entirely, and I audited for zero overlap. Training data: 18 public datasets standardised into 1,105,158 records. I measured Jev itself through its API as the reference: 73.43%.</p>
+
+<h2 id="building-it">Building it</h2>
+<p>I cut Qwen3.5-0.8B down to what a decision needs. Out went the vision tower, the language-model head and the multi-token-prediction layers, leaving a 752M-parameter, 24-layer text backbone, 18 linear-attention layers and 6 full-attention ones.</p>
+<p>On top I wrote the readout: a cross-attention "query fork" over the processed prompt, and separate heads for choices, scores and yes/no. The loss mixes cross-entropy with a Brier term, so the probabilities come out calibrated. The local server speaks the same wire format as Jev's SDK, so it's a drop-in replacement.</p>
+<div class="instrument wide">
+  <p class="i-title">Macro accuracy on the 22-task suite, 500 items per task</p>
+  <div class="chart" style="height:260px" role="img" aria-label="Raw Qwen 27.7 percent, supervised fine-tune 33.3, residual decision heads 47.8, plus a score head 62.3, tuned 65.1, final model 66.5. Laya Max 54.38, Jev 73.43." data-chart='{"type":"columns","max":76,"cols":[{"label":"raw Qwen 0.8B","value":27.7},{"label":"fine-tuned on 100k","value":33.3},{"label":"decision heads","value":47.8},{"label":"plus score head","value":62.34,"text":"62.3"},{"label":"tuned","value":65.14,"text":"65.1"},{"label":"final model","value":66.46,"text":"66.5","hi":1}],"refs":[{"value":73.43,"label":"Jev, closed: 73.4"},{"value":54.38,"label":"Laya Max, open: 54.4"}]}'></div>
+  <p class="out">The champion runs in 12.2 ms and 1.5 GB of GPU memory on my RTX 4070 laptop.</p>
+</div>
+<p>The jump came from the readout, not from exotic architecture. Plain fine-tuning barely moved the raw model. The residual decision heads took it to 47.8%, and a second set with a dedicated score head and order averaging to 66.46%. That confirmed my first read. It really was a small change to an existing model.</p>
+
+<h2 id="pushing-the-boundaries">Pushing the boundaries</h2>
+<p>Then I tried everything I'd been curious about, one family at a time, on the same benchmark.</p>
+<h3>LoRAs, and a bug in the measurement</h3>
+<p>Training loss looked far better than validation loss, which smelled like overfitting. It wasn't, mostly. Training capped choices at 32 slots while validation used up to 151; focal loss shrank the training loss about 44 times on easy items; and the LoRA gradients were 28 times larger than the heads', so 99% of steps were clipped and the heads starved. Weight decay of 0.05 gave the lowest validation loss; a clip of 2.0 gave the best choice accuracy, 58.89% against 56.67%.</p>
+<h3>Recurrent loops</h3>
+<p>Can a small model think longer by running its top layers again? I looped layers 20 to 23 two and three times, trained through the unrolled loop. Some tasks liked it a lot: ARC from 66.6% to 71.5%, intent detection from 58.8% to 64.0%, hate-speech rating from 42.6% to 53.0%. On the full 500-item run, though, the looped champion scored 65.19% against 66.46% for the simple one, and cost 20 to 40% more time. Real per-task gains; no overall gain.</p>
+<h3>Custom layers</h3>
+<p>I replaced the loop's "rubber band" update with true residual compounding, h<sub>t</sub> = h<sub>t−1</sub> + g<sub>t</sub>·f(h<sub>t−1</sub>), with a scalar and then a per-dimension gate. Validation loss fell from 0.5616 to 0.5353, the lowest of the project, while accuracy stayed at 66.05 to 66.30%. Better loss, same answers. I also built a latent working memory, eight learned vectors refined by cross-attention with PonderNet-style halting so easy questions stop early (65.30%, 14.2 ms), and tried extra "thought" tokens. More thoughts were slightly worse.</p>
+<h3>Latent space, and a collapse</h3>
+<p>The biggest swing: a 149M-parameter adapter, a dynamic loop of up to ten steps with early exit, and a composite latent-space objective (Text-JEPA predicting embeddings against a moving-average target with VICReg to prevent collapse, InfoNCE on a hypersphere, trajectory contraction and a TransE-style relation loss), fed by a streaming corpus I built with 8-gram decontamination, behind 16 safeguards with passing tests.</p>
+<p>At step 2,700 it scored <mark>27.70%</mark>, chance on the many-label tasks, and I stopped it at 2,770. That's the same number as the raw base model, which suggests the adapter wiped out the signal. I added diagnostics for dead dimensions, effective rank, gate saturation and exploding gradients to find out why.</p>
+
+<h2 id="a-spin-off-that-worked">A spin-off that worked</h2>
+<p>I adapted a browser-use agent to run my local model, so one forward pass picks both the action and the element to act on. On a Google Flights task it finished in 7.07 s against 9.45 s for the baseline, with 101 browser-protocol calls instead of 1,092, and under 200 ms per step.</p>
+
+<h2 id="the-walkthrough">The walkthrough</h2>
+<p>While it was fresh I made a narrated walkthrough of the whole thing, in the style of 3Blue1Brown: why decisions don't need token-by-token generation, the surgery on the backbone, the loop experiments and the scoring rules.</p>
+<figure class="wide">
+  <video controls preload="none" playsinline poster="../media/jev-walkthrough-poster.jpg" width="1280" height="720"><source src="../media/jev-walkthrough.mp4" type="video/mp4"></video>
+  <figcaption>About 6 minutes 40 seconds, made in September 2026. The 71% it mentions is one task, ARC Challenge, in one of the loop experiments; across all 22 tasks the best result is the 66.46% above.</figcaption>
+</figure>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>The big gains came from the simple idea, and the clever ideas mostly bought loss, not accuracy. A 0.8B model can't recall facts it never stored: the remaining gap to Jev sits in knowledge tasks like MMLU and ARC, not in deciding. Stacking many new losses at once on an 8 GB laptop outran my ability to debug them. And a small-sample win of 0.1 to 0.4 points is noise until the full run says otherwise.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="prime.html">Earlier: The billionth prime</a><a href="bayesian-rag.html">Later: Bayesian Active RAG</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

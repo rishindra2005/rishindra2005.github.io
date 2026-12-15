@@ -3,38 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A language model engine in raw CUDA | Risheendra</title>
-<meta name="description" content="Qwen3.5-9B decoding as one CUDA graph on an 8 GB laptop GPU.">
-<meta property="og:title" content="A language model engine in raw CUDA | Risheendra">
-<meta property="og:description" content="Qwen3.5-9B decoding as one CUDA graph on an 8 GB laptop GPU.">
+<title>A CUDA engine for Qwen3.5-9B | Risheendra</title>
+<meta name="description" content="A from-scratch CUDA inference engine for Qwen3.5-9B on an 8 GB RTX 4070 Laptop GPU. It runs the exact Q4_K_M GGUF weights within KL 0.00007 of the reference, and decodes 91 tokens a second for one user and 1,100 for 32 with the model&#x27;s own draft head.">
+<meta property="og:title" content="A CUDA engine for Qwen3.5-9B | Risheendra">
+<meta property="og:description" content="A from-scratch CUDA inference engine for Qwen3.5-9B on an 8 GB RTX 4070 Laptop GPU. It runs the exact Q4_K_M GGUF weights within KL 0.00007 of the reference, and decodes 91 tokens a second for one user and 1,100 for 32 with the model&#x27;s own draft head.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://rishindra2005.github.io/work/cuda-engine.html">
-<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="light dark">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..650&amp;display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="top wrap"><a class="me" href="../index.html">Risheendra</a><nav aria-label="Site"><a href="../index.html#how">How I think</a><a href="../index.html#work">Work</a><a href="../archive.html">Archive</a><a href="../index.html#contact">Contact</a></nav></header>
-<main id="main">
-<article class="wrap">
-  <div class="wk-head">
-    <p class="crumb"><a href="../index.html#work">Selected work</a></p>
-    <h1>A language model engine in raw CUDA</h1>
-    <p class="lead">What is the least a laptop GPU has to do to produce a token?</p>
-    <p class="summary">I wrote the code that runs Qwen3.5-9B, a 9-billion-parameter language model, on one 8 GB laptop GPU. Serving 16 users it writes 934 tokens a second, against 179 for the vLLM setup on the same card.</p>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
   </div>
-  <div class="own-box" role="group" aria-label="Who did what"><p class="own">agent-assisted</p><dl><div class="full"><dd><p>Coding agents wrote much of the kernel code over 13 campaigns. I chose the target, set the rules and ran the benchmarks on my GPU.</p></dd></div></dl></div><section class="repro" aria-labelledby="repro-h"><h2 id="repro-h">Reproduce it</h2><div class="cmd"><pre><code id="cmd-954427">sudo nvidia-smi -lgc 2100,2100 &amp;&amp; make engine &amp;&amp; python3 test_comprehensive_sweep.py</code></pre><button class="btn copy" type="button" data-copy="cmd-954427">Copy</button></div><dl><div><dt>Machine</dt><dd>RTX 4070 Laptop GPU (AD106, sm_89, 36 SMs, 8 GB, 256 GB/s), clocks locked at 2100 / 8001 MHz</dd></div><div><dt>Result</dt><dd>934 tokens a second aggregate at 16 users; 70.8 for a single user.</dd></div></dl></section><div class="demo wk-demo" role="group" aria-label="Live demo"><div data-demo="floor"></div></div>
-  <div class="prose"><h2>Decoding is a memory problem</h2><p>Every new token needs every weight read once. The 32 layers of Qwen3.5-9B are 3.5 GB at 4 bits, and this GPU reads 256 GB/s, so a step can never take less than about 14 ms. The job is to read at full speed and share each read across as many users as possible.</p><h2>This model suits the hardware</h2><p>In Qwen3.5-9B, 24 of the 32 layers are Gated DeltaNet layers, with a fixed-size memory per user however long the chat gets. Only every fourth layer keeps a cache that grows. Building for one model on one GPU let every kernel assume its shapes and memory layout.</p><h2>One step, one launch</h2><p>Most frameworks launch hundreds of small GPU jobs per token, and each one costs time on the CPU. Here the whole step is recorded once as a CUDA graph and replayed with a single call. At 32 users the replay took 29.85 ms against 30.01 ms for the same kernels summed, so launch cost is gone.</p><p>The last layer picks the best token inside each tile. So 15.9 MB of scores per step are never written to memory at all.</p><div class="demo" role="group" aria-label="Live demo"><div data-demo="graph"></div><figure><div class="svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" role="img" aria-label="One decode step as one CUDA graph: per layer a QKV GEMM, a DeltaNet or attention mixer, out-projection, fused norm, gate-up GEMM, SwiGLU, split-K down GEMM; then an LM head with in-tile argmax"><defs><marker id="ar-cuda-graph-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker><marker id="ar-cuda-graph-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker><marker id="ar-cuda-graph-acc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent2)"/></marker><marker id="ar-cuda-graph-mut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs><text x="10.0" y="22.0" font-size="14" text-anchor="start" style="fill:var(--ink);font-weight:600">One decode step = one CUDA graph launch</text><rect x="4.0" y="34.0" width="592.0" height="272.0" rx="8" style="stroke:var(--accent);stroke-width:1.4;fill:none;stroke-dasharray:5 4"/><text x="16.0" y="57.0" font-size="12" text-anchor="start" style="fill:var(--muted)">repeated for 32 layers</text><rect x="16.0" y="64.0" width="130.0" height="50.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="26.0" y="85.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">QKV GEMM</text><text x="26.0" y="104.0" font-size="12" text-anchor="start" style="fill:var(--muted)">4-bit weights</text><line x1="146.0" y1="89.0" x2="159.0" y2="89.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><rect x="161.0" y="64.0" width="130.0" height="50.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="171.0" y="85.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">mixer</text><text x="171.0" y="104.0" font-size="12" text-anchor="start" style="fill:var(--muted)">24 DeltaNet, 8 GQA</text><line x1="291.0" y1="89.0" x2="304.0" y2="89.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><rect x="306.0" y="64.0" width="130.0" height="50.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="316.0" y="85.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">out-proj GEMM</text><text x="316.0" y="104.0" font-size="12" text-anchor="start" style="fill:var(--muted)">fills all 36 SMs</text><line x1="436.0" y1="89.0" x2="449.0" y2="89.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><rect x="451.0" y="64.0" width="130.0" height="50.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="461.0" y="85.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">add + RMSNorm</text><text x="461.0" y="104.0" font-size="12" text-anchor="start" style="fill:var(--muted)">one fused pass</text><rect x="16.0" y="142.0" width="130.0" height="50.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="26.0" y="163.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">gate + up GEMM</text><text x="26.0" y="182.0" font-size="12" text-anchor="start" style="fill:var(--muted)">≈ 1/3 of the step</text><line x1="146.0" y1="167.0" x2="159.0" y2="167.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><rect x="161.0" y="142.0" width="130.0" height="50.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="171.0" y="163.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">SwiGLU</text><text x="171.0" y="182.0" font-size="12" text-anchor="start" style="fill:var(--muted)">128-bit stores</text><line x1="291.0" y1="167.0" x2="304.0" y2="167.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><rect x="306.0" y="142.0" width="130.0" height="50.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="316.0" y="163.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">down GEMM</text><text x="316.0" y="182.0" font-size="12" text-anchor="start" style="fill:var(--muted)">split-K = 2</text><line x1="436.0" y1="167.0" x2="449.0" y2="167.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><rect x="451.0" y="142.0" width="130.0" height="50.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="461.0" y="163.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">reduce + add</text><text x="461.0" y="182.0" font-size="12" text-anchor="start" style="fill:var(--muted)">+ next layer's norm</text><path d="M521,114 V128 H81 V140" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><path d="M566,192 V212 H590 V41 H200 V62" style="stroke:var(--accent);stroke-width:1.4;fill:none;stroke-dasharray:5 4" marker-end="url(#ar-cuda-graph-acc)"/><text x="586.0" y="228.0" font-size="12" text-anchor="end" style="fill:var(--accent)">next layer</text><rect x="16.0" y="240.0" width="176.0" height="50.0" rx="4" style="stroke:var(--accent2);stroke-width:1.5;fill:none"/><text x="26.0" y="261.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">LM head GEMM</text><text x="26.0" y="280.0" font-size="12" text-anchor="start" style="fill:var(--muted)">INT4, 248,320 tokens</text><line x1="192.0" y1="265.0" x2="207.0" y2="265.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><rect x="209.0" y="240.0" width="176.0" height="50.0" rx="4" style="stroke:var(--accent2);stroke-width:1.5;fill:none"/><text x="219.0" y="261.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">argmax per tile</text><text x="219.0" y="280.0" font-size="12" text-anchor="start" style="fill:var(--muted)">logits never written</text><line x1="385.0" y1="265.0" x2="400.0" y2="265.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><rect x="402.0" y="240.0" width="176.0" height="50.0" rx="4" style="stroke:var(--accent2);stroke-width:1.5;fill:none"/><text x="412.0" y="261.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">next token</text><text x="412.0" y="280.0" font-size="12" text-anchor="start" style="fill:var(--muted)">one id per user</text><path d="M100,192 V238" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-graph-ink)"/><text x="108.0" y="222.0" font-size="12" text-anchor="start" style="fill:var(--muted)">after layer 32</text><text x="10.0" y="330.0" font-size="12.5" text-anchor="start" style="fill:var(--muted)">Measured at 32 users: graph replay 29.85 ms against 30.01 ms for the kernels summed,</text><text x="10.0" y="348.0" font-size="12.5" text-anchor="start" style="fill:var(--muted)">so launching the whole step costs almost nothing. The CPU issues one call per step.</text></svg></div><figcaption>The per-layer kernel sequence captured into one graph. Gate and up projections are about a third of the step, so that GEMM got the most attention.</figcaption></figure></div><h2>Every byte on the bus counts</h2><p>Weights are stored at 4 bits and widened to 16 bits only inside registers. One change mattered most: loading weights in 4 KB blocks through shared memory took bandwidth at 32 users from about 108 to 210 GB/s. All 21 kernels run with zero register spills.</p><h2>Guessing ahead is almost free</h2><p>Qwen3.5 ships a small extra head that guesses the next few tokens. Checking four guesses costs little more than writing one, because each block of weights is loaded once for all of them. On new text the head averaged 2.43 accepted tokens per step, and keeping guesses in registers saved 1.92 GB at 32 users.</p><figure><div class="svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 352" role="img" aria-label="Multi-token prediction: a draft head guesses three tokens, one verification pass checks them, the matching prefix plus one corrected token is kept"><defs><marker id="ar-cuda-mtp-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker><marker id="ar-cuda-mtp-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker><marker id="ar-cuda-mtp-acc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent2)"/></marker><marker id="ar-cuda-mtp-mut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs><text x="10.0" y="22.0" font-size="14" text-anchor="start" style="fill:var(--ink);font-weight:600">Guess three tokens, check them in one pass</text><text x="10.0" y="62.0" font-size="12.5" text-anchor="start" style="fill:var(--muted)">context</text><rect x="80.0" y="44.0" width="62.0" height="28.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="111.0" y="63.0" font-size="13" text-anchor="middle" style="fill:var(--ink)">The</text><rect x="152.0" y="44.0" width="62.0" height="28.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="183.0" y="63.0" font-size="13" text-anchor="middle" style="fill:var(--ink)">cat</text><rect x="224.0" y="44.0" width="62.0" height="28.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none"/><text x="255.0" y="63.0" font-size="13" text-anchor="middle" style="fill:var(--ink)">sat</text><rect x="310.0" y="44.0" width="62.0" height="28.0" rx="4" style="stroke:var(--accent2);stroke-width:1.4;fill:none;stroke-dasharray:5 4"/><text x="341.0" y="63.0" font-size="13" text-anchor="middle" style="fill:var(--accent2)">on</text><rect x="382.0" y="44.0" width="62.0" height="28.0" rx="4" style="stroke:var(--accent2);stroke-width:1.4;fill:none;stroke-dasharray:5 4"/><text x="413.0" y="63.0" font-size="13" text-anchor="middle" style="fill:var(--accent2)">the</text><rect x="454.0" y="44.0" width="62.0" height="28.0" rx="4" style="stroke:var(--accent2);stroke-width:1.4;fill:none;stroke-dasharray:5 4"/><text x="485.0" y="63.0" font-size="13" text-anchor="middle" style="fill:var(--accent2)">mat</text><text x="310.0" y="90.0" font-size="12.5" text-anchor="start" style="fill:var(--accent2)">draft head's guesses (K = 3)</text><line x1="300.0" y1="98.0" x2="300.0" y2="112.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-mtp-ink)"/><rect x="10.0" y="114.0" width="580.0" height="58.0" rx="4" style="stroke:var(--accent);stroke-width:1.6;fill:none"/><text x="22.0" y="136.0" font-size="13" text-anchor="start" style="fill:var(--ink);font-weight:600">verify: all 32 layers run once over K + 1 = 4 rows per user</text><text x="22.0" y="158.0" font-size="12.5" text-anchor="start" style="fill:var(--muted)">each 4-bit weight tile is loaded once and reused for every row</text><line x1="300.0" y1="172.0" x2="300.0" y2="188.0" style="stroke:var(--ink);stroke-width:1.4;fill:none" marker-end="url(#ar-cuda-mtp-ink)"/><text x="10.0" y="214.0" font-size="12.5" text-anchor="start" style="fill:var(--muted)">model says</text><rect x="310.0" y="196.0" width="62.0" height="28.0" rx="4" style="stroke:var(--accent);stroke-width:1.4;fill:var(--accent);fill-opacity:0.15"/><text x="341.0" y="215.0" font-size="13" text-anchor="middle" style="fill:var(--ink)">on</text><text x="341.0" y="244.0" font-size="12" text-anchor="middle" style="fill:var(--accent)">match</text><rect x="382.0" y="196.0" width="62.0" height="28.0" rx="4" style="stroke:var(--accent);stroke-width:1.4;fill:var(--accent);fill-opacity:0.15"/><text x="413.0" y="215.0" font-size="13" text-anchor="middle" style="fill:var(--ink)">the</text><text x="413.0" y="244.0" font-size="12" text-anchor="middle" style="fill:var(--accent)">match</text><rect x="454.0" y="196.0" width="62.0" height="28.0" rx="4" style="stroke:var(--ink);stroke-width:1.4;fill:none;fill-opacity:0.15"/><text x="485.0" y="215.0" font-size="13" text-anchor="middle" style="fill:var(--ink)">rug</text><text x="485.0" y="244.0" font-size="12" text-anchor="middle" style="fill:var(--accent2)">differs</text><text x="10.0" y="278.0" font-size="13" text-anchor="start" style="fill:var(--ink)">Kept this step: “on the rug”, three tokens for one pass over the weights.</text><text x="10.0" y="302.0" font-size="12.5" text-anchor="start" style="fill:var(--muted)">DeltaNet states for each guess stay in registers; only the accepted one is written.</text><text x="10.0" y="322.0" font-size="12.5" text-anchor="start" style="fill:var(--muted)">Scheduler: K = 4 for 1–2 users, 3 up to 16, 0 at 32 (no gain there).</text><text x="10.0" y="342.0" font-size="12" text-anchor="start" style="fill:var(--muted)">(Illustrative words. The engine works on token ids.)</text></svg></div><figcaption>Draft and verify. When two of three guesses match, one pass over the weights yields three tokens.</figcaption></figure><h2>Built in 13 campaigns</h2><p>I ran 13 campaigns of coding agents between 14 and 16 October 2026. They shared one board per campaign, with two hard rules. No register spills, and no step slower than the best run so far.</p><div class="demo" role="group" aria-label="Live demo"><div class="stage" style="height:150px;margin-top:14px" data-chart='{&quot;type&quot;: &quot;pairs&quot;, &quot;groups&quot;: [{&quot;label&quot;: &quot;One user&quot;, &quot;a&quot;: {&quot;value&quot;: 43.3, &quot;text&quot;: &quot;43.3 tok/s llama-server&quot;}, &quot;b&quot;: {&quot;value&quot;: 70.8, &quot;text&quot;: &quot;70.8 tok/s mine&quot;}, &quot;delta&quot;: &quot;1.6x&quot;, &quot;bad&quot;: false}, {&quot;label&quot;: &quot;16 users&quot;, &quot;a&quot;: {&quot;value&quot;: 179, &quot;text&quot;: &quot;179 tok/s vLLM setup&quot;}, &quot;b&quot;: {&quot;value&quot;: 934, &quot;text&quot;: &quot;934 tok/s mine&quot;}, &quot;delta&quot;: &quot;5.2x&quot;, &quot;bad&quot;: false}]}' role="img" aria-label="One user: 43.3 tok/s llama-server then 70.8 tok/s mine; 16 users: 179 tok/s vLLM setup then 934 tok/s mine"></div></div><h2>The numbers, with sources</h2><div class="tablewrap"><table class="facts"><tbody><tr><td>Plain decode, 16 users, aggregate</td><td class="v">934 vs 179 tok/s</td><td><span class="muted">private repo: benchmarks/bare_metal_cuda_engine_benchmark_report.md</span></td></tr><tr><td>Single user vs llama-server</td><td class="v">70.8 vs 43.3 tok/s</td><td><span class="muted">private repo: same report</span></td></tr><tr><td>Single-user weight streaming</td><td class="v">246 GB/s, 96.1% of peak</td><td><span class="muted">private repo: same report</span></td></tr><tr><td>Graph replay vs kernels summed, 32 users</td><td class="v">29.85 vs 30.01 ms</td><td><span class="muted">private repo: same report</span></td></tr><tr><td>Kernels with zero register spills</td><td class="v">21</td><td><span class="muted">private repo: campaign 7 audit</span></td></tr></tbody></table></div><h2>Limits</h2><p>On real weights the output text is still wrong, so these figures measure speed, not the model&#x27;s answers.</p></div>
-  <nav class="next" aria-label="More work"><a href="prime-billion.html">Previous: The billionth prime in 31 ms</a><a href="scx.html">Next: OPTIMA: a scheduler for unequal cores</a></nav>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#why">Why</a></li>
+<li><a href="#the-floor-from-first-principles">The floor, from first principles</a></li>
+<li><a href="#fast-first-then-right">Fast first, then right</a></li>
+<li><a href="#what-i-built">What I built</a></li>
+<li><a href="#what-it-does">What it does</a></li>
+<li><a href="#what-s-left">What's left</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html" aria-current="page">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
+<h1>A CUDA engine for Qwen3.5-9B</h1>
+<p class="lead">I wrote a language-model engine in raw CUDA for one model, Qwen3.5-9B, on one chip: the RTX 4070 Laptop GPU in my laptop, an 8 GB part from early 2023. It decodes <mark>91 tokens a second for one user and 1,100 for 32</mark>, and its output matches a PyTorch reference to a KL divergence of 0.00007.</p>
+<p>The question behind it: what is the least a laptop GPU has to do to produce a token?</p>
+
+<h2 id="why">Why</h2>
+<p>Every way of running a language model on my laptop puts layers between the model and the silicon: Python, PyTorch, a serving framework, a general-purpose kernel library written for every GPU at once. Each layer is reasonable, but together they hide what the hardware itself can do. How fast can one 9-billion-parameter model run on 8 GB if nothing is in the way?</p>
+<p>So: no PyTorch, no vLLM, no llama.cpp. Hand-written kernels for one chip (Ada, sm_89, 36 streaming multiprocessors, 256 GB/s of memory bandwidth, 32 MB of L2 cache) and one model, Qwen3.5-9B. The same model already ran on the same card through stock llama.cpp, which made it the obvious thing to measure against.</p>
+
+<h2 id="the-floor-from-first-principles">The floor, from first principles</h2>
+<p>Start with arithmetic, not code. To produce one token for one user, the GPU has to read every weight of the model once. The Q4_K_M weights, the same file llama.cpp and Ollama run, come to about 5 GB. The card moves about 255 GB per second. So one ordinary token takes at least</p>
+<p class="wide" style="font-family:var(--serif);font-size:var(--s-sub);text-align:center">5.0 GB ÷ 255 GB/s ≈ 20 ms, so at most about 50 tokens a second</p>
+<p>No kernel, however clever, beats that for a single user reading one token per pass. There are only two ways past it. Make one read of the weights serve many people at once: if 32 users share a step, the same 5 GB produces 32 tokens. Or make one read check several tokens for the same person. The engine does both.</p>
+
+<h2 id="fast-first-then-right">Fast first, then right</h2>
+<p>The first version, in October, chased speed: FP8 state, 4-bit weights repacked my own way, kernels tuned until the benchmarks looked spectacular. They were measured on synthetic and repacked weights, and on the real checkpoint I couldn't yet trust what it wrote.</p>
+<p>So in December I started again, with a rule: nothing stays unless it matches a PyTorch reference. The rebuilt engine runs the <mark>exact Q4_K_M GGUF weights</mark>, bit for bit the blocks llama.cpp reads, repacked only in layout. Every technique below was checked for divergence before it was kept, and several were rewritten when it showed.</p>
+
+<div class="instrument wide" data-demo="floor" aria-label="Decode throughput as more users share one read of the weights, with and without speculative decoding">
+  <p class="i-title">Share the read</p>
+  <p class="i-sub">Measured in one session on the laptop, greedy decoding, short context. Dots are measurements; the lines join them. Laptop clocks drift by about 15% with temperature.</p>
+</div>
+
+<h2 id="what-i-built">What I built</h2>
+<h3>One CUDA graph per step</h3>
+<p>A transformer step is hundreds of small GPU kernels, and launching each one costs the CPU a few microseconds. All 32 layers, the output head and the pick of the next token are recorded into a CUDA graph, one per batch size. Token ids, positions, page tables and sampling settings live on the GPU, so each step is a single launch and Python does nothing per kernel.</p>
+<div class="instrument" data-demo="graph" aria-label="Kernel launches per token, one by one against one CUDA graph"><p class="i-title">Launch calls, counted</p></div>
+
+<h3>4-bit weights straight into tensor cores</h3>
+<p>The GGUF file mixes 4-, 5- and 6-bit blocks. The engine repacks them exactly into tiles a warp can load in one go, and a 4-bit tensor-core GEMM (<code>mma.sync</code> in fp16) eats them directly. How to split each matrix multiply across the 36 streaming multiprocessors is chosen per shape when the engine starts, by timing the options. The output head picks its argmax in registers, so the 248,320 scores for the next token are never written to memory.</p>
+
+<h3>A hybrid model, so a hybrid engine</h3>
+<p>Qwen3.5 isn't a plain transformer. 24 of its 32 layers are Gated DeltaNet, a linear-attention recurrence that carries a 128×128 state per head, and every fourth layer is ordinary attention. The DeltaNet state tile is held in registers, read once and written once per token. The attention cache lives in 16-token pages drawn from one shared pool, stored as int8 with one scale per 32 values. That doubles the context that fits, at a divergence of 0.00007 against the full-precision cache.</p>
+
+<h3>Long prompts</h3>
+<p>Prefill uses a flash-attention kernel on tensor cores, straight over the paged int8 cache: a 32,000-token prompt went from 731 to 1,278 tokens a second. During decode, a long row is split across up to 16 blocks, and the split depends only on the row's length, so the output doesn't change: at 24,000 tokens of context, decode went from 26 to 36 tokens a second.</p>
+
+<h3>Guess several tokens, check them in one pass</h3>
+<p>Qwen3.5 ships a small draft head (MTP) that guesses the next few tokens. One batched pass checks them all, and acceptance is decided on the GPU. The engine times its graphs for every pair of batch size and guess count, keeps a running average of how often guesses land, and picks the guess count with the most expected tokens per millisecond each round: three guesses for one user, one guess at 32.</p>
+<p>Accepted rows are folded into the DeltaNet state inside the next pass, with no snapshots and no extra pass, which saved 9.5 ms a round at 32 users. The draft head itself is stored at 4 bits, from 313 MB down to 218 MB, with the same acceptance.</p>
+<p>With greedy decoding, the speculative output is <mark>token-identical</mark> to plain decoding at every batch size from 1 to 32.</p>
+
+<h3>Every free megabyte becomes context</h3>
+<p>On an 8 GB card memory is the real budget. The engine builds its graphs, measures what they actually use, and gives everything left except 64 MB to the attention cache. One user gets about 60,000 tokens of context with speculation on, 88,000 without; 32 users share 10,000 with speculation, 38,000 without. An OpenAI-compatible server with continuous batching sits on top.</p>
+
+<h2 id="what-it-does">What it does</h2>
+<div class="table-scroll wide">
+<table>
+  <caption>Decode tokens per second, RTX 4070 Laptop (8 GB), greedy, short context, one session.</caption>
+  <thead><tr><th>Users at once</th><th class="n">1</th><th class="n">2</th><th class="n">4</th><th class="n">8</th><th class="n">16</th><th class="n">32</th></tr></thead>
+  <tbody>
+    <tr><td>Plain decode</td><td class="n">41</td><td class="n">80</td><td class="n">155</td><td class="n">293</td><td class="n">529</td><td class="n">844</td></tr>
+    <tr class="me"><td>With the draft head</td><td class="n">91</td><td class="n">179</td><td class="n">276</td><td class="n">458</td><td class="n">907</td><td class="n">1,100</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Plain decode for one user, 41 tokens a second, is about 80% of the 50 the floor allows. With the draft head it's <mark>91</mark>: past the one-token floor, because one read of the weights now checks several tokens. At 32 users the engine produces <mark>1,100 tokens a second</mark> from one 8 GB laptop GPU. Through the server, with streaming 256-token replies, 32 people get 943 tokens a second between them.</p>
+<p>Then correctness. On 2,048 tokens of WikiText-2, the engine's next-token distributions sit at a KL divergence of <mark>0.00007</mark> from a PyTorch reference running the same GGUF weights, agreeing on the top token 99.9% of the time. Quantising the original model to Q4_K_M costs about 600 times more than that; the engine adds almost nothing on top.</p>
+<div class="table-scroll wide">
+<table>
+  <caption>Same GGUF weights, same prompts, greedy decoding.</caption>
+  <thead><tr><th></th><th class="n">GSM8K</th><th class="n">MMLU (600)</th><th class="n">Wall time</th></tr></thead>
+  <tbody>
+    <tr class="me"><td>My engine</td><td class="n">83.6% (250 questions)</td><td class="n">70.8%</td><td class="n">180 s for 850 questions</td></tr>
+    <tr><td>Ollama</td><td class="n">77% (100 questions)</td><td class="n">70.8%</td><td class="n">1,368 s for 700 questions</td></tr>
+  </tbody>
+</table>
+</div>
+<p>MMLU is identical, as it should be with the same weights. On Ollama's same 100 GSM8K questions the engine scored 83% against Ollama's 77%. It ran its 850 questions in <mark>180 seconds</mark>, about 524 tokens a second; Ollama took 1,368 seconds for 700. Per question that is about 9 times less time, mostly because the engine answers many questions in one batch.</p>
+
+<h2 id="what-s-left">What's left</h2>
+<p>A profile of one 32-user step says where the time goes. The matrix multiplies are about 72% of it and run at about 60% of the weight-bandwidth limit, so a faster 4-bit GEMM is the biggest lever left. The DeltaNet update already runs at memory bandwidth; only a smaller state format would speed it up, and that would change the numbers the model computes. Fusing the small kernels is worth at most 3%.</p>
+<p>With sampling turned on, about one sequence in eight drifts from plain decoding after a hundred or so tokens, at a near-tied sample, because the GEMM split chosen for a verify pass can differ in the last bits. Making that identical too is on the list.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>Do the arithmetic before the code. The 20 ms floor told me in one line what a single user could ever get from plain decoding, and pointed the effort at the two ways around it: batching, and checking several guesses in one read.</p>
+<p>And measure correctness before speed. My first engine had better-looking numbers than this one, but I couldn't trust its output. The second time I built the reference first and kept a kernel only if it matched.</p>
 </article>
+<nav class="pagenav" aria-label="More projects"><a href="bayesian-rag.html">Earlier: Bayesian Active RAG</a><a href="rtx-unlock.html">Later: RTX 4070 laptop unlock</a></nav>
+
+</div>
 </main>
-<footer class="wrap"><p>Risheendra. <a href="mailto:rishindra.hackbox@gmail.com">rishindra.hackbox@gmail.com</a></p></footer>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
 <script src="../js/site.js"></script>
 </body>
 </html>

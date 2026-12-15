@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alephtex, my startup | Risheendra</title>
+<meta name="description" content="Alephtex was an AI LaTeX editor I founded and ran: live co-editing over CRDTs, a sandboxed compiler, AI edits as diffs, credits and Cashfree billing, its own admin and ops. ₹6,000 in revenue from 10 to 150 users.">
+<meta property="og:title" content="Alephtex, my startup | Risheendra">
+<meta property="og:description" content="Alephtex was an AI LaTeX editor I founded and ran: live co-editing over CRDTs, a sandboxed compiler, AI edits as diffs, credits and Cashfree billing, its own admin and ops. ₹6,000 in revenue from 10 to 150 users.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#eight-hours-for-a-lab-report">Eight hours for a lab report</a></li>
+<li><a href="#what-it-was-in-one-paragraph">What it was, in one paragraph</a></li>
+<li><a href="#how-it-works-from-the-bottom">How it works, from the bottom</a></li>
+<li><a href="#running-it-as-a-company">Running it as a company</a></li>
+<li><a href="#why-i-shelved-it">Why I shelved it</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html" aria-current="page">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#company">Back to the story</a></p>
+<h1>Alephtex</h1>
+<p class="lead">Alephtex was my startup: a LaTeX editor in the browser with an AI co-writer, like Overleaf with Cursor inside it. It cut my own report write-ups from <mark>about eight hours to under one</mark>, had between 10 and 150 users, and earned ₹6,000 before ChatGPT and Claude added the same features for their paying users.</p>
+
+<h2 id="eight-hours-for-a-lab-report">Eight hours for a lab report</h2>
+<p>At university every report, assignment and paper is expected in LaTeX. LaTeX makes beautiful documents, and it makes you pay for them: a gigabyte install, cryptic errors, tables that fight you, and co-authors emailing zip files back and forth. A single write-up took me about eight hours, and most of those hours weren't thinking. They were formatting, compiling, hunting a missing brace.</p>
+<p>This was mid-2025. ChatGPT, Cursor and Tabnine were new, and Cursor had shown what an AI looks like when it lives inside the editor and proposes changes you can accept line by line. Nobody had done that for documents. So I built it, and put the line on the landing page: "The AI Cursor for Modern Documentation".</p>
+
+<h2 id="what-it-was-in-one-paragraph">What it was, in one paragraph</h2>
+<p>Think of Overleaf with a co-writer in it. You open a project in the browser, type (or ask the AI to type), and a PDF appears beside your text. Several people can edit the same file at the same moment and see each other's cursors. Click anywhere in the PDF and the editor jumps to the line that made it. Every project keeps its own history, so nothing is ever lost. You pay in small rupee top-ups instead of a monthly subscription, because students hate subscriptions.</p>
+
+<figure class="wide">
+  <img src="../media/alephtex-editor-pdf.webp" width="1600" height="950" alt="The Alephtex editor: a file tree on the left, LaTeX source for a note on heat transfer in a thin rod in the middle, and the compiled PDF with equations and a plot on the right. The status bar says compiled in 1.0 s." loading="lazy">
+  <figcaption>The editor on a local run with demo data. Source in the middle, PDF on the right; this document with a pgfplots graph compiled in 1.0 s and cost nothing, because the first two seconds are free.</figcaption>
+</figure>
+
+<h2 id="how-it-works-from-the-bottom">How it works, from the bottom</h2>
+<p>Here is the shape of the whole system. Everything on the left of the database I wrote; the boxes on the edge are services it calls.</p>
+<div class="instrument wide">
+  <p class="i-title">One request through Alephtex</p>
+  <div class="chart" style="height:150px" data-flow='["Browser: Next.js, Monaco, PDF viewer","Nginx with TLS","Next.js app: 124 routes, 90 of them API","MongoDB + a git repo per project","bwrap sandbox: LaTeX, no network"]' role="img" aria-label="Browser to Nginx to the Next.js app to MongoDB and per-project git repos to a network-less LaTeX sandbox."></div>
+  <p class="out">Beside it, a separate WebSocket server carries live co-editing and cursors. Outbound calls go to Gemini, Cashfree, Google sign-in and a mail server.</p>
+</div>
+
+<h3>Live co-editing without a referee</h3>
+<p>The hard part of two people typing in one file is that their edits cross in flight. If I insert a word at position 40 while you delete position 12, my "40" is wrong by the time it reaches you. The classic fix is a central server that reorders everything. The newer fix is a CRDT, a data structure where every edit carries enough identity that all copies converge whatever order the edits arrive in.</p>
+<p>Alephtex keeps one Yjs document per file. A standalone WebSocket server unseals the user's encrypted session cookie, checks in MongoDB that they own or collaborate on the project, loads the file from disk, and writes it back one second after typing pauses. Cursors and names travel on a separate presence channel, so a burst of cursor moves never delays a keystroke.</p>
+<figure class="wide">
+  <img src="../media/alephtex-collab.webp" width="1600" height="950" alt="The editor with a second user's yellow cursor badge in the corner and the text '(B is typing here)' appearing live in line 11 of the source." loading="lazy">
+  <figcaption>Two browser users on one file. The second user's words appear in line 11 as they type, with their cursor marked.</figcaption>
+</figure>
+
+<h3>AI edits you can accept or reject</h3>
+<p>Chat answers are useless if you have to copy them back by hand. So the AI is told to return every change as a code block tagged with the file it belongs to. Press Apply and a diff view opens, red for what goes, green for what comes, with Accept and Reject.</p>
+<p>On Accept, the new text is diffed against the live document and applied as the smallest set of inserts and deletes inside one Yjs transaction. That last step matters: if a co-author is typing two paragraphs away at that moment, their words survive.</p>
+<p>The model sees the project's file tree, the open file and any attachments. Inline edits work on a selection with Ctrl+Shift+I. Each answer is charged by tokens at per-model rates set from the admin panel, and anyone who brings their own Gemini key pays 20% of that.</p>
+<figure class="wide">
+  <img src="../media/alephtex-ai-diff.webp" width="1600" height="950" alt="The AI panel on the right shows a reply with a LaTeX code block and an Apply button; the editor shows a red and green diff with Accept All and Reject All buttons." loading="lazy">
+  <figcaption>Asking for an initial condition in the model section. The real interface, with a model reply simulated locally so no API was called for this picture.</figcaption>
+</figure>
+
+<h3>A compiler that can't hurt anyone</h3>
+<p>LaTeX is a programming language. A document can loop forever, write files, or with <code>-shell-escape</code> run commands. On a shared server that's an invitation. Every compile runs inside <code>bwrap</code> with no network, its own session, read-only system directories and only the project folder writable, pinned to eight cores with <code>taskset</code>.</p>
+<p>The time limit comes from your balance: at most 600 seconds, and never more than 80% of what your credits can pay for. When time runs out the whole process group gets SIGTERM, then SIGKILL. The TeX log is parsed into errors, warnings and bad boxes so you don't have to read it raw.</p>
+<div class="instrument" data-demo="compile">
+  <p class="i-title">The compile meter</p>
+  <p class="i-sub">The first 2 seconds of every compile are free, then it's 0.1 credit a second. Move the sliders.</p>
+</div>
+<figure class="wide">
+  <img src="../media/alephtex-texlogs.webp" width="1600" height="950" alt="The TeX Logs tab: compiled successfully with pdfTeX, one page, zero errors, zero warnings, zero bad boxes." loading="lazy">
+  <figcaption>The parsed log for the same document.</figcaption>
+</figure>
+
+<h3>Click the PDF, land on the line</h3>
+<p>SyncTeX is the map LaTeX can write between positions on the page and lines in the source. An API route runs <code>synctex edit</code> on your click and the editor scrolls there. Three clicks in my test landed on lines 15, 20 and 27, which is where those things were.</p>
+
+<h3>Git in every project</h3>
+<p>Each project is a real git repository. Saves are committed automatically, and a history panel shows diffs, reverts, branches, and push and pull to your own remotes with a per-user SSH key. Nobody loses a thesis to a bad paste.</p>
+
+<h3>Money: credits, Cashfree, refunds</h3>
+<p>Students pay in small amounts, so Alephtex sold credit packs instead of subscriptions: 100 credits for ₹50, 250 for ₹100, 1,500 for ₹500. Orders go through Cashfree in rupees. When the payment page returns, the server asks Cashfree what really happened and credits the account exactly once, so a refreshed page can't credit twice.</p>
+<p>Every change to a balance runs in a MongoDB transaction that records the before and after. Promo codes have percentages, expiry dates and use limits. A refund request holds the credits at once, an admin approves or rejects it, and a rejection gives them back. Invoices and refund updates go out by email.</p>
+<figure class="wide">
+  <img src="../media/alephtex-billing.webp" width="1600" height="950" alt="The billing page with three credit packages: Medium, 100 credits for 50 rupees; Large, 250 credits for 100 rupees; X-Large, 1500 credits for 500 rupees; and a promo code field." loading="lazy">
+  <figcaption>Billing, with a demo account.</figcaption>
+</figure>
+
+<h3>Running it like a small cloud</h3>
+<p>Behind the app sat the parts a company needs. Sign-in by Google or by email and password with bcrypt and a password policy, sessions in an encrypted cookie, middleware guarding every private page. Storage capped at 50 MB a project. An admin portal: users, analytics, credit and storage grants, refunds, promo codes, a waitlist with CSV export, bulk email, and kill switches that stop sign-ups or new projects in one click while setting the price of every model per token.</p>
+<p>Production ran on a Google Cloud VM behind Nginx with Let's Encrypt certificates for the app and the WebSocket host, MongoDB reachable only from the machine, and pm2 keeping the processes alive. I ran a full GitLab instance with CI/CD: a push ran the tests, then a deploy stage logged in to the VM, pulled, built and reloaded. Mail went out from the company's own address. It worked like a small cloud service.</p>
+<figure>
+  <img src="../media/alephtex-app-control.webp" width="1344" height="950" alt="Admin App Controls: switches to block new registrations and new projects, a project creation cost of 2, and input and output token costs for four Gemini models." loading="lazy">
+  <figcaption>App Controls in the admin portal. Every price in the product could change without a deploy.</figcaption>
+</figure>
+
+<h2 id="running-it-as-a-company">Running it as a company</h2>
+<p>I was the founder and the CEO, and mostly the whole team. The pitch deck said "driven by a solo founder", and it was true; friends helped now and then. Microsoft for Startups gave Alephtex $1,000 of credits and Google's free credits covered the rest of the cloud. I wrote the code, ran the servers, handled the payments, answered the email.</p>
+<p>Between 10 and 150 people used it. The ones who paid during the beta were mostly friends and professors I trusted, and they liked it. It earned <mark>₹6,000</mark>. Small money, but people paid for something I built, through a rupee checkout I wired myself.</p>
+
+<h2 id="why-i-shelved-it">Why I shelved it</h2>
+<p>Then ChatGPT and Claude gave their paying users code execution and document editing in the same window. For most people that removed the reason to pay for a separate tool. And I was paying per token for every AI answer, against credits priced in rupees for students, so the more people used it the more it cost me. I stopped putting money in, and the product sleeps.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>The durable parts were the ones I built from first principles: the sandbox, the CRDT editing, the exactly-once billing, the operations. The AI was the part I rented, and once ChatGPT and Claude offered the same thing, that part was worth nothing extra. If I did it again I would put the advantage where the hard engineering is.</p>
+<p>I also learned what a real codebase owes its users once money is involved. Reading it again a year later, I'd verify the signature on Cashfree's webhook, update balances with an atomic increment instead of read-then-write, give the WebSocket its own token instead of reusing the session cookie, and add a session check to the SyncTeX route. They are the first four things on my list.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="../index.html#story">Back to the story</a><a href="sd-club.html">Later: The SD club platform</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

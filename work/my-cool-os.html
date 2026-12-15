@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my_cool_os, an operating system from scratch | Risheendra</title>
+<meta name="description" content="An x86-64 operating system I wrote from scratch in Rust and assembly: long mode, paging, a preemptive scheduler, user-mode programs, FAT32, windows, Doom, and a C compiler running inside it.">
+<meta property="og:title" content="my_cool_os, an operating system from scratch | Risheendra">
+<meta property="og:description" content="An x86-64 operating system I wrote from scratch in Rust and assembly: long mode, paging, a preemptive scheduler, user-mode programs, FAT32, windows, Doom, and a C compiler running inside it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#why">Why</a></li>
+<li><a href="#power-on-then-what">Power on, then what?</a></li>
+<li><a href="#how-the-parts-talk">How the parts talk</a></li>
+<li><a href="#doom-then-a-compiler">Doom, then a compiler</a></li>
+<li><a href="#where-i-stopped">Where I stopped</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html" aria-current="page">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#below">Back to the story</a></p>
+<h1>my_cool_os</h1>
+<p class="lead">An operating system I wrote from scratch: about 7,200 lines of Rust and 136 lines of assembly. In an emulator it boots to a desktop with windows, a FAT32 disk, programs in protected user mode, a C compiler that runs inside it, and <mark>Doom</mark>.</p>
+<p>It started as a doubt: can I make my own OS? Trying it taught me paging, memory maps, mode switching and how the parts of a computer talk to each other.</p>
+
+<h2 id="why">Why</h2>
+<p>I had used operating systems my whole life without knowing what one does in the first second after power-on. Books describe it. I wanted to find out whether I could do it, and I thought it would be a great way to learn. So I started with an empty file and a bootloader.</p>
+<p>Every line of the kernel is mine. The only borrowed pieces are Doom's portable engine, the TinyCC compiler and Doom's shareware data; making them run on my kernel was my work.</p>
+
+<div class="shots two wide">
+<figure>
+  <img src="../media/my-cool-os-boot.webp" width="800" height="600" alt="The teal desktop right after boot: a terminal window reports the framebuffer at 800 by 600, says Welcome to My Cool OS and that persistent storage, ATA and FAT16, loaded. A taskbar with a Start button runs along the bottom." loading="lazy">
+  <figcaption>About 20 seconds after power-on in QEMU: framebuffer up, FAT32 disk mounted, shell waiting.</figcaption>
+</figure>
+<figure>
+  <img src="../media/my-cool-os-shell.png" width="800" height="600" alt="The same desktop after typing help: the shell lists ls, cat, touch, write, mkdir, rmdir, rm -rf, ps, kill, exec and doom." loading="lazy">
+  <figcaption>The shell's own help. Both are real framebuffer captures. The startup banner still says FAT16, but the serial log shows it mounting the FAT32 disk.</figcaption>
+</figure>
+</div>
+
+<h2 id="power-on-then-what">Power on, then what?</h2>
+<p>A PC wakes up pretending to be a 1980s processor. To run modern 64-bit code you have to walk it forward through history yourself, and every step has to be exactly right or the machine resets with no error message at all.</p>
+<div class="instrument wide">
+  <p class="i-title">The first 136 lines: from GRUB to Rust</p>
+  <div class="chart" style="height:150px" data-flow='["GRUB loads the kernel (multiboot2)","32-bit entry: check CPUID, turn on SSE","Build 4-level page tables: 4 GB, 2 MB pages","Set PAE, EFER.LME, CR0.PG; load a 64-bit GDT","Far jump into long mode, call kmain()"]' role="img" aria-label="GRUB loads the kernel; 32-bit entry checks CPUID and enables SSE; builds four-level page tables; sets PAE, long mode enable and paging and loads a 64-bit GDT; far jumps into long mode and calls the Rust kmain."></div>
+  <p class="out">That's the "mode switching" I mean: from protected mode into long mode, in boot.asm.</p>
+</div>
+<p>After the jump, Rust takes over. It reads the memory map the bootloader left behind, sets up a frame allocator and a 64 MB heap, installs handlers for breakpoints, double faults, page faults and protection faults, remaps the old 8259 interrupt controller, and starts the timer, keyboard and mouse. This is the actual boot log from the serial port:</p>
+<pre><code>--- Entered kmain ---
+Magic: 0x36D76289, Multiboot Info Address: 0x6EFAA0
+Initializing memory map &amp; allocator...
+Loading GDT...
+Loading IDT...
+Setting page fault and GPF handlers...
+Setting syscall handler...
+PIC initialized!
+Interrupts enabled!
+Framebuffer tag info: addr=0xFD000000, w=800, h=600, pitch=2400, bpp=24
+Total Memory: 1023 MB
+--- All internal tests passed! ---
+Launching interactive Shell...</code></pre>
+
+<h2 id="how-the-parts-talk">How the parts talk</h2>
+<h3>Memory: every process gets its own map</h3>
+<p>Paging is the idea that every address a program uses is a lie the hardware translates. Each process in my_cool_os gets its own four-level page table; the kernel's entries are copied into every one, and fixed slots are carved out for the program's code and its stack.</p>
+<p>On every task switch the CR3 register is pointed at the next process's map. Two rules there cost me real crashes, and the code still carries them as comments: interrupts must be off while CR3 changes, and the process-table lock must be dropped before it changes, or the next interrupt deadlocks on it.</p>
+<h3>Time: a scheduler that interrupts you</h3>
+<p>The timer fires, the kernel saves the running process, picks the next one round-robin and restores it. That's preemption. The first version double-faulted; the cause was the stack. The System V ABI expects the stack pointer to be 16-byte aligned before a call, mine wasn't, and the fix (<code>stack_top &amp;= !0xF</code>) is one line I'll never forget.</p>
+<h3>Syscalls: the doorbell between user and kernel</h3>
+<p>Programs run in Ring 3 and can't touch hardware. To ask the kernel for anything they use the <code>syscall</code> instruction, which I wired up through the EFER, LSTAR, STAR and SFMASK registers. An assembly stub builds a frame and hands it to a Rust dispatcher that speaks Linux's x86-64 syscall numbers, plus five of my own for windows and events. That's why ordinary statically linked C programs, built with musl, could run on it: they think they're talking to Linux. <code>fork</code>, <code>vfork</code> and <code>execve</code> work.</p>
+<h3>Drivers and files</h3>
+<p>An ATA disk driver, PS/2 keyboard and mouse, the serial port for debugging, the real-time clock, and a linear framebuffer for which I wrote software text and windows. The file system is FAT32 with directories, 1,238 lines on its own. On top sit a window manager with a taskbar, a shell with <code>ls</code>, <code>cat</code>, <code>mkdir</code>, <code>rm -rf</code>, <code>ps</code>, <code>kill</code> and <code>exec</code>, and a small C library I wrote for programs to link against.</p>
+
+<h2 id="doom-then-a-compiler">Doom, then a compiler</h2>
+<p>Doom is the traditional proof that a system is real. At first I linked the doomgeneric engine straight into the kernel through a 34-line platform layer (it only needs to draw a frame, read a key and know the time). Then I moved it out: <code>doom.elf</code>, 668 KB, runs as a normal user program and reads its data from the FAT32 disk through ordinary syscalls. My file system had no <code>rename</code>, so I patched Doom's save routine to write the file directly, and save games persist across reboots.</p>
+<figure class="wide">
+  <img src="../media/my-cool-os-doom.webp" width="800" height="600" alt="Doom in a window titled Doom on the teal my_cool_os desktop: a brown corridor with an imp ahead, the shotgun raised, the message You got the shotgun, and the status bar showing 98% health. A taskbar lists Terminal and Doom." loading="lazy">
+  <figcaption><code>doom.elf</code> running as a user program on my_cool_os in QEMU, a minute after I typed <code>doom</code> at its shell. This is the game's own attract-mode demo, reading DOOM1.WAD from the FAT32 disk. Captured with QEMU's <code>screendump</code>, no editing.</figcaption>
+</figure>
+<p>The last test was the one I wanted most. I ported TinyCC and ran <code>tcc -static</code> inside my_cool_os on C files stored on its own disk. Ten programs that should compile and run, did. Ten that should fail, with syntax errors, undefined functions and missing headers, <mark>all failed the right way</mark>. So the OS can build new programs, not only run ones built elsewhere.</p>
+
+<h2 id="where-i-stopped">Where I stopped</h2>
+<p>I planned to go further and run language-model inference on bare metal, with no Linux under it. After dealing with the complexities and the issues with drivers I decided it was well out of my league: it needs full kernel drivers for USB and for GPUs, most of which are locked.</p>
+<p>I had already met that wall once. My first keyboard was a USB driver over xHCI that half worked ("key bourd mounts but not works", says one commit), and I replaced it with PS/2 interrupts. A GPU driver is that wall a hundred times higher.</p>
+<p>So it stays what it is: single core, no network, no sound, a frame allocator that never frees, a fixed memory layout marked HACK in the source, and syscalls that trust their pointers. It's a learning system.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>Everything on my original list, I learned by breaking it. The smaller lessons stuck harder. The kernel must be built without SSE (<code>-C target-feature=-mmx,-sse,+soft-float</code>) because an interrupt can land mid-calculation and nobody saves those registers. User code needs <code>-mno-red-zone</code> for a similar reason. Writing pixels one volatile store at a time is painfully slow on a framebuffer; copying whole spans is not.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="sd-club.html">Earlier: The SD club platform</a><a href="rdtai.html">Later: scx_rdtai</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

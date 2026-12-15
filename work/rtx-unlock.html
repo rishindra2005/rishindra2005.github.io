@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full-rate tensor cores on an RTX 4070 laptop | Risheendra</title>
+<meta name="description" content="My port of the community gpu-unlock kernel module (Zagitta, JustAResearcher, TOTORONG) to the RTX 4070 Laptop GPU, with the MUX-safe boot procedure a laptop needs. BF16 GEMM from 40.51 to 75.60 TF/s. PR #118.">
+<meta property="og:title" content="Full-rate tensor cores on an RTX 4070 laptop | Risheendra">
+<meta property="og:description" content="My port of the community gpu-unlock kernel module (Zagitta, JustAResearcher, TOTORONG) to the RTX 4070 Laptop GPU, with the MUX-safe boot procedure a laptop needs. BF16 GEMM from 40.51 to 75.60 TF/s. PR #118.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#whose-work-this-is">Whose work this is</a></li>
+<li><a href="#the-setting">The setting</a></li>
+<li><a href="#what-i-added">What I added</a></li>
+<li><a href="#what-it-does">What it does</a></li>
+<li><a href="#upstream">Upstream</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html" aria-current="page">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
+<h1>RTX 4070 laptop unlock</h1>
+<p class="lead">NVIDIA runs the tensor cores on GeForce cards at half rate. A community kernel module lifts that cap on desktop cards; I ported it to the RTX 4070 Laptop GPU and worked out a boot procedure that is safe on a laptop. On my laptop, BF16 matrix maths went from <mark>40.5 to 75.6 TF/s</mark>, 87% faster.</p>
+<p>The question was simple: if the silicon can go twice as fast and a setting says no, who is that setting for?</p>
+
+<h2 id="whose-work-this-is">Whose work this is</h2>
+<p>This one is a fork, and the credit has to be right. <b>Zagitta</b> wrote <a href="https://github.com/Zagitta/gpu-unlock">gpu-unlock</a>, the original Linux kernel module, building on earlier CMP-unlock, Nouveau and envytools work. <b>JustAResearcher</b> ported it to Ada, the RTX 40 generation, in gpu-unlock-ada, using the AD102 payload from <b>TOTORONG</b>'s AD103_win_unlocker, which that README calls essential to the result.</p>
+<p>Other people added their own cards. What I did was make it work on a GPU it didn't support, the RTX 4070 Laptop (AD106M, PCI ID 10de:2860), and work out how to run it safely on a laptop.</p>
+
+<h2 id="the-setting">The setting</h2>
+<p>GeForce cards ship with their tensor cores running at half rate for FP16, BF16, TF32 and FP8 maths that accumulates in FP32. It isn't physical. Professional cards on the same silicon run at full rate. The cap is a "speed select" value that firmware writes into registers at boot, behind privilege masks the host can't normally touch.</p>
+<p>Upstream's module runs from the initramfs, before the NVIDIA driver loads. It reads the GPU's own firmware from the card, runs NVIDIA's signed debug "Booter" on the GPU's security engine with a crafted payload that uses a known flaw to gain that engine's privilege, opens the masks, writes the speed selectors, reads them back, resets the PCIe function and checks they survived.</p>
+<p>Then the unmodified NVIDIA driver binds as usual. Nothing is flashed, the driver isn't patched, and a full power-off undoes it. NVIDIA's own driver then reports the tensor rates as full (<code>0</code>) instead of half (<code>1</code>), which is the hard proof it took effect.</p>
+
+<h2 id="what-i-added">What I added</h2>
+<p>The code change is small on purpose. One constant for the device ID, one row in the table of experimental cards, and one case that sends the 4070 Laptop down the AD102-family path, plus the new ID in three test suites and in the tool that prints the boot option. The card is only touched if the boot line both enables <code>ad106_experimental</code> and names its exact PCI address; a blanket "all cards" setting never picks it. That opt-in is the containment.</p>
+<p>The real work was finding out why a laptop is different, and it's the part I care about most. In hybrid graphics mode, the laptop's embedded controller powers the discrete GPU down into D3cold whenever it's idle. Reads from the card's firmware window then fail with EIO, and the unlock can't run safely. Upstream already refuses to proceed unless the device is fully powered, which is good; it just meant the unlock never ran on a laptop. The procedure I worked out and documented:</p>
+<ol>
+  <li>Put the ASUS MUX in Dedicated (Ultimate) mode, so the discrete GPU drives the display and stays powered from early boot.</li>
+  <li>Turn off the NVIDIA driver's dynamic power management for the session.</li>
+  <li>Target the one exact PCI address, nothing else.</li>
+</ol>
+<p>With that, the unlock runs. It works on my ASUS ROG Zephyrus G16 and on a friend's RTX 4070 laptop.</p>
+
+<h2 id="what-it-does">What it does</h2>
+<div class="instrument wide">
+  <p class="i-title">Matrix throughput on my laptop, stock against unlocked (TF/s)</p>
+  <div class="chart" style="height:340px" role="img" aria-label="BF16 40.51 to 75.60, FP16 41.97 to 63.81, TF32 19.44 to 31.58, FP8 79.09 to 127.83 teraflops." data-chart='{"type":"pairs","groups":[{"label":"BF16","delta":"+86.6%","a":{"value":40.51,"text":"stock 40.51"},"b":{"value":75.60,"text":"unlocked 75.60"}},{"label":"FP16","delta":"+52.0%","a":{"value":41.97,"text":"stock 41.97"},"b":{"value":63.81,"text":"unlocked 63.81"}},{"label":"TF32","delta":"+62.4%","a":{"value":19.44,"text":"stock 19.44"},"b":{"value":31.58,"text":"unlocked 31.58"}},{"label":"FP8 e4m3","delta":"+61.6%","a":{"value":79.09,"text":"stock 79.09"},"b":{"value":127.83,"text":"unlocked 127.83"}}]}'></div>
+  <p class="out">Matched GEMM runs. Unlocked: 1,740 to 1,845 MHz, 96 to 101 W, 64 to 66 °C.</p>
+</div>
+<p>Why not a clean 2x everywhere? A laptop GPU lives under a power cap of about 100 W, so full-rate units run into the power limit before they run out of work. BF16 comes closest. For large, prefill-shaped matrix products, throughput rose from 44.94 to 73.47 TF/s (+63.5%).</p>
+<p>And for generating text one token at a time for one user, it changes <mark>nothing</mark>: 0%. That decode step is limited by memory bandwidth (I measured 222.6 GB/s), not by tensor-core speed, so doubling the maths doesn't help. That result fed straight into the bandwidth arithmetic behind my <a href="cuda-engine.html">CUDA engine</a>.</p>
+
+<h2 id="upstream">Upstream</h2>
+<p>I sent <a href="https://github.com/rishindra2005/gpu-unlock-ada">the port</a> upstream as <a href="https://github.com/JustAResearcher/gpu-unlock-ada/pull/118">PR #118</a> on 30 October 2026, with the evidence and a canary report. It's open and mergeable, with no review: upstream stopped merging around then, and there are 29 open pull requests. Zagitta's original still lists only the desktop AD106 IDs.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>Most of the work in this port was outside the diff: finding out why the existing safety check refused my machine, then changing the machine's state instead of weakening the check. I also learned to measure the case where an improvement should do nothing; that 0% was the most useful number in the report.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="cuda-engine.html">Earlier: A CUDA engine for Qwen3.5-9B</a><a href="multicore.html">Later: The multicore server</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

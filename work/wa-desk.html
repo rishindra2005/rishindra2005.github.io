@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wa-desk, a native WhatsApp app for Linux | Risheendra</title>
+<meta name="description" content="wa-desk is a native Linux desktop app over my own WhatsApp archive: Rust, Tauri 2 and Svelte 5 on a Go bridge with an MCP server, full-text search over years of chats, and a read-only design that never gets in the bridge&#x27;s way.">
+<meta property="og:title" content="wa-desk, a native WhatsApp app for Linux | Risheendra">
+<meta property="og:description" content="wa-desk is a native Linux desktop app over my own WhatsApp archive: Rust, Tauri 2 and Svelte 5 on a Go bridge with an MCP server, full-text search over years of chats, and a read-only design that never gets in the bridge&#x27;s way.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#the-itch">The itch</a></li>
+<li><a href="#what-it-is">What it is</a></li>
+<li><a href="#how-it-works">How it works</a></li>
+<li><a href="#how-i-know-it-works">How I know it works</a></li>
+<li><a href="#whose-shoulders">Whose shoulders</a></li>
+<li><a href="#what-i-learned">What I learned</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html" aria-current="page">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#now">Back to the story</a></p>
+<h1>wa-desk</h1>
+<p class="lead">wa-desk is a native WhatsApp app for Linux, which has no official one. It keeps your whole history on your own laptop and makes it searchable: <mark>about 115,000 messages indexed in about 10 seconds</mark>, then any fragment of a word found across every chat. It replaced WhatsApp Web in a browser for me and for a friend who runs Linux full-time.</p>
+
+<h2 id="the-itch">The itch</h2>
+<p>I live on Linux, and there's no native WhatsApp for it. WhatsApp Web in Chrome was a struggle, Chrome on Linux is bad at it, Firefox worked half the time, and the loading times were exhausting. I wanted WhatsApp as a real program on my machine, with my whole history searchable, and a way for my own tools and assistants to read and send messages.</p>
+
+<figure class="wide">
+  <video controls preload="none" playsinline poster="../media/wa-desk-demo-poster.jpg" width="1280" height="720"><source src="../media/wa-desk-demo.mp4" type="video/mp4"></video>
+  <figcaption>A 56-second tour, recorded with made-up demo data. No real chats appear anywhere on this site.</figcaption>
+</figure>
+
+<h2 id="what-it-is">What it is</h2>
+<p>A small program pairs with your phone the way WhatsApp Web does and quietly keeps a copy of every chat on your own computer. That solves storage and leaves you staring at a database. wa-desk is the window onto it: chats newest first, search across years, a gallery of photos and videos, PDFs opened inside the app, call history, export and forward, and rules that react to incoming messages. Everything stays on the laptop, and <a href="https://github.com/rishindra2005/wa-desk">the code is public</a>.</p>
+
+<div class="shots two wide">
+<figure>
+  <img src="../media/wa-desk-search-light.webp" width="1320" height="860" alt="wa-desk's search view: the word birthday typed in, filters for chat, sender, date and media type, and 58 results found in 1 ms, each with the chat name and the matching line highlighted." loading="lazy">
+  <figcaption>Search across every chat: 58 results in 1 ms on the test data.</figcaption>
+</figure>
+<figure>
+  <img src="../media/wa-desk-automations-light.webp" width="1320" height="860" alt="wa-desk's automations view: rules such as a night auto-reply for urgent messages and saving invoices, each with a dry-run switch, and an activity log of what each rule did or would have done." loading="lazy">
+  <figcaption>Rules that react to new messages, with a dry run that only logs what they would do.</figcaption>
+</figure>
+</div>
+<p class="small muted">Both screens show the app's built-in test data, not anyone's real chats.</p>
+
+<h2 id="how-it-works">How it works</h2>
+<div class="instrument wide">
+  <p class="i-title">Two programs, one rule</p>
+  <div class="chart" style="height:150px" data-flow='["Your phone","wa-bridge (Go, whatsmeow): pairs, records to SQLite","REST on localhost + an MCP server with 17 tools","wa-desk (Rust core) reads, never blocks","Svelte UI through 57 named commands"]' role="img" aria-label="Phone to wa-bridge which records to SQLite, exposes REST on localhost and an MCP server, then the Rust core of wa-desk reads it and the Svelte interface talks to the core through named commands."></div>
+</div>
+<h3>A reader that can't hurt</h3>
+<p>The hard part is manners. The bridge is writing new messages into the same database files while wa-desk reads them, and losing one message would be unforgivable. So wa-desk is built to look and never get in the way. It opens the bridge's databases read-only.</p>
+<p>Every statement has a 300 ms deadline and a short busy timeout, pages are capped at 500 rows, and no transaction is ever held across an await. wa-desk's own state and its search index live in a separate database. A read-only switch rejects every write command outright.</p>
+<h3>A trust boundary in the middle</h3>
+<p>The Rust core owns every call to the bridge and holds its token. The interface can only invoke 57 named commands, and it reads media through a scoped <code>wa-media://</code> protocol that supports HTTP Range, so you can seek inside a video.</p>
+<h3>Live without polling the world</h3>
+<p>Once a second, a watcher compares the highest row id and SQLite's <code>data_version</code>. If either moved, it fetches only the new rows, re-hashes the last 48 hours to catch edits and deleted messages, and posts one desktop notification per chat, replacing the previous one instead of stacking.</p>
+<h3>Search that survives being killed</h3>
+<p>Search is a SQLite FTS5 index with a trigram tokenizer, so partial words match. The first build runs in batches by row id, and the high-water mark is saved in the same transaction as the batch, so if the app is killed halfway the next start resumes exactly where it stopped. About 115,000 messages index in about 10 seconds. A health check runs every five minutes and a full reconcile every six hours.</p>
+<h3>Looking after the bridge</h3>
+<p>Since v0.3.0 the app bundles the bridge and the MCP server and supervises them: an exclusive lock so two bridges never write to one store, deference to a bridge already running as a system service, restarts that back off from 1 to 60 seconds, and stale processes reaped only when their PID, start time and executable all match.</p>
+
+<h2 id="how-i-know-it-works">How I know it works</h2>
+<p>Every change runs through CI: lint, tests, the interface, the Go bridge, Windows builds and security checks. In the last full gate run before release, 586 Rust tests, 255 interface unit tests and 107 end-to-end browser tests ran. One of those browser tests checks that a photo preview opens in under a second; it opened in 89 ms. One end-to-end test is flaky: it fails in the full run and passes nine times out of nine on its own.</p>
+
+<h2 id="whose-shoulders">Whose shoulders</h2>
+<p>wa-bridge stands on Luke Harries's whatsapp-mcp (MIT) and the maintained fork by verygoodplugins, both built on tulir's whatsmeow library. My additions to the bridge, kept in separate <code>*_local.go</code> files, are media retry, receipts, chat metadata, profiles, groups, newsletters and avatars, call rejection and video-call detection, archive, pin and mute sync, and call-history backfill. wa-desk itself is mine. It's a tool for your own account's archive; whatsmeow is an unofficial client of WhatsApp's protocol.</p>
+
+<h2 id="what-i-learned">What I learned</h2>
+<p>When two programs share one file, decide who is allowed to wait, and make sure it's you. And a resumable job is mostly a question of what you write in the same transaction as the work.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="multicore.html">Earlier: The multicore server</a><a href="../timeline.html">The whole timeline</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>
