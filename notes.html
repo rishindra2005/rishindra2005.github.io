@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Things I improved | Risheendra</title>
+<meta name="description" content="Specific things I made smaller, faster or more correct across my projects, each with the number before and after: a Parquet candle store 2.6-2.9x smaller, a database bottleneck at 268x the rows, a VM that flattered a scheduler, a looped transformer that lost on the full test.">
+<meta property="og:title" content="Things I improved | Risheendra">
+<meta property="og:description" content="Specific things I made smaller, faster or more correct across my projects, each with the number before and after: a Parquet candle store 2.6-2.9x smaller, a database bottleneck at 268x the rows, a VM that flattered a scheduler, a looped transformer that lost on the full test.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/notes.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Things I improved | Risheendra">
+<meta name="twitter:description" content="Specific things I made smaller, faster or more correct across my projects, each with the number before and after: a Parquet candle store 2.6-2.9x smaller, a database bottleneck at 268x the rows, a VM that flattered a scheduler, a looped transformer that lost on the full test.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/notes.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body class="is-notes">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html#story">Story</a>
+      <a href="index.html#work" aria-current="page">The deep ones</a>
+      <a href="timeline.html">Timeline</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="index.html#story">Story</a></li>
+<li><a href="index.html#work" aria-current="page">The deep ones</a></li>
+<li><a href="timeline.html">Timeline</a></li>
+<li><a href="index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#storage-and-queries">Storage and queries</a></li>
+<li><a href="#latency">Latency</a></li>
+<li><a href="#testing-and-correctness">Testing and correctness</a></li>
+<li><a href="#infrastructure-and-virtual-machines">Infrastructure and virtual machines</a></li>
+<li><a href="#ml-experiments">ML experiments</a></li>
+<li><a href="#networking">Networking</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="work/alephtex.html">Alephtex</a></li>
+<li><a href="work/sd-club.html">SD club platform</a></li>
+<li><a href="work/my-cool-os.html">my_cool_os</a></li>
+<li><a href="work/rdtai.html">scx_rdtai</a></li>
+<li><a href="work/optima.html">OPTIMA</a></li>
+<li><a href="work/x402.html">x402-avm</a></li>
+<li><a href="work/prime.html">Billionth prime</a></li>
+<li><a href="work/jev.html">Fast decision model</a></li>
+<li><a href="work/bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="work/cuda-engine.html">CUDA engine</a></li>
+<li><a href="work/rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="work/multicore.html">Multicore server</a></li>
+<li><a href="work/wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="index.html#work">Back to the deep ones</a></p>
+<h1>Things I improved</h1>
+<p class="lead">The project pages tell whole stories. This page keeps only the fixes: what was slow, big or wrong, what I changed, and the number <mark>before and after</mark>.</p>
+<p class="lead">Several of these are buried inside projects about something else. A trading system is where I learned the most about storage formats, and a scheduler is what taught me not to trust a virtual machine.</p>
+<blockquote class="page-q"><p>“When you can measure what you are speaking about, and express it in numbers, you know something about it.”</p><cite>Lord Kelvin</cite></blockquote>
+
+<h2 id="storage-and-queries">Storage and queries</h2>
+<p class="item"><span class="name">A candle store 2.6 to 2.9 times smaller.</span> My market-data store for NSE and BSE kept prices as floating-point rupees in Parquet. I re-encoded them as whole paise in 32-bit integers, delta-packed and compressed with ZSTD level 9, and real files shrank 2.6 to 2.9 times: a year of RELIANCE minute bars went from <mark>1.81 MB to 0.63 MB</mark>, and reads were as fast or faster on four of the five files I timed. The migration wrote each file to a temporary copy, compared it with the original (0 mismatches over 929,318 rows) and only then swapped it in, so DuckDB kept querying old and new files through one view. <span class="muted">Private repository.</span></p>
+<p class="item"><span class="name">The database, not the network.</span> My io_uring server's first full run at 100,000 users managed 7,766 requests a second with 93% of them failing, while the contest leader passed on the same rig. Counting rows fetched per request in PostgreSQL showed why: <mark>2,102.6 against the leader's 7.83</mark>, because one listing query let the planner merge-join the whole users table. Fetching the page of ids first and joining afterwards was the fix; the server later held 115,000 users at 30,323 requests a second with no errors. <a href="work/multicore.html">The multicore server</a></p>
+<p class="item"><span class="name">Group commit, measured.</span> Every write in that contest had to be committed before the reply. In a microbenchmark, committing 64 writes at once cost <mark>14.3 µs per write against 877 µs</mark> one at a time, so the server batches commits and still answers only after the commit lands. <a href="work/multicore.html">The multicore server</a></p>
+<p class="item"><span class="name">Reading a database someone else is writing.</span> wa-desk reads a SQLite file that another program fills with incoming messages, and losing one would be unforgivable. So it opens that file read-only, gives every statement a 300 ms deadline, never holds a transaction across an await, and checks <code>PRAGMA data_version</code> once a second to fetch only new rows. Its search index builds in batches and saves its watermark in the same transaction, so a killed build resumes where it stopped; about <mark>115,000 messages index in about 10 s</mark>. <a href="work/wa-desk.html">wa-desk</a></p>
+<p class="item"><span class="name">91 MB for a 258 KB file.</span> That is what loading one small CSV cost in pandas. I wrote the basics again in plain C and the same file took <mark>1.7 MB</mark>. On a 128 MB file mine was slower (9.4 s against 2.3 s), and I kept that number too. <a href="https://github.com/rishindra2005/Dataclenz">Dataclenz</a></p>
+
+<h2 id="latency">Latency</h2>
+<p class="item"><span class="name">The slowest 1% of requests.</span> Linux's default scheduler let schbench's 99th-percentile request take 26.40 ms on my laptop. scx_rdtai, the learning scheduler I wrote as an eBPF program, brought it to <mark>17.50 ms</mark>, best of the ten schedulers I tested. It pays with slower wake-ups, 9.07 ms against 3.48, and I report both. <a href="work/rdtai.html">scx_rdtai</a></p>
+<p class="item"><span class="name">Keep the woken task near its data.</span> When one process wakes its pipe partner and goes to sleep, OPTIMA hands the woken task to the waker's core or its hyperthread sibling, where the data is still in cache. On bare metal a message between two processes went from <mark>1.70 to 1.26 µs</mark>, and 35% more of them got through each second. <a href="work/optima.html">OPTIMA</a></p>
+<p class="item"><span class="name">Half the parse time.</span> My results-PDF parser for exchange filings took a median of 127 ms. An early-stopping callback, which quits once the table it needs is found, took that to <mark>64.5 ms</mark>, in the same round of fixes that cut its error rate. The same pipeline downloads each PDF from both exchanges at once with a 4 s deadline, and a GPU OCR worker kept warm handles scans at 0.56 s a page. <span class="muted">Private repository.</span></p>
+<p class="item"><span class="name">The latency that killed a model.</span> A backtest of my in-hours trading model looked fine until I re-scored it at the latency I actually had: a median of 57 s from the exchange's timestamp to my decision. At that delay it lost <mark>0.13% a trade</mark>, and by my numbers a model with an AUC of 0.58 breaks even only below about 15 s end to end. I stopped it. <span class="muted">Private repository.</span></p>
+<p class="item"><span class="name">Compiler flags with a number attached.</span> ThinLTO, profile-guided optimisation and BOLT, measured with <code>perf stat</code> on cores kept free of everything else: parsing, routing and JSON for one request fell from <mark>269.5 to 210.6 ns</mark>, and branch misses roughly halved. <a href="work/multicore.html">The multicore server</a></p>
+
+<h2 id="testing-and-correctness">Testing and correctness</h2>
+<p class="item"><span class="name">I retired my first CUDA engine.</span> One user on my GPU can't go faster than about 64 tokens a second without speculation: roughly 4 GB of weights per token over a 256 GB/s bus. My first engine's best numbers turned out to come from synthetic weights that fit in the 32 MB L2 cache. The rebuild kept a technique only if it matched a PyTorch reference, and it now sits at a KL divergence of <mark>0.00007</mark>, about 600 times less than what 4-bit quantisation itself costs. <a href="work/cuda-engine.html">CUDA engine</a></p>
+<p class="item"><span class="name">A parser that refuses to guess.</span> Each number it reads from a results PDF is released only if it agrees with the company's stored XBRL history within 1%. One round of fixes took wrong numbers from <mark>2.17% to 0.94%</mark> of accepted documents, measured on a fresh 5,000-PDF sample that shared nothing with the one I tuned on. Released earnings per share: 116 of 116 correct. <span class="muted">Private repository.</span></p>
+<p class="item"><span class="name">Every filing got 0.4075.</span> Live logs showed my model giving the same probability to every filing. The isotonic calibration had flattened into a plateau; a Platt calibrator behind the same interface fixed it. Live features come from the same code as training, built in under 15 ms, with a 50-event parity test so they can't drift apart. <span class="muted">Private repository.</span></p>
+<p class="item"><span class="name">Too eager to migrate.</span> In my first benchmarks scx_rdtai had the worst cache-miss rate of four schedulers, 20.71%, because it moved tasks too readily. A veto on migrating cache-heavy tasks, plus per-core reward tallies, brought it to <mark>12.82%</mark> on bare metal, below Linux's default at 14.12%. <a href="work/rdtai.html">scx_rdtai</a></p>
+<p class="item"><span class="name">Trying to break my own backtests.</span> Every run is logged (126 of them) so a Sharpe ratio can be deflated for how many tries it took. A check on the code rejects any feature that peeks at the future, added after I found and fixed a real leak, and shuffled-label runs score a mean AUC of <mark>0.497</mark>, which is what chance should look like. <span class="muted">Private repository.</span></p>
+
+<h2 id="infrastructure-and-virtual-machines">Infrastructure and virtual machines</h2>
+<p class="item"><span class="name">The VM flattered my scheduler.</span> I measured OPTIMA in a QEMU/KVM guest pinned to real cores, with the host fenced off by cgroups and the L3 cache split, and again on the bare laptop. The VM's default scheduler took 16.06 µs per pipe message against 1.70 on bare metal, so the VM's <mark>84% improvement was 26%</mark> on real hardware, and kernel compile was slower in the VM but faster on metal. The page shows both. <a href="work/optima.html">OPTIMA</a></p>
+<p class="item"><span class="name">A copy of the scoring box.</span> The server contest scores entries on an 8-core, 16 GB machine. I rebuilt it on my laptop, as a Docker container pinned to the eight fast threads and as an LXD KVM virtual machine with virtual CPUs pinned one to one, the host moved to the slow cores through cgroups and interrupts steered away. At rest the reserved cores sat <mark>98 to 100% idle</mark>, and the load generator ran on cores of its own. <a href="work/multicore.html">The multicore server</a></p>
+<p class="item"><span class="name">340 GB into 53 GB, with a way back.</span> Before freeing my disk I packed the trading project's data, databases and code into an archive with a restore script. A PDF codec I wrote touched only scanned images and kept a file only if its page count and extracted text came back byte-identical: 101,269 filings stored at <mark>0.14 to 0.16</mark> of their size, against 0.47 for plain zstd. SHA-256 sums cover 2,019 files; a watchdog restarts a stalled pack, and a free-space guard went in after my first attempt filled the disk. <span class="muted">Private.</span></p>
+<p class="item"><span class="name">An OS developed inside QEMU.</span> my_cool_os is developed under QEMU: every boot runs the kernel's own self-tests and writes a serial log, and headless boots dump the framebuffer for screenshots. When a USB keyboard driver kept failing, I cut it and moved input to PS/2 interrupts. <a href="work/my-cool-os.html">my_cool_os</a></p>
+<p class="item"><span class="name">Why the unlock failed on laptops.</span> In hybrid graphics mode the laptop parks its GPU in a deep power state, and reads from the card's firmware return errors. The answer was a boot procedure, not code: dedicated GPU mode, the driver's dynamic power management off, one exact PCI address. Checked against an FP64 reference, a 6.5 GB memory fill and a sustained burn with <mark>zero GPU errors</mark>. <a href="work/rtx-unlock.html">RTX 4070 laptop unlock</a></p>
+
+<h2 id="ml-experiments">ML experiments</h2>
+<p class="item"><span class="name">A looped transformer that lost on the full test.</span> I reused my small model's top layers several times so it could think longer. Three passes looked like a small gain on 200 questions per task, with real jumps on some (ARC-Challenge 66.6 to 71.5), but on all 500 it scored <mark>65.19% against 66.46%</mark> for a single pass, and cost 20 to 40% more time. The single pass stayed. <a href="work/jev.html">A fast decision model</a></p>
+<p class="item"><span class="name">Latent space, including the collapse.</span> True residual compounding between loops gave the lowest validation loss of the project, 0.5616 down to 0.5353, and no gain in accuracy. A 149M-parameter adapter trained with JEPA, VICReg and InfoNCE losses collapsed to <mark>27.70%</mark>, roughly chance on the big-label tasks; I added dead-dimension and effective-rank counters to see it, stopped the run and kept it as a result. <a href="work/jev.html">A fast decision model</a></p>
+<p class="item"><span class="name">The overfitting that was the metric.</span> Training loss 0.30, validation 0.56. Part of the gap was the test itself: training capped the answer slots at 32 while validation ran up to 151. The rest was focal loss shrinking easy items about 44 times, and a 28:1 gradient ratio that clipped <mark>99% of steps</mark>. I checked the metric before touching the model again. <a href="work/jev.html">A fast decision model</a></p>
+<p class="item"><span class="name">Look it up only when unsure of the fact.</span> Splitting a model's uncertainty into "unsure of the fact" and "unsure of the wording" decides when to retrieve. On 150 questions in my own harness, hallucination went from <mark>20.3% to 4.2%</mark> with 0.32 lookups per question. <a href="work/bayesian-rag.html">Bayesian Active RAG</a></p>
+
+<h2 id="networking">Networking</h2>
+<p class="item"><span class="name">A network monitor that moves with the laptop.</span> I took an open-source traffic monitor built for a fixed two-port Ethernet bridge and made it run on one laptop that changes Wi-Fi networks. At start it finds the live interface and the Tailscale address, rewrites the DNS filter's bind address for each new lease, and captures on <code>tailscale0</code>, tracking clients in the 100.64.0.0/10 range. <mark>+1,889 lines</mark> across 34 files in my main commit. <a href="https://github.com/rishindra2005/AIRadar">My fork</a></p>
+<p class="item"><span class="name">Polling two exchanges without getting cut off.</span> A paid proxy cut my filing scraper off <mark>twice above 10 GB</mark>. I moved it to direct connections: keep-alive sessions, a DNS cache, timeouts of 1 and 2 s and a circuit breaker per exchange, so a slow exchange can't stall the other one. <span class="muted">Private repository.</span></p>
+<p class="item"><span class="name">Loopback isn't a trust boundary.</span> wa-desk's bridge serves an HTTP API on the local machine, and any web page can try to reach it. It needs a 256-bit bearer token and checks the Host header against an allow-list, which stops DNS-rebinding attacks. <a href="work/wa-desk.html">wa-desk</a></p>
+<p class="item"><span class="name">115,000 open connections on 8 cores.</span> Four io_uring threads with multishot accept and receive and kernel-provided buffer rings, my own HTTP/1.1 parser, and a PostgreSQL client I wrote against the wire protocol that pipelines a batch of queries in <mark>one round trip</mark>. <a href="work/multicore.html">The multicore server</a></p>
+</article>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>
