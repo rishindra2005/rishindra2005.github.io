@@ -56,81 +56,39 @@
 <div class="wrap">
 <section class="hero" aria-labelledby="hello">
   <div>
-    <h1 id="hello">I'm Risheendra. I write operating systems, schedulers and GPU code to see how far one laptop can go.</h1>
-    <p class="lead">This year that meant an OS that runs Doom, a Linux scheduler that learns where each task should run, and a CUDA engine that serves a 9-billion-parameter model to 32 people at once on an 8 GB laptop GPU. Before that I ran a small startup, Alephtex.</p>
-    <p>Most of it started as a question I couldn't answer from a book. Each page below gives the numbers, what they're measured against, and what didn't work.</p>
+    <h1 id="hello">Hi, I'm Risheendra.</h1>
+    <p class="lead">I'm a computer science student. I've written an operating system that runs Doom, a Linux scheduler that learns where tasks should run, and a CUDA engine that serves a 9-billion-parameter model to 32 people at once on a laptop GPU. I also founded a startup, Alephtex.</p>
   </div>
 </section>
 
 <section id="work" aria-labelledby="work-h">
   <h2 id="work-h">The deep ones</h2>
-  <p class="col">Thirteen projects with a page each. The rest are in the story further down.</p>
+  <p class="col">Each has its own page. Everything else is in the story below.</p>
   <ul class="deep">
-    <li><a href="work/rdtai.html"><span class="k"><mark>34% shorter</mark> <small>slowest 1% of server requests than under Linux's default scheduler: 17.50 ms against 26.40 ms, best of the 10 schedulers I tested</small></span><span class="t">scx_rdtai</span><span class="d">A Linux CPU scheduler that learns where each task should run, loaded into the running kernel. I'm writing a paper on it.</span></a></li>
-    <li><a href="work/cuda-engine.html"><span class="k"><mark>1,100 tokens/s</mark> <small>for 32 users at once on an RTX 4070 Laptop GPU: 8 GB, early-2023 laptop hardware. 91 tokens/s for one user</small></span><span class="t">A CUDA engine for Qwen3.5-9B</span><span class="d">A 9B language model in raw CUDA, matching a PyTorch reference to KL 0.00007. Same weights as Ollama: GSM8K 83.6% against Ollama's 77%, and 850 eval questions in 180 s where Ollama took 1,368 s for 700.</span></a></li>
-    <li><a href="work/alephtex.html"><span class="k"><mark>8 hours → under 1</mark> <small>for one of my university reports. ₹6,000 in revenue from 10 to 150 users</small></span><span class="t">Alephtex</span><span class="d">My startup: a LaTeX editor in the browser with an AI co-writer, live co-editing, a sandboxed compiler and rupee billing.</span></a></li>
-    <li><a href="work/my-cool-os.html"><span class="k"><mark>Doom</mark> <small>running as a user program on an operating system I wrote from scratch: about 7,200 lines of Rust</small></span><span class="t">my_cool_os</span><span class="d">Boots to a desktop with windows, a FAT32 disk, and a C compiler that compiles new programs inside the OS.</span></a></li>
-    <li><a href="work/prime.html"><span class="k"><mark>~30 ms</mark> <small>to find the billionth prime, about a tenth of a blink: 30 times faster than my 0.9 s assembly sieve</small></span><span class="t">The billionth prime</span><span class="d">22,801,763,489 from nothing stored, by counting primes with arithmetic instead of listing them. With an 11-minute documentary.</span></a></li>
-    <li><a href="work/optima.html"><span class="k"><mark>26% faster</mark> <small>messages between processes than Linux's default scheduler: 1.26 µs against 1.70 µs. Kernel build 10.22 s against 13.58 s</small></span><span class="t">OPTIMA</span><span class="d">My second scheduler, built from three textbook algorithms instead of learning. It loses on request tails, and the page shows where.</span></a></li>
-    <li><a href="work/wa-desk.html"><span class="k"><mark>115,000 messages</mark> <small>indexed for search in about 10 s, so any part of a word finds every chat it's in</small></span><span class="t">wa-desk</span><span class="d">The native WhatsApp app Linux doesn't have. It replaced WhatsApp Web in a browser for me and for a friend who runs Linux full-time.</span></a></li>
-    <li><a href="work/multicore.html"><span class="k"><mark>115,000 users</mark> <small>on one 8-core, 16 GB server at 30,323 requests/s. The contest leader holds 150,000 on the same box</small></span><span class="t">The multicore server</span><span class="d">A web server from bare system calls: io_uring, a hand-written Postgres client, bcrypt in assembly.</span></a></li>
-    <li><a href="work/jev.html"><span class="k"><mark>27.7% → 66.5%</mark> <small>in 12 days, on a 22-task, 11,000-question benchmark. The closed original scores 73.4%, the best open model 54.4%</small></span><span class="t">A fast decision model</span><span class="d">Rebuilding a closed decision model in the open: a cut-down 0.8B model that answers in 12 ms on my laptop.</span></a></li>
-    <li><a href="work/rtx-unlock.html"><span class="k"><mark>+87% BF16</mark> <small>matrix maths on the same laptop GPU and unmodified driver: 40.5 → 75.6 TF/s</small></span><span class="t">RTX 4070 laptop unlock</span><span class="d">A community kernel module that lifts NVIDIA's half-rate tensor cores, ported to the laptop GPU with a boot procedure that is safe on a laptop.</span></a></li>
-    <li><a href="work/x402.html"><span class="k"><mark>64 paid tools</mark> <small>in a demo shop where a program pays per call, and is never charged when the tool fails</small></span><span class="t">x402-avm</span><span class="d">Payment inside the HTTP request itself, on Algorand. Three open-source packages on PyPI and npm.</span></a></li>
-    <li><a href="work/bayesian-rag.html"><span class="k"><mark>9 RAG systems</mark> <small>answering the same question side by side, in a studio I built for my AI course</small></span><span class="t">Bayesian Active RAG</span><span class="d">A language model that stops mid-sentence to look up evidence only when it is unsure what the fact is, and not when it is only choosing between synonyms.</span></a></li>
-    <li><a href="work/sd-club.html"><span class="k"><mark>Push → deployed</mark> <small>for every student's GitHub repository, on a club-run Appwrite cloud</small></span><span class="t">The SD club platform</span><span class="d">A self-hosted cloud for my college's developer club, plus the admin room I wrote on top. Shelved: no budget for servers.</span></a></li>
+    <li><a href="work/rdtai.html"><span class="t">scx_rdtai</span><span class="k"><mark>34% lower</mark></span><span class="u">wait for the slowest 1% of requests vs Linux default</span><span class="d">A Linux scheduler that learns where each task should run. 17.50 ms against 26.40 ms, best of 10 schedulers tested. Paper in progress.</span></a></li>
+    <li><a href="work/cuda-engine.html"><span class="t">CUDA engine for Qwen3.5-9B</span><span class="k"><mark>1,100 tokens/s</mark></span><span class="u">32 users on one 8 GB laptop GPU</span><span class="d">A 9B model in raw CUDA on an RTX 4070 Laptop (2023 hardware). 91 tokens/s for one user. GSM8K 83.6% vs Ollama's 77% on the same weights.</span></a></li>
+    <li><a href="work/alephtex.html"><span class="t">Alephtex</span><span class="k"><mark>₹6,000</mark></span><span class="u">revenue, 10 to 150 users</span><span class="d">My startup: a LaTeX editor in the browser with an AI co-writer and live co-editing. A university report went from 8 hours to under 1.</span></a></li>
+    <li><a href="work/my-cool-os.html"><span class="t">my_cool_os</span><span class="k"><mark>Doom</mark></span><span class="u">runs on an OS I wrote from scratch</span><span class="d">About 7,200 lines of Rust: boot, memory, windows, a FAT32 disk, user programs, and a C compiler running inside it.</span></a></li>
+    <li><a href="work/prime.html"><span class="t">The billionth prime</span><span class="k"><mark>~30 ms</mark></span><span class="u">to find the billionth prime</span><span class="d">22,801,763,489, counted with arithmetic instead of listed. 30x faster than my own assembly sieve. With an 11-minute documentary.</span></a></li>
+    <li><a href="work/optima.html"><span class="t">OPTIMA</span><span class="k"><mark>26% faster</mark></span><span class="u">messages between processes vs Linux default</span><span class="d">My second scheduler, built from textbook algorithms. 1.26 µs against 1.70 µs; kernel build 10.22 s against 13.58 s.</span></a></li>
+    <li><a href="work/wa-desk.html"><span class="t">wa-desk</span><span class="k"><mark>115,000 messages</mark></span><span class="u">searchable in about 10 s</span><span class="d">The native WhatsApp app Linux doesn't have. Any part of a word finds every chat it's in. Used daily by me and a friend.</span></a></li>
+    <li><a href="work/multicore.html"><span class="t">Multicore server</span><span class="k"><mark>115,000 users</mark></span><span class="u">on one 8-core server</span><span class="d">A web server from bare system calls: io_uring, my own Postgres client, bcrypt in assembly. 30,323 requests/s; the contest leader holds 150,000.</span></a></li>
+    <li><a href="work/jev.html"><span class="t">A fast decision model</span><span class="k"><mark>27.7% → 66.5%</mark></span><span class="u">on a 22-task benchmark</span><span class="d">Rebuilding a closed decision model in the open. The original scores 73.4%, the best open model 54.4%. Answers in 12 ms.</span></a></li>
+    <li><a href="work/rtx-unlock.html"><span class="t">RTX 4070 laptop unlock</span><span class="k"><mark>+87%</mark></span><span class="u">BF16 maths, same GPU</span><span class="d">40.5 → 75.6 TF/s. A community kernel module that lifts NVIDIA's half-rate tensor cores, ported to my laptop's GPU.</span></a></li>
+    <li><a href="work/x402.html"><span class="t">x402-avm</span><span class="k"><mark>64 paid tools</mark></span><span class="u">pay per call, never for a failure</span><span class="d">Payment inside the HTTP request itself, on Algorand. Three open-source packages on PyPI and npm.</span></a></li>
+    <li><a href="work/bayesian-rag.html"><span class="t">Bayesian Active RAG</span><span class="k"><mark>9 RAG systems</mark></span><span class="u">side by side on one question</span><span class="d">A model that stops mid-sentence to look something up only when it's unsure of the fact, not when it's choosing between synonyms.</span></a></li>
+    <li><a href="work/sd-club.html"><span class="t">SD club platform</span><span class="k"><mark>Push → live</mark></span><span class="u">for every student's repo</span><span class="d">A self-hosted cloud for my college's developer club on Appwrite, plus the admin room I wrote on top.</span></a></li>
   </ul>
 </section>
 
 <section id="look" class="look" aria-labelledby="look-h">
   <h2 id="look-h">What some of it looks like</h2>
-  <p class="col">Real captures from the projects: screens, videos and the measured results.</p>
-  <div class="show">
-    <figure class="s-wide">
-      <a href="work/my-cool-os.html"><img src="media/my-cool-os-doom.webp" width="800" height="600" loading="lazy" alt="Doom in a window on the teal my_cool_os desktop: a brown corridor, an imp ahead, the shotgun raised, the message You got the shotgun, and the status bar at 98% health. A taskbar lists Terminal and Doom."></a>
-      <figcaption><b>Doom on my own operating system.</b> <code>doom.elf</code> runs as a user program on my_cool_os in QEMU, reading its data from the FAT32 disk through my syscalls. Captured with QEMU's screendump. <a href="work/my-cool-os.html">my_cool_os</a></figcaption>
-    </figure>
-    <figure>
-      <a href="work/wa-desk.html" tabindex="-1"><video class="loop" muted loop playsinline preload="none" poster="media/loop-wa-desk.jpg" width="960" height="600" aria-hidden="true"><source src="media/loop-wa-desk.mp4" type="video/mp4"></video></a>
-      <figcaption><b>wa-desk, scrolling chats and search.</b> The app on its built-in test data; no real chats appear on this site. <a href="work/wa-desk.html">wa-desk</a></figcaption>
-    </figure>
-    <figure>
-      <div class="s-chart">
-        <p class="i-title">Decode speed, Qwen3.5-9B on an 8 GB laptop GPU (tokens/s)</p>
-        <div class="chart" style="height:230px" role="img" aria-label="Tokens per second. 1 user: plain 41, with the draft head 91. 8 users: 293 and 458. 32 users: 844 and 1,100." data-chart='{"type":"pairs","groups":[{"label":"1 user","delta":"+122%","a":{"value":41,"text":"plain 41"},"b":{"value":91,"text":"draft head 91"}},{"label":"8 users","delta":"+56%","a":{"value":293,"text":"plain 293"},"b":{"value":458,"text":"draft head 458"}},{"label":"32 users","delta":"+30%","a":{"value":844,"text":"plain 844"},"b":{"value":1100,"text":"draft head 1,100"}}]}'></div>
-      </div>
-      <figcaption><b>My CUDA engine, measured.</b> First bar of each pair is plain decoding; the second lets the model's own draft head guess ahead. One session on my RTX 4070 Laptop GPU. <a href="work/cuda-engine.html">The CUDA engine</a></figcaption>
-    </figure>
-    <figure>
-      <div class="s-chart">
-        <p class="i-title">Slowest 1% of server requests, bare laptop (ms, lower is better)</p>
-        <div class="chart" style="height:230px" role="img" aria-label="99th-percentile request latency: scx_rdtai 17.50 ms, scx_rusty 24.74, Linux default 26.40, scx_rustland 27.81, scx_optima 39.74." data-chart='{"type":"bars","max":45,"rows":[{"label":"scx_rdtai (mine)","value":17.504,"text":"17.50 ms","hi":1},{"label":"scx_rusty","value":24.736,"text":"24.74 ms"},{"label":"Linux default (EEVDF)","value":26.4,"text":"26.40 ms","base":1},{"label":"scx_rustland","value":27.808,"text":"27.81 ms"},{"label":"scx_optima (also mine)","value":39.744,"text":"39.74 ms"}]}'></div>
-      </div>
-      <figcaption><b>My two schedulers against Linux's default.</b> Five of the ten from my bare-metal benchmark report; rdtai has the shortest tail, OPTIMA pays here for its faster pipes. <a href="work/rdtai.html">scx_rdtai</a></figcaption>
-    </figure>
-    <figure>
-      <a href="work/alephtex.html"><img src="media/alephtex-editor-pdf.webp" width="1600" height="950" loading="lazy" alt="The Alephtex editor: a file tree, LaTeX source for a note on heat transfer in the middle, and the compiled PDF with equations and a plot on the right."></a>
-      <figcaption><b>Alephtex, my startup's editor.</b> LaTeX source in the middle, the typeset PDF on the right, compiled in 1.0 s in its sandbox. A local run with demo data. <a href="work/alephtex.html">Alephtex</a></figcaption>
-    </figure>
-    <figure>
-      <a href="work/bayesian-rag.html"><img src="media/barag-halt.webp" width="1400" height="875" loading="lazy" alt="The Bayesian Active RAG studio: the sentence The sci-fi film Inception was directed by, halted at the word Christopher, with an epistemic uncertainty meter at 0.88 nats over a threshold of 0.65 and a generated search query, Inception film director."></a>
-      <figcaption><b>A model stopping to check a fact.</b> Generation halts at "Christopher" because the candidates disagree on meaning (0.88 nats, over a 0.65 threshold), and it writes its own search query. <a href="work/bayesian-rag.html">Bayesian Active RAG</a></figcaption>
-    </figure>
-    <figure>
-      <video controls preload="none" playsinline poster="media/1bgem-documentary-poster.jpg" width="1280" height="720"><source src="media/1bgem-documentary.mp4" type="video/mp4"></video>
-      <figcaption><b>The billionth prime, my 11-minute documentary.</b> Animated in Manim, from the sieve to the counting trick. <a href="work/prime.html">The billionth prime</a></figcaption>
-    </figure>
-    <figure>
-      <div class="s-chart">
-        <p class="i-title">Matrix maths on my RTX 4070 Laptop GPU, stock against unlocked (TF/s)</p>
-        <div class="chart" style="height:230px" role="img" aria-label="BF16 40.51 to 75.60, TF32 19.44 to 31.58, FP8 79.09 to 127.83 teraflops." data-chart='{"type":"pairs","groups":[{"label":"BF16","delta":"+87%","a":{"value":40.51,"text":"stock 40.51"},"b":{"value":75.60,"text":"unlocked 75.60"}},{"label":"TF32","delta":"+62%","a":{"value":19.44,"text":"stock 19.44"},"b":{"value":31.58,"text":"unlocked 31.58"}},{"label":"FP8","delta":"+62%","a":{"value":79.09,"text":"stock 79.09"},"b":{"value":127.83,"text":"unlocked 127.83"}}]}'></div>
-      </div>
-      <figcaption><b>The same laptop GPU, with the tensor-core cap lifted.</b> Matched GEMM runs before and after the unlock I ported; the ~100 W power limit is why it isn't a clean 2x. <a href="work/rtx-unlock.html">RTX 4070 laptop unlock</a></figcaption>
-    </figure>
-    <figure>
-      <video controls preload="none" playsinline poster="media/jev-walkthrough-poster.jpg" width="1280" height="720"><source src="media/jev-walkthrough.mp4" type="video/mp4"></video>
-      <figcaption><b>Walkthrough of my decision model.</b> About 6 minutes 40 seconds: cutting a 0.8B backbone down, the decision heads, and the loop experiments. <a href="work/jev.html">A fast decision model</a></figcaption>
-    </figure>
+  <div class="mosaic">
+    <a class="tile t-big href="work/my-cool-os.html"><img src="media/my-cool-os-doom.webp" loading="lazy" alt="Doom on my own OS"><span class="cap">Doom on my own OS</span></a>
+    <a class="tile  href="work/wa-desk.html"><video class="loop" muted loop playsinline preload="none" poster="media/loop-wa-desk.jpg" aria-hidden="true"><source src="media/loop-wa-desk.mp4" type="video/mp4"></video><span class="cap">wa-desk, on test data</span></a>
+    <a class="tile  href="work/alephtex.html"><img src="media/alephtex-editor-pdf.webp" loading="lazy" alt="Alephtex's editor"><span class="cap">Alephtex's editor</span></a>
+    <a class="tile  href="work/bayesian-rag.html"><img src="media/barag-halt.webp" loading="lazy" alt="A model pausing to check a fact"><span class="cap">A model pausing to check a fact</span></a>
+    <a class="tile  href="work/prime.html"><img src="media/1bgem-documentary-poster.jpg" loading="lazy" alt="My billionth-prime documentary"><span class="cap">My billionth-prime documentary</span></a>
   </div>
 </section>
 

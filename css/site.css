@@ -387,3 +387,19 @@ tr.me td { font-weight: 700; }
   .ent-row select { grid-column: 1 / -1; justify-self: start; }
   .ent-bars { --ent-l: 7rem; --ent-r: 4.6rem; }
 }
+
+/* round 6: cards = title, number, unit, description */
+.deep .t { order: 1; font-size: 1.05rem; font-family: var(--sans); font-weight: 700; color: var(--accent); }
+.deep .k { margin: 0.25rem 0 0; font-size: 2rem; }
+.deep .u { display: block; font-size: var(--s-small); color: var(--ink); opacity: 0.8; margin-bottom: 0.45rem; }
+.deep .d { font-size: 0.95rem; line-height: 1.45; }
+.is-index .hero { min-height: 0; padding: 4.5rem 0 2.5rem; }
+.is-index h1 { max-width: none; white-space: nowrap; }
+@media (max-width: 520px) { .is-index h1 { white-space: normal; } }
+.look .tile { position: relative; overflow: hidden; border-radius: 8px; }
+.look .tile img, .look .tile video { aspect-ratio: 16 / 10; height: 100%; object-fit: cover; object-position: center top; margin: 0; }
+.look .tile.t-big img { object-fit: cover; object-position: center; }
+.look .tile .cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 1.6rem 0.8rem 0.6rem; color: #fff; font-weight: 600; font-size: 0.95rem; background: linear-gradient(transparent, rgba(0,0,0,.72)); border-radius: 0 0 8px 8px; }
+.look .mosaic { gap: 0.8rem; }
+@media (min-width: 960px) { .look .mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; } .look .tile.t-big { grid-column: span 2; grid-row: span 2; } }
+.deep .k mark, .deep .k mark.lit { background: none !important; color: var(--ink); padding: 0; }
