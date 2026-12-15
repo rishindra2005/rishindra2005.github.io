@@ -68,6 +68,7 @@
 <p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
 <h1>Bayesian Active RAG</h1>
 <p class="lead">A language model that stops in the middle of a sentence to look something up, but only when it is unsure <em>what</em> the fact is, and not when it is only choosing between ways to say it. I built it for my AI course (AI301) in October 2026, with a local 9B model and eight other retrieval systems running beside it for comparison.</p>
+<blockquote class="page-q"><p>“Ignorance more frequently begets confidence than does knowledge.”</p><cite>Charles Darwin</cite></blockquote>
 
 <h2 id="two-kinds-of-unsure">Two kinds of "unsure"</h2>
 <p>A language model writes one word at a time, and for each word it has a probability for every candidate. When those probabilities are spread out, the model is unsure. Retrieval systems like FLARE use exactly that signal: if the spread (the entropy) is high, pause and search.</p>

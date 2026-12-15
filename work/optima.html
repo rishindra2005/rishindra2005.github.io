@@ -69,6 +69,7 @@
 <p class="crumb"><a href="../index.html#below">Back to the story</a></p>
 <h1>OPTIMA</h1>
 <p class="lead">OPTIMA is my second Linux CPU scheduler, built from three textbook algorithms instead of learning. On my bare laptop, against Linux's default scheduler, it cut the delay of a message between two processes from <mark>1.70 to 1.26 µs</mark> (26% lower), moved 35% more pipe messages a second, and built the Linux kernel in 10.22 s instead of 13.58. Its weak spot is the request tail: 39.74 ms at the 99th percentile, against the default's 26.40.</p>
+<blockquote class="page-q"><p>“Simplicity is prerequisite for reliability.”</p><cite>Edsger W. Dijkstra</cite></blockquote>
 <p>It started from one observation: my laptop has four fast cores and eight slow ones, and Linux treats them nearly the same.</p>
 
 <h2 id="the-nagging-observation">The nagging observation</h2>

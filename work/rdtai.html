@@ -73,6 +73,7 @@
 <p class="crumb"><a href="../index.html#below">Back to the story</a></p>
 <h1>scx_rdtai</h1>
 <p class="lead">scx_rdtai is a Linux CPU scheduler that learns where each task should run. On my laptop it cut the slowest 1% of server requests to <mark>17.50 ms, against 26.40 ms under Linux's default scheduler</mark> (EEVDF): 34% lower, and the best of the ten schedulers I tested. It pays for that with slower wake-ups: 9.07 ms against the default's 3.48.</p>
+<blockquote class="page-q"><p>“We can only see a short distance ahead, but we can see plenty there that needs to be done.”</p><cite>Alan Turing</cite></blockquote>
 <p>How it works: I gave the scheduler a small table of moves, loaded it into the running kernel, and let it rewrite the table while the machine worked.</p>
 
 <h2 id="rules-written-in-advance">Rules written in advance</h2>

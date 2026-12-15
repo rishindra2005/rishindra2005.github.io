@@ -70,6 +70,7 @@
 <p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
 <h1>A CUDA engine for Qwen3.5-9B</h1>
 <p class="lead">I wrote a language-model engine in raw CUDA for one model, Qwen3.5-9B, on one chip: the RTX 4070 Laptop GPU in my laptop, an 8 GB part from early 2023. It decodes <mark>91 tokens a second for one user and 1,100 for 32</mark>, and its output matches a PyTorch reference to a KL divergence of 0.00007. On GSM8K it scores 83.6%, against 77% for Ollama running the same weights.</p>
+<blockquote class="page-q"><p>“Measure. Don't tune for speed until you've measured, and even then don't unless one part of the code overwhelms the rest.”</p><cite>Rob Pike</cite></blockquote>
 <p>The question behind it: what is the least a laptop GPU has to do to produce a token?</p>
 
 <h2 id="why">Why</h2>
