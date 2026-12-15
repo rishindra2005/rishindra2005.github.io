@@ -7,18 +7,34 @@
 <meta name="description" content="A from-scratch CUDA inference engine for Qwen3.5-9B on an 8 GB RTX 4070 Laptop GPU. It runs the exact Q4_K_M GGUF weights within KL 0.00007 of the reference, and decodes 91 tokens a second for one user and 1,100 for 32 with the model&#x27;s own draft head.">
 <meta property="og:title" content="A CUDA engine for Qwen3.5-9B | Risheendra">
 <meta property="og:description" content="A from-scratch CUDA inference engine for Qwen3.5-9B on an 8 GB RTX 4070 Laptop GPU. It runs the exact Q4_K_M GGUF weights within KL 0.00007 of the reference, and decodes 91 tokens a second for one user and 1,100 for 32 with the model&#x27;s own draft head.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/cuda-engine.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A CUDA engine for Qwen3.5-9B | Risheendra">
+<meta name="twitter:description" content="A from-scratch CUDA inference engine for Qwen3.5-9B on an 8 GB RTX 4070 Laptop GPU. It runs the exact Q4_K_M GGUF weights within KL 0.00007 of the reference, and decodes 91 tokens a second for one user and 1,100 for 32 with the model&#x27;s own draft head.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/cuda-engine.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -94,19 +110,304 @@
 <h2 id="what-i-built">What I built</h2>
 <h3>One CUDA graph per step</h3>
 <p>A transformer step is hundreds of small GPU kernels, and launching each one costs the CPU a few microseconds. All 32 layers, the output head and the pick of the next token are recorded into a CUDA graph, one per batch size. Token ids, positions, page tables and sampling settings live on the GPU, so each step is a single launch and Python does nothing per kernel.</p>
-<div class="instrument" data-demo="graph" aria-label="Kernel launches per token, one by one against one CUDA graph"><p class="i-title">Launch calls, counted</p></div>
+<!--dia:cuda-graph-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 404" width="800" height="404" style="min-width:744px;max-width:976px" role="img" aria-label="One decode step as one CUDA graph. The server keeps token ids, positions, page tables and sampling settings on the GPU and makes one cudaGraphLaunch per step. Inside the graph: embedding, then eight repeats of three DeltaNet layers and one attention layer, a final RMSNorm, and the LM head with a fused argmax that writes the next token ids. Below: what lives in the 8 GB: the Q4_K_M weights, the DeltaNet state, and the shared KV page pool."><defs><marker id="cu1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="cu1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp" x="8" y="290" width="784" height="104" rx="8"/><text class="h" x="18" y="307">In the 8 GB of GPU memory</text>
+<rect class="grp" x="366" y="40" width="412" height="96" rx="8"/><text class="h" x="376" y="57">× 8  =  24 DeltaNet + 8 attention layers</text>
+<rect class="grp k" x="222" y="8" width="570" height="246" rx="8"/><text class="h" x="232" y="25">One CUDA graph, captured once per batch size (1, 2, 4, 8, 16, 24, 32)</text>
+<rect class="n" x="8" y="36" width="190" height="81" rx="6"/>
+<text class="t" text-anchor="middle" x="103.0" y="57.0">OpenAI-compatible</text>
+<text class="t" text-anchor="middle" x="103.0" y="74.0">server</text>
+<text class="s" text-anchor="middle" x="103.0" y="91.0">continuous batching, one</text>
+<text class="s" text-anchor="middle" x="103.0" y="106.5">scheduler thread</text>
+<rect class="n k" x="8" y="150" width="190" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="103.0" y="171.0">cudaGraphLaunch</text>
+<text class="s" text-anchor="middle" x="103.0" y="188.0">one call per step</text>
+<text class="s" text-anchor="middle" x="103.0" y="203.5">inputs already on the GPU:</text>
+<text class="s" text-anchor="middle" x="103.0" y="219.0">token ids, positions, page</text>
+<text class="s" text-anchor="middle" x="103.0" y="234.5">tables, sampling</text>
+<path class="e k" d="M103.0,117.0 L103.0,148.0" marker-end="url(#cu1-ak)"/>
+<text class="dl ta" text-anchor="start" x="109.0" y="136.5">each step</text>
+<rect class="n k" x="238" y="52" width="110" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="293.0" y="73.0">Embed</text>
+<text class="s" text-anchor="middle" x="293.0" y="90.0">+ RMSNorm</text>
+<rect class="n k" x="378" y="66" width="88" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="422.0" y="87.0">DeltaNet</text>
+<text class="s" text-anchor="middle" x="422.0" y="104.0">recurrent</text>
+<rect class="n k" x="476" y="66" width="88" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="520.0" y="87.0">DeltaNet</text>
+<text class="s" text-anchor="middle" x="520.0" y="104.0">recurrent</text>
+<path class="e k" d="M466.0,90.2 L474.0,90.2" marker-end="url(#cu1-ak)"/>
+<rect class="n k" x="574" y="66" width="88" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="618.0" y="87.0">DeltaNet</text>
+<text class="s" text-anchor="middle" x="618.0" y="104.0">recurrent</text>
+<path class="e k" d="M564.0,90.2 L572.0,90.2" marker-end="url(#cu1-ak)"/>
+<rect class="n k" x="672" y="66" width="88" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="716.0" y="87.0">Attention</text>
+<text class="s" text-anchor="middle" x="716.0" y="104.0">paged KV</text>
+<path class="e k" d="M662.0,90.2 L670.0,90.2" marker-end="url(#cu1-ak)"/>
+<path class="e k" d="M198.0,197.5 L217.0,197.5 L217.0,76.2 L236.0,76.2" marker-end="url(#cu1-ak)"/>
+<path class="e k" d="M348.0,76.2 L362.0,76.2 L362.0,90.2 L376.0,90.2" marker-end="url(#cu1-ak)"/>
+<rect class="n k" x="624" y="168" width="154" height="33" rx="6"/>
+<text class="t" text-anchor="middle" x="701.0" y="189.0">Final RMSNorm</text>
+<rect class="n k" x="404" y="160" width="196" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="502.0" y="181.0">LM head GEMM</text>
+<text class="s" text-anchor="middle" x="502.0" y="198.0">fused argmax: the 248,320</text>
+<text class="s" text-anchor="middle" x="502.0" y="213.5">scores never reach memory</text>
+<rect class="n k" x="238" y="168" width="142" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="309.0" y="189.0">Next token ids</text>
+<text class="s" text-anchor="middle" x="309.0" y="206.0">stay on the GPU</text>
+<path class="e k" d="M716.0,114.5 L716.0,140.2 L701.0,140.2 L701.0,166.0" marker-end="url(#cu1-ak)"/>
+<path class="e k" d="M624.0,184.5 L613.0,184.5 L613.0,192.0 L602.0,192.0" marker-end="url(#cu1-ak)"/>
+<path class="e k" d="M404.0,192.0 L382.0,192.2" marker-end="url(#cu1-ak)"/>
+<path class="e d" d="M309.0,216.5 L309.0,268.0 L103.0,268.0 L103.0,247.0" marker-end="url(#cu1-a)"/>
+<text class="dl" text-anchor="middle" x="206.0" y="263.0">read by the next step</text>
+<rect class="n f" x="22" y="316" width="240" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="142.0" y="337.0">Weights</text>
+<text class="s" text-anchor="middle" x="142.0" y="354.0">exact Q4_K_M blocks, repacked into</text>
+<text class="s" text-anchor="middle" x="142.0" y="369.5">tiles a warp loads at once (about 4.8</text>
+<text class="s" text-anchor="middle" x="142.0" y="385.0">GiB)</text>
+<rect class="n f" x="276" y="316" width="240" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="396.0" y="337.0">DeltaNet state</text>
+<text class="s" text-anchor="middle" x="396.0" y="354.0">32 heads × 128×128 per layer, held in</text>
+<text class="s" text-anchor="middle" x="396.0" y="369.5">registers while it updates</text>
+<rect class="n f" x="530" y="316" width="248" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="654.0" y="337.0">KV page pool</text>
+<text class="s" text-anchor="middle" x="654.0" y="354.0">16-token pages, int8 + one scale per</text>
+<text class="s" text-anchor="middle" x="654.0" y="369.5">32 values; everything free except 64</text>
+<text class="s" text-anchor="middle" x="654.0" y="385.0">MB</text>
+</svg>
+</div><figcaption>One decode step is one CUDA graph: one launch from the CPU, every layer and the pick of the next token on the GPU. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:cuda-graph-->
 
 <h3>4-bit weights straight into tensor cores</h3>
 <p>The GGUF file mixes 4-, 5- and 6-bit blocks. The engine repacks them exactly into tiles a warp can load in one go, and a 4-bit tensor-core GEMM (<code>mma.sync</code> in fp16) eats them directly. How to split each matrix multiply across the 36 streaming multiprocessors is chosen per shape when the engine starts, by timing the options. The output head picks its argmax in registers, so the 248,320 scores for the next token are never written to memory.</p>
 
 <h3>A hybrid model, so a hybrid engine</h3>
 <p>Qwen3.5 isn't a plain transformer. 24 of its 32 layers are Gated DeltaNet, a linear-attention recurrence that carries a 128×128 state per head, and every fourth layer is ordinary attention. The DeltaNet state tile is held in registers, read once and written once per token. The attention cache lives in 16-token pages drawn from one shared pool, stored as int8 with one scale per 32 values. That doubles the context that fits, at a divergence of 0.00007 against the full-precision cache.</p>
+<!--dia:cuda-layers-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 284" width="800" height="284" style="min-width:744px;max-width:976px" role="img" aria-label="Inside each layer. A DeltaNet layer runs an input projection GEMM, a causal convolution with SiLU, the gated delta rule with its state held in registers, a gated RMSNorm and an output GEMM. An attention layer runs a q/k/v/gate GEMM, q/k norm and RoPE with an int8 KV write, paged attention with a sigmoid gate, and an output GEMM. Both then share residual add and RMSNorm, the gate-up GEMM, SwiGLU, the down GEMM, and another residual add and RMSNorm."><defs><marker id="cu2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="cu2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<text class="h" x="8" y="20">DeltaNet layer (24 of 32)</text>
+<rect class="n" x="8" y="30" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="78.0" y="52.8">in-proj GEMM</text>
+<text class="s" text-anchor="middle" x="78.0" y="69.8">4096 → 12,352</text>
+<rect class="n" x="166" y="30" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="236.0" y="45.0">conv1d + SiLU</text>
+<text class="s" text-anchor="middle" x="236.0" y="62.0">k = 4, shifts conv</text>
+<text class="s" text-anchor="middle" x="236.0" y="77.5">state</text>
+<path class="e" d="M148.0,56.0 L164.0,56.0" marker-end="url(#cu2-a)"/>
+<rect class="n k" x="324" y="30" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="394.0" y="45.0">gated delta rule</text>
+<text class="s" text-anchor="middle" x="394.0" y="62.0">state read once,</text>
+<text class="s" text-anchor="middle" x="394.0" y="77.5">written once</text>
+<path class="e" d="M306.0,56.0 L322.0,56.0" marker-end="url(#cu2-a)"/>
+<rect class="n" x="482" y="30" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="552.0" y="60.5">gated RMSNorm</text>
+<path class="e" d="M464.0,56.0 L480.0,56.0" marker-end="url(#cu2-a)"/>
+<text class="h" x="8" y="116">Attention layer (8 of 32)</text>
+<rect class="n" x="8" y="126" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="78.0" y="141.0">q/k/v/gate GEMM</text>
+<text class="s" text-anchor="middle" x="78.0" y="158.0">16 q heads, 4 kv</text>
+<text class="s" text-anchor="middle" x="78.0" y="173.5">heads</text>
+<rect class="n" x="166" y="126" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="236.0" y="141.0">q/k norm, RoPE</text>
+<text class="s" text-anchor="middle" x="236.0" y="158.0">write K, V to int8</text>
+<text class="s" text-anchor="middle" x="236.0" y="173.5">pages</text>
+<path class="e" d="M148.0,152.0 L164.0,152.0" marker-end="url(#cu2-a)"/>
+<rect class="n" x="324" y="126" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="394.0" y="141.0">paged attention</text>
+<text class="s" text-anchor="middle" x="394.0" y="158.0">+ sigmoid output</text>
+<text class="s" text-anchor="middle" x="394.0" y="173.5">gate</text>
+<path class="e" d="M306.0,152.0 L322.0,152.0" marker-end="url(#cu2-a)"/>
+<rect class="n" x="652" y="78" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="722.0" y="100.8">out GEMM</text>
+<text class="s" text-anchor="middle" x="722.0" y="117.8">back to 4096</text>
+<path class="e" d="M622.0,56.0 L636.0,56.0 L636.0,93.6 L650.0,93.6" marker-end="url(#cu2-a)"/>
+<path class="e" d="M464.0,152.0 L557.0,152.0 L557.0,114.4 L650.0,114.4" marker-end="url(#cu2-a)"/>
+<text class="h" x="8" y="214">Then the same for both</text>
+<rect class="n" x="8" y="224" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="78.0" y="238.2">residual +</text>
+<text class="t" text-anchor="middle" x="78.0" y="255.2">RMSNorm</text>
+<text class="s" text-anchor="middle" x="78.0" y="272.2">fused</text>
+<rect class="n" x="166" y="224" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="236.0" y="246.8">gate_up GEMM</text>
+<text class="s" text-anchor="middle" x="236.0" y="263.8">4096 → 2 × 12,288</text>
+<path class="e" d="M148.0,250.0 L164.0,250.0" marker-end="url(#cu2-a)"/>
+<rect class="n" x="324" y="224" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="394.0" y="254.5">SwiGLU</text>
+<path class="e" d="M306.0,250.0 L322.0,250.0" marker-end="url(#cu2-a)"/>
+<rect class="n" x="482" y="224" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="552.0" y="246.8">down GEMM</text>
+<text class="s" text-anchor="middle" x="552.0" y="263.8">12,288 → 4096</text>
+<path class="e" d="M464.0,250.0 L480.0,250.0" marker-end="url(#cu2-a)"/>
+<rect class="n" x="640" y="224" width="140" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="710.0" y="238.2">residual +</text>
+<text class="t" text-anchor="middle" x="710.0" y="255.2">RMSNorm</text>
+<text class="s" text-anchor="middle" x="710.0" y="272.2">fused, next layer</text>
+<path class="e" d="M622.0,250.0 L638.0,250.0" marker-end="url(#cu2-a)"/>
+<path class="e" d="M722.0,130.0 L722.0,200.0 L78.0,200.0 L78.0,222.0" marker-end="url(#cu2-a)"/>
+</svg>
+</div><figcaption>What one layer does, kernel by kernel. Every GEMM reads 4-bit tiles straight into the tensor cores; the highlighted step is the one that is already as fast as memory allows. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:cuda-layers-->
+<!--dia:cuda-kv-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 226" width="800" height="226" style="min-width:744px;max-width:976px" role="img" aria-label="The KV page pool. Each running request has a page table that maps its positions to 16-token pages drawn from one shared pool. Pages hold int8 keys and values with one fp16 scale per 32 values. Pages are taken on demand and returned when a request finishes, and the pool is sized to all free memory minus 64 MB after the graphs are built."><defs><marker id="cu3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="cu3-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp k" x="352" y="10" width="440" height="196" rx="8"/><text class="h" x="362" y="27">One shared pool (per layer)</text><text class="s" x="782" y="27" text-anchor="end">shaded = in use</text>
+<text class="h" x="8" y="20">Page table per request</text>
+<rect class="n" x="8" y="32" width="92" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="54.0" y="53.5">request 1</text>
+<rect class="n f" x="112" y="32" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="134.0" y="53.5">7</text>
+<rect class="n f" x="164" y="32" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="186.0" y="53.5">2</text>
+<path class="e" d="M156.0,49.0 L162.0,49.0" marker-end="url(#cu3-a)"/>
+<rect class="n f" x="216" y="32" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="238.0" y="53.5">11</text>
+<path class="e" d="M208.0,49.0 L214.0,49.0" marker-end="url(#cu3-a)"/>
+<rect class="n" x="8" y="78" width="92" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="54.0" y="99.5">request 2</text>
+<rect class="n f" x="112" y="78" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="134.0" y="99.5">4</text>
+<rect class="n f" x="164" y="78" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="186.0" y="99.5">9</text>
+<path class="e" d="M156.0,95.0 L162.0,95.0" marker-end="url(#cu3-a)"/>
+<rect class="n" x="8" y="124" width="92" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="54.0" y="145.5">request 3</text>
+<rect class="n f" x="112" y="124" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="134.0" y="145.5">1</text>
+<rect class="n f" x="164" y="124" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="186.0" y="145.5">5</text>
+<path class="e" d="M156.0,141.0 L162.0,141.0" marker-end="url(#cu3-a)"/>
+<rect class="n f" x="216" y="124" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="238.0" y="145.5">8</text>
+<path class="e" d="M208.0,141.0 L214.0,141.0" marker-end="url(#cu3-a)"/>
+<rect class="n f" x="268" y="124" width="44" height="34" rx="6"/>
+<text class="t" text-anchor="middle" x="290.0" y="145.5">12</text>
+<path class="e" d="M260.0,141.0 L266.0,141.0" marker-end="url(#cu3-a)"/>
+<rect class="n" x="368" y="40" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="392.0" y="62.5">0</text>
+<rect class="n f" x="426" y="40" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="450.0" y="62.5">1</text>
+<rect class="n f" x="484" y="40" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="508.0" y="62.5">2</text>
+<rect class="n" x="542" y="40" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="566.0" y="62.5">3</text>
+<rect class="n f" x="600" y="40" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="624.0" y="62.5">4</text>
+<rect class="n f" x="658" y="40" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="682.0" y="62.5">5</text>
+<rect class="n" x="716" y="40" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="740.0" y="62.5">6</text>
+<rect class="n f" x="368" y="88" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="392.0" y="110.5">7</text>
+<rect class="n f" x="426" y="88" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="450.0" y="110.5">8</text>
+<rect class="n f" x="484" y="88" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="508.0" y="110.5">9</text>
+<rect class="n" x="542" y="88" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="566.0" y="110.5">10</text>
+<rect class="n f" x="600" y="88" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="624.0" y="110.5">11</text>
+<rect class="n f" x="658" y="88" width="48" height="36" rx="6"/>
+<text class="t" text-anchor="middle" x="682.0" y="110.5">12</text>
+<rect class="n" x="368" y="140" width="408" height="54" rx="6"/>
+<text class="t" text-anchor="middle" x="572.0" y="156.0">Each page: 16 tokens × 4 kv heads × 256 dims</text>
+<text class="s" text-anchor="middle" x="572.0" y="173.0">K and V in int8, one fp16 scale per 32 values (absmax/127,</text>
+<text class="s" text-anchor="middle" x="572.0" y="188.5">rounded up, so nothing clips)</text>
+<text class="s" x="8" y="196">Pages are taken as a reply grows and returned when it ends.</text>
+<text class="s" x="8" y="213">Pool size = free memory after the graphs are built, minus 64 MB.</text>
+</svg>
+</div><figcaption>The attention cache as pages in one pool, so a few long conversations or many short ones fit the same 8 GB. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:cuda-kv-->
 
 <h3>Long prompts</h3>
 <p>Prefill uses a flash-attention kernel on tensor cores, straight over the paged int8 cache: a 32,000-token prompt went from 731 to 1,278 tokens a second. During decode, a long row is split across up to 16 blocks, and the split depends only on the row's length, so the output doesn't change: at 24,000 tokens of context, decode went from 26 to 36 tokens a second.</p>
 
 <h3>Guess several tokens, check them in one pass</h3>
 <p>Qwen3.5 ships a small draft head (MTP) that guesses the next few tokens. One batched pass checks them all, and acceptance is decided on the GPU. The engine times its graphs for every pair of batch size and guess count, keeps a running average of how often guesses land, and picks the guess count with the most expected tokens per millisecond each round: three guesses for one user, one guess at 32.</p>
+<!--dia:cuda-mtp-->
+<figure class="dia wide dual"><div class="dia-frame">
+<svg class="dia-h" viewBox="0 0 800 150" width="800" height="150" style="min-width:744px;max-width:976px" role="img" aria-label="Speculative decoding loop: the MTP head drafts k tokens, one batched pass of the full model verifies them, acceptance is decided on the GPU, accepted rows are committed into the DeltaNet state during the next pass, and the next k is chosen from timed graphs and the running acceptance rate."><defs><marker id="cu4h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="cu4h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n k" x="8.0" y="16" width="136.0" height="126" rx="6"/>
+<text class="t" text-anchor="middle" x="76.0" y="60.2">Draft</text>
+<text class="s" text-anchor="middle" x="76.0" y="77.2">the model's own MTP</text>
+<text class="s" text-anchor="middle" x="76.0" y="92.8">head guesses k next</text>
+<text class="s" text-anchor="middle" x="76.0" y="108.2">tokens (k = 1 to 3)</text>
+<circle class="badge k" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
+<rect class="n k" x="170.0" y="16" width="136.0" height="126" rx="6"/>
+<text class="t" text-anchor="middle" x="238.0" y="44.0">Verify in one</text>
+<text class="t" text-anchor="middle" x="238.0" y="61.0">pass</text>
+<text class="s" text-anchor="middle" x="238.0" y="78.0">full model on n ×</text>
+<text class="s" text-anchor="middle" x="238.0" y="93.5">(k + 1) rows: [t,</text>
+<text class="s" text-anchor="middle" x="238.0" y="109.0">d1 … dk] for every</text>
+<text class="s" text-anchor="middle" x="238.0" y="124.5">user</text>
+<circle class="badge k" cx="172.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="172.0" y="22.2">2</text>
+<path class="e k" d="M144.0,79.0 L168.0,79.0" marker-end="url(#cu4h-ak)"/>
+<rect class="n k" x="332.0" y="16" width="136.0" height="126" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="44.0">Accept on the</text>
+<text class="t" text-anchor="middle" x="400.0" y="61.0">GPU</text>
+<text class="s" text-anchor="middle" x="400.0" y="78.0">keep the longest</text>
+<text class="s" text-anchor="middle" x="400.0" y="93.5">prefix where the</text>
+<text class="s" text-anchor="middle" x="400.0" y="109.0">guesses match the</text>
+<text class="s" text-anchor="middle" x="400.0" y="124.5">model's own picks</text>
+<circle class="badge k" cx="334.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="334.0" y="22.2">3</text>
+<path class="e k" d="M306.0,79.0 L330.0,79.0" marker-end="url(#cu4h-ak)"/>
+<rect class="n k" x="494.0" y="16" width="136.0" height="126" rx="6"/>
+<text class="t" text-anchor="middle" x="562.0" y="37.0">Commit lazily</text>
+<text class="s" text-anchor="middle" x="562.0" y="54.0">accepted rows are</text>
+<text class="s" text-anchor="middle" x="562.0" y="69.5">replayed into the</text>
+<text class="s" text-anchor="middle" x="562.0" y="85.0">DeltaNet state</text>
+<text class="s" text-anchor="middle" x="562.0" y="100.5">inside the next</text>
+<text class="s" text-anchor="middle" x="562.0" y="116.0">pass; no snapshot,</text>
+<text class="s" text-anchor="middle" x="562.0" y="131.5">no extra pass</text>
+<circle class="badge k" cx="496.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="496.0" y="22.2">4</text>
+<path class="e k" d="M468.0,79.0 L492.0,79.0" marker-end="url(#cu4h-ak)"/>
+<rect class="n k" x="656.0" y="16" width="136.0" height="126" rx="6"/>
+<text class="t" text-anchor="middle" x="724.0" y="44.8">Choose next k</text>
+<text class="s" text-anchor="middle" x="724.0" y="61.8">timed graphs ×</text>
+<text class="s" text-anchor="middle" x="724.0" y="77.2">running average of</text>
+<text class="s" text-anchor="middle" x="724.0" y="92.8">acceptance: k = 3</text>
+<text class="s" text-anchor="middle" x="724.0" y="108.2">for one user, k = 1</text>
+<text class="s" text-anchor="middle" x="724.0" y="123.8">at 32</text>
+<circle class="badge k" cx="658.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="658.0" y="22.2">5</text>
+<path class="e k" d="M630.0,79.0 L654.0,79.0" marker-end="url(#cu4h-ak)"/>
+</svg>
+<svg class="dia-v" viewBox="0 0 340 454" width="340" height="454" style="min-width:316px;max-width:340px" role="img" aria-label="Speculative decoding loop: the MTP head drafts k tokens, one batched pass of the full model verifies them, acceptance is decided on the GPU, accepted rows are committed into the DeltaNet state during the next pass, and the next k is chosen from timed graphs and the running acceptance rate."><defs><marker id="cu4v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="cu4v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n k" x="26" y="14" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="35.0">Draft</text>
+<text class="s" text-anchor="middle" x="178.0" y="52.0">the model's own MTP head guesses k next tokens</text>
+<text class="s" text-anchor="middle" x="178.0" y="67.5">(k = 1 to 3)</text>
+<circle class="badge k" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
+<rect class="n k" x="26" y="102.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="123.0">Verify in one pass</text>
+<text class="s" text-anchor="middle" x="178.0" y="140.0">full model on n × (k + 1) rows: [t, d1 … dk]</text>
+<text class="s" text-anchor="middle" x="178.0" y="155.5">for every user</text>
+<circle class="badge k" cx="28" cy="104.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="108.2">2</text>
+<path class="e k" d="M178.0,78.0 L178.0,100.0" marker-end="url(#cu4v-ak)"/>
+<rect class="n k" x="26" y="190.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="211.0">Accept on the GPU</text>
+<text class="s" text-anchor="middle" x="178.0" y="228.0">keep the longest prefix where the guesses match</text>
+<text class="s" text-anchor="middle" x="178.0" y="243.5">the model's own picks</text>
+<circle class="badge k" cx="28" cy="192.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="196.2">3</text>
+<path class="e k" d="M178.0,166.0 L178.0,188.0" marker-end="url(#cu4v-ak)"/>
+<rect class="n k" x="26" y="278.0" width="304" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="299.0">Commit lazily</text>
+<text class="s" text-anchor="middle" x="178.0" y="316.0">accepted rows are replayed into the DeltaNet</text>
+<text class="s" text-anchor="middle" x="178.0" y="331.5">state inside the next pass; no snapshot, no</text>
+<text class="s" text-anchor="middle" x="178.0" y="347.0">extra pass</text>
+<circle class="badge k" cx="28" cy="280.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="284.2">4</text>
+<path class="e k" d="M178.0,254.0 L178.0,276.0" marker-end="url(#cu4v-ak)"/>
+<rect class="n k" x="26" y="381.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="402.5">Choose next k</text>
+<text class="s" text-anchor="middle" x="178.0" y="419.5">timed graphs × running average of acceptance: k</text>
+<text class="s" text-anchor="middle" x="178.0" y="435.0">= 3 for one user, k = 1 at 32</text>
+<circle class="badge k" cx="28" cy="383.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="387.7">5</text>
+<path class="e k" d="M178.0,357.5 L178.0,379.5" marker-end="url(#cu4v-ak)"/>
+</svg>
+</div><figcaption>One round of speculative decoding, all inside one graph launch. With greedy decoding the output is token-identical to plain decoding.</figcaption></figure>
+<!--/dia:cuda-mtp-->
 <p>Accepted rows are folded into the DeltaNet state inside the next pass, with no snapshots and no extra pass, which saved 9.5 ms a round at 32 users. The draft head itself is stored at 4 bits, from 313 MB down to 218 MB, with the same acceptance.</p>
 <p>With greedy decoding, the speculative output is token-identical to plain decoding at every batch size from 1 to 32.</p>
 

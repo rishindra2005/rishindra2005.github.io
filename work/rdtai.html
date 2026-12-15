@@ -7,18 +7,34 @@
 <meta name="description" content="scx_rdtai is a Linux CPU scheduler I wrote as a sched_ext eBPF program with a Rust learner beside it. It turns six live measurements of every task into a 13-bit state and learns which of three moves works best. Real results, real costs, and a paper in progress.">
 <meta property="og:title" content="scx_rdtai, a CPU scheduler that learns | Risheendra">
 <meta property="og:description" content="scx_rdtai is a Linux CPU scheduler I wrote as a sched_ext eBPF program with a Rust learner beside it. It turns six live measurements of every task into a 13-bit state and learns which of three moves works best. Real results, real costs, and a paper in progress.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/rdtai.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="scx_rdtai, a CPU scheduler that learns | Risheendra">
+<meta name="twitter:description" content="scx_rdtai is a Linux CPU scheduler I wrote as a sched_ext eBPF program with a Rust learner beside it. It turns six live measurements of every task into a 13-bit state and learns which of three moves works best. Real results, real costs, and a paper in progress.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/rdtai.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -83,11 +99,86 @@
 
 <h2 id="what-it-sees">What it sees</h2>
 <p>Each time a task wakes up and needs a core, rdtai measures six things about it. How long it has been waiting. How many cache misses it caused last time, read straight from the CPU's hardware counters. How often it blocks. How long it usually runs, and how long it ran last time. And whether the task that woke it is busy waking others.</p>
-<p>A table can't have a row for every possible number, so each measurement is sorted into a few buckets and the buckets are packed into one 13-bit number. That number is the task's <em>state</em>, and there are 8,192 of them. Try it:</p>
-<div class="instrument wide" data-demo="rdtai" aria-label="Build an rdtai state from six measurements">
-  <p class="i-title">Pack a task into 13 bits</p>
-  <p class="i-sub">The buckets are the ones in the scheduler's code. The move shown is the table's starting policy, before any learning.</p>
-</div>
+<p>A table can't have a row for every possible number, so each measurement is sorted into a few buckets and the buckets are packed into one 13-bit number. That number is the task's <em>state</em>, and there are 8,192 of them. Here is the layout, and what the scheduler does with it:</p>
+<!--dia:rdtai-state-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 356" width="800" height="356" style="min-width:744px;max-width:976px" role="img" aria-label="The 13-bit state and the decision. Bits 12 to 10: how long the task waited, in 8 buckets from under 50 microseconds to 10 milliseconds or more. Bits 9 to 7: cache misses last time, 8 buckets from under 100 to 60,000 or more. Bits 6 and 5: how often it blocks. Bits 4 and 3: its average run length. Bits 2 and 1: its last run. Bit 0: whether its waker is busy waking others. Then: a task that waited over 20 ms runs now. Otherwise, tasks that run 1 ms or more on average explore a random move 5 percent of the time decaying to 0.5; everything else takes the table&#x27;s move. A migrate move for a task with 1,500 or more cache misses is vetoed to keep local."><defs><marker id="rd2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="rd2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n f" x="8" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="35.0" y="44">12</text>
+<rect class="n f" x="66" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="93.0" y="44">11</text>
+<rect class="n f" x="124" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="151.0" y="44">10</text>
+<text class="t" text-anchor="middle" x="93.0" y="72">waited</text>
+<text class="s" text-anchor="middle" x="93.0" y="88">&lt; 50 µs … ≥ 10 ms</text>
+<rect class="n f" x="184" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="211.0" y="44">9</text>
+<rect class="n f" x="242" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="269.0" y="44">8</text>
+<rect class="n f" x="300" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="327.0" y="44">7</text>
+<text class="t" text-anchor="middle" x="269.0" y="72">cache misses</text>
+<text class="s" text-anchor="middle" x="269.0" y="88">&lt; 100 … ≥ 60,000</text>
+<rect class="n f" x="360" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="387.0" y="44">6</text>
+<rect class="n f" x="418" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="445.0" y="44">5</text>
+<text class="t" text-anchor="middle" x="416.0" y="72">blocks</text>
+<text class="s" text-anchor="middle" x="416.0" y="88">how often</text>
+<rect class="n f" x="478" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="505.0" y="44">4</text>
+<rect class="n f" x="536" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="563.0" y="44">3</text>
+<text class="t" text-anchor="middle" x="534.0" y="72">avg run</text>
+<text class="s" text-anchor="middle" x="534.0" y="88">&lt; 0.1 … ≥ 5 ms</text>
+<rect class="n f" x="596" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="623.0" y="44">2</text>
+<rect class="n f" x="654" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="681.0" y="44">1</text>
+<text class="t" text-anchor="middle" x="652.0" y="72">last run</text>
+<text class="s" text-anchor="middle" x="652.0" y="88">&lt; 0.1 … ≥ 5 ms</text>
+<rect class="n f" x="714" y="24" width="54" height="30" rx="6"/>
+<text class="s m" text-anchor="middle" x="741.0" y="44">0</text>
+<text class="t" text-anchor="middle" x="741.0" y="72">waker</text>
+<text class="s" text-anchor="middle" x="741.0" y="88">busy?</text>
+<text class="h" x="8" y="14">One task, one 13-bit number (bit 12 on the left): 8,192 possible states</text>
+<rect class="n k" x="8" y="110" width="210" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="113.0" y="131.0">13-bit state</text>
+<text class="s" text-anchor="middle" x="113.0" y="148.0">built on every wake-up</text>
+<rect class="n" x="252" y="110" width="250" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="377.0" y="131.0">Waited more than 20 ms?</text>
+<text class="s" text-anchor="middle" x="377.0" y="148.0">starvation net</text>
+<rect class="n" x="540" y="110" width="252" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="666.0" y="131.0">Run now</text>
+<text class="s" text-anchor="middle" x="666.0" y="148.0">on an idle core, whatever the table</text>
+<text class="s" text-anchor="middle" x="666.0" y="163.5">says</text>
+<path class="e k" d="M218.0,134.2 L250.0,134.2" marker-end="url(#rd2-ak)"/>
+<path class="e" d="M502.0,134.2 L520.0,134.2 L520.0,142.0 L538.0,142.0" marker-end="url(#rd2-a)"/>
+<text class="dl" text-anchor="middle" x="511.0" y="129.2">yes</text>
+<rect class="n" x="252" y="196" width="250" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="377.0" y="217.0">Average run under 1 ms?</text>
+<text class="s" text-anchor="middle" x="377.0" y="234.0">interactive tasks never explore</text>
+<path class="e k" d="M377.0,158.5 L377.0,194.0" marker-end="url(#rd2-ak)"/>
+<text class="dl ta" text-anchor="start" x="383.0" y="180.2">no</text>
+<rect class="n" x="540" y="196" width="252" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="666.0" y="217.0">Random move</text>
+<text class="s" text-anchor="middle" x="666.0" y="234.0">5% of the time, decaying to 0.5%</text>
+<path class="e" d="M502.0,220.2 L538.0,220.2" marker-end="url(#rd2-a)"/>
+<text class="dl" text-anchor="middle" x="520.0" y="215.2">no, sometimes</text>
+<rect class="n k" x="252" y="282" width="250" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="377.0" y="303.0">Move from q_table</text>
+<text class="s" text-anchor="middle" x="377.0" y="320.0">keep local · migrate · run now</text>
+<path class="e k" d="M377.0,244.5 L377.0,280.0" marker-end="url(#rd2-ak)"/>
+<text class="dl ta" text-anchor="start" x="383.0" y="266.2">otherwise</text>
+<rect class="n" x="540" y="282" width="252" height="66" rx="6"/>
+<text class="t" text-anchor="middle" x="666.0" y="303.0">Migrate, but ≥ 1,500 cache</text>
+<text class="t" text-anchor="middle" x="666.0" y="320.0">misses?</text>
+<text class="s" text-anchor="middle" x="666.0" y="337.0">veto: keep local, the cache is warm</text>
+<path class="e" d="M502.0,306.2 L520.0,306.2 L520.0,314.8 L538.0,314.8" marker-end="url(#rd2-a)"/>
+<path class="e" d="M666.0,244.5 L666.0,280.0" marker-end="url(#rd2-a)"/>
+</svg>
+</div><figcaption>From six measurements to one move. The bucket edges and the three safety rules are the ones in <code>main.bpf.c</code>. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:rdtai-state-->
 
 <h2 id="what-it-can-do">What it can do</h2>
 <p>For every state the table holds one of three moves:</p>
@@ -100,6 +191,73 @@
 
 <h2 id="how-it-learns">How it learns</h2>
 <p>The split that makes this work is speed. The kernel side has to decide in nanoseconds, so all it does is look up a number in the table. The learning happens slowly, in an ordinary Rust program beside it. In my course slides I called them the muscle and the brain.</p>
+<!--dia:rdtai-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 456" width="800" height="456" style="min-width:744px;max-width:976px" role="img" aria-label="scx_rdtai architecture. In the kernel, the sched_ext eBPF program runs on every wake-up: rdtai_select_cpu builds the 13-bit state, looks the move up in q_table, applies the safety rules and places the task. When the task stops running, rdtai_stopping reads its cache misses from the hardware counter, computes the penalty and adds it to a per-CPU reward tally. In user space, the Rust tuner sums the tallies, updates its estimates with a 0.9/0.1 moving average, writes changed best moves back into q_table, lowers the exploration rate, and saves the table to disk on exit."><defs><marker id="rd1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="rd1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp" x="520" y="8" width="272" height="398" rx="8"/><text class="h" x="530" y="25">User space: Rust, learns slowly</text>
+<rect class="grp" x="346" y="8" width="158" height="398" rx="8"/><text class="h" x="356" y="25">eBPF maps</text>
+<rect class="grp k" x="8" y="8" width="322" height="398" rx="8"/><text class="h" x="18" y="25">Kernel: eBPF, decides in nanoseconds</text>
+<rect class="n" x="22" y="36" width="150" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="97.0" y="68.5">A task wakes up</text>
+<rect class="n k" x="22" y="118" width="294" height="82" rx="6"/>
+<text class="t" text-anchor="middle" x="169.0" y="140.2">rdtai_select_cpu</text>
+<text class="s" text-anchor="middle" x="169.0" y="157.2">measure 6 things → 13-bit state</text>
+<text class="s" text-anchor="middle" x="169.0" y="172.8">look up the move in q_table</text>
+<text class="s" text-anchor="middle" x="169.0" y="188.2">apply the 3 safety rules</text>
+<rect class="n k" x="22" y="226" width="294" height="66" rx="6"/>
+<text class="t" text-anchor="middle" x="169.0" y="248.0">Task runs</text>
+<text class="s" text-anchor="middle" x="169.0" y="265.0">kept local, migrated, or run now on an idle</text>
+<text class="s" text-anchor="middle" x="169.0" y="280.5">core</text>
+<rect class="n k" x="22" y="318" width="294" height="70" rx="6"/>
+<text class="t" text-anchor="middle" x="169.0" y="342.0">rdtai_stopping</text>
+<text class="s" text-anchor="middle" x="169.0" y="359.0">read cache misses from the CPU's counter</text>
+<text class="s" text-anchor="middle" x="169.0" y="374.5">penalty = wait in µs + 200 × misses</text>
+<path class="e k" d="M97.0,92.0 L97.0,104.0 L110.2,104.0 L110.2,116.0" marker-end="url(#rd1-ak)"/>
+<path class="e k" d="M169.0,200.0 L169.0,224.0" marker-end="url(#rd1-ak)"/>
+<path class="e k" d="M169.0,292.0 L169.0,316.0" marker-end="url(#rd1-ak)"/>
+<rect class="n f" x="356" y="118" width="138" height="82" rx="6"/>
+<text class="t" text-anchor="middle" x="425.0" y="148.0">q_table</text>
+<text class="s" text-anchor="middle" x="425.0" y="165.0">8,192 states</text>
+<text class="s" text-anchor="middle" x="425.0" y="180.5">→ best move</text>
+<rect class="n f" x="356" y="318" width="138" height="70" rx="6"/>
+<text class="t" text-anchor="middle" x="425.0" y="342.0">q_rewards</text>
+<text class="s" text-anchor="middle" x="425.0" y="359.0">per-CPU tallies</text>
+<text class="s" text-anchor="middle" x="425.0" y="374.5">8,192 × 3</text>
+<path class="e" d="M356.0,159.0 L318.0,159.0" marker-end="url(#rd1-a)"/>
+<text class="dl" text-anchor="middle" x="337.0" y="154.0">lookup</text>
+<path class="e" d="M316.0,353.0 L354.0,353.0" marker-end="url(#rd1-a)"/>
+<text class="dl" text-anchor="middle" x="335.0" y="348.0">add</text>
+<rect class="n" x="534" y="36" width="244" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="656.0" y="53.0">Explore less</text>
+<text class="s" text-anchor="middle" x="656.0" y="70.0">5% random moves, × 0.95 a step, to</text>
+<text class="s" text-anchor="middle" x="656.0" y="85.5">0.5%</text>
+<rect class="n" x="534" y="118" width="244" height="82" rx="6"/>
+<text class="t" text-anchor="middle" x="656.0" y="148.0">Write back</text>
+<text class="s" text-anchor="middle" x="656.0" y="165.0">if another move now looks best for a</text>
+<text class="s" text-anchor="middle" x="656.0" y="180.5">state, change that one entry</text>
+<rect class="n" x="534" y="226" width="244" height="66" rx="6"/>
+<text class="t" text-anchor="middle" x="656.0" y="248.0">Update</text>
+<text class="s" text-anchor="middle" x="656.0" y="265.0">estimate = 0.9 × old + 0.1 × new</text>
+<text class="s" text-anchor="middle" x="656.0" y="280.5">average</text>
+<rect class="n" x="534" y="318" width="244" height="70" rx="6"/>
+<text class="t" text-anchor="middle" x="656.0" y="342.0">Collect</text>
+<text class="s" text-anchor="middle" x="656.0" y="359.0">sum every CPU's tallies, each tuning</text>
+<text class="s" text-anchor="middle" x="656.0" y="374.5">step</text>
+<path class="e" d="M494.0,353.0 L532.0,353.0" marker-end="url(#rd1-a)"/>
+<text class="dl" text-anchor="middle" x="513.0" y="348.0">read</text>
+<path class="e" d="M656.0,318.0 L656.0,294.0" marker-end="url(#rd1-a)"/>
+<path class="e" d="M656.0,226.0 L656.0,202.0" marker-end="url(#rd1-a)"/>
+<path class="e" d="M656.0,118.0 L656.0,94.0" marker-end="url(#rd1-a)"/>
+<path class="e" d="M534.0,159.0 L496.0,159.0" marker-end="url(#rd1-a)"/>
+<text class="dl" text-anchor="middle" x="515.0" y="154.0">write</text>
+<path class="e" d="M534.0,64.0 L242.0,64.0 L242.5,116.0" marker-end="url(#rd1-a)"/>
+<text class="dl" text-anchor="middle" x="388.0" y="59.0">exploration rate</text>
+<text class="s" x="22" y="428">Load balancing across groups of cores is inherited from scx_rusty.</text>
+<text class="s" x="534" y="428.0">On exit the table is saved to disk and</text>
+<text class="s" x="534" y="443.5">reloaded at the next start.</text>
+</svg>
+</div><figcaption>The split that makes it work: the kernel side only looks up a number; the learning happens in an ordinary Rust program beside it. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:rdtai-arch-->
 <p>When a task stops running, the kernel side writes down how that move went. The score is a penalty: the time the task spent waiting, plus 200 for every cache miss. Each core keeps its own tally, so no core waits on another to record it.</p>
 <p>Every tuning step, the Rust side collects the tallies for all 8,192 states and 3 moves and updates its estimate of each one: 90% of what it believed before, 10% of the new average. If a different move now looks best for some state, it writes that one change back into the kernel's table.</p>
 <p>At first it tries a random move 5% of the time, and that rate decays by 5% each step down to 0.5%. When the scheduler stops, the learned table is saved to disk, so next time it starts from what it already knows.</p>

@@ -7,18 +7,34 @@
 <meta name="description" content="Alephtex was an AI LaTeX editor I founded and ran: live co-editing over CRDTs, a sandboxed compiler, AI edits as diffs, credits and Cashfree billing, its own admin and ops. ₹6,000 in revenue from 10 to 150 users.">
 <meta property="og:title" content="Alephtex, my startup | Risheendra">
 <meta property="og:description" content="Alephtex was an AI LaTeX editor I founded and ran: live co-editing over CRDTs, a sandboxed compiler, AI edits as diffs, credits and Cashfree billing, its own admin and ops. ₹6,000 in revenue from 10 to 150 users.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/alephtex.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Alephtex, my startup | Risheendra">
+<meta name="twitter:description" content="Alephtex was an AI LaTeX editor I founded and ran: live co-editing over CRDTs, a sandboxed compiler, AI edits as diffs, credits and Cashfree billing, its own admin and ops. ₹6,000 in revenue from 10 to 150 users.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/alephtex.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -84,12 +100,91 @@
 </figure>
 
 <h2 id="how-it-works-from-the-bottom">How it works, from the bottom</h2>
-<p>Here is the shape of the whole system. Everything on the left of the database I wrote; the boxes on the edge are services it calls.</p>
-<div class="instrument wide">
-  <p class="i-title">One request through Alephtex</p>
-  <div class="chart" style="height:150px" data-flow='["Browser: Next.js, Monaco, PDF viewer","Nginx with TLS","Next.js app: 124 routes, 90 of them API","MongoDB + a git repo per project","bwrap sandbox: LaTeX, no network"]' role="img" aria-label="Browser to Nginx to the Next.js app to MongoDB and per-project git repos to a network-less LaTeX sandbox."></div>
-  <p class="out">Beside it, a separate WebSocket server carries live co-editing and cursors. Outbound calls go to Gemini, Cashfree, Google sign-in and a mail server.</p>
-</div>
+<p>Here is the shape of the whole system.</p>
+<!--dia:alx-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 416" width="800" height="416" style="min-width:744px;max-width:976px" role="img" aria-label="Alephtex architecture. The browser runs the Next.js interface with Monaco and a PDF viewer. Nginx with Let&#x27;s Encrypt fronts two hosts. On a Google Cloud VM kept alive by pm2: the Next.js app with 124 routes, a standalone WebSocket server for Yjs co-editing and presence, MongoDB reachable only from the machine, a git repository per project on disk, and a network-less bwrap sandbox for LaTeX. The app calls Gemini, Cashfree, Google sign-in and a mail server. Deploys: a push runs GitLab CI tests, then a deploy stage that logs in to the VM, pulls, builds and reloads pm2."><defs><marker id="ax1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp" x="668" y="18" width="124" height="296" rx="8"/><text class="h" x="678" y="35">Services it calls</text>
+<rect class="grp k" x="308" y="18" width="340" height="296" rx="8"/><text class="h" x="318" y="35">Google Cloud VM (pm2)</text>
+<rect class="n k" x="8" y="78" width="120" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="68.0" y="107.2">Browser</text>
+<text class="s" text-anchor="middle" x="68.0" y="124.2">Next.js 15, React</text>
+<text class="s" text-anchor="middle" x="68.0" y="139.8">19, Monaco, PDF</text>
+<text class="s" text-anchor="middle" x="68.0" y="155.2">viewer</text>
+<rect class="n k" x="176" y="78" width="120" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="236.0" y="107.2">Nginx</text>
+<text class="s" text-anchor="middle" x="236.0" y="124.2">TLS, Let's</text>
+<text class="s" text-anchor="middle" x="236.0" y="139.8">Encrypt; app and</text>
+<text class="s" text-anchor="middle" x="236.0" y="155.2">ws hosts</text>
+<path class="e k" d="M128.0,106.8 L174.0,106.8" marker-end="url(#ax1-ak)"/>
+<text class="dl ta" text-anchor="middle" x="151.0" y="101.8">HTTPS</text>
+<path class="e" d="M128.0,150.0 L174.0,150.0" marker-end="url(#ax1-a)"/>
+<text class="dl" text-anchor="middle" x="151.0" y="145.0">WebSocket</text>
+<rect class="n k" x="322" y="46" width="150" height="124" rx="6"/>
+<text class="t" text-anchor="middle" x="397.0" y="81.5">Next.js app :3000</text>
+<text class="s" text-anchor="middle" x="397.0" y="98.5">124 routes, 90 of them</text>
+<text class="s" text-anchor="middle" x="397.0" y="114.0">API: sign-in,</text>
+<text class="s" text-anchor="middle" x="397.0" y="129.5">projects, AI, compile,</text>
+<text class="s" text-anchor="middle" x="397.0" y="145.0">git, billing, admin</text>
+<rect class="n" x="322" y="196" width="150" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="397.0" y="220.2">socket.js :5004</text>
+<text class="s" text-anchor="middle" x="397.0" y="237.2">one Yjs document per</text>
+<text class="s" text-anchor="middle" x="397.0" y="252.8">file + a presence</text>
+<text class="s" text-anchor="middle" x="397.0" y="268.2">channel</text>
+<rect class="n k" x="492" y="46" width="142" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="563.0" y="67.0">LaTeX sandbox</text>
+<text class="s" text-anchor="middle" x="563.0" y="84.0">bwrap, no network, 8</text>
+<text class="s" text-anchor="middle" x="563.0" y="99.5">cores</text>
+<rect class="n f" x="492" y="124" width="142" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="563.0" y="141.2">MongoDB</text>
+<text class="s" text-anchor="middle" x="563.0" y="158.2">users, projects,</text>
+<text class="s" text-anchor="middle" x="563.0" y="173.8">orders, credits;</text>
+<text class="s" text-anchor="middle" x="563.0" y="189.2">localhost only</text>
+<rect class="n f" x="492" y="210" width="142" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="563.0" y="235.0">Disk</text>
+<text class="s" text-anchor="middle" x="563.0" y="252.0">a git repository per</text>
+<text class="s" text-anchor="middle" x="563.0" y="267.5">project</text>
+<path class="e k" d="M296.0,106.8 L308.0,106.8 L308.0,114.2 L320.0,114.2" marker-end="url(#ax1-ak)"/>
+<path class="e" d="M296.0,150.0 L308.0,150.0 L308.0,239.0 L320.0,239.0" marker-end="url(#ax1-a)"/>
+<path class="e k" d="M472.0,70.8 L481.0,70.8 L481.0,78.0 L490.0,78.0" marker-end="url(#ax1-ak)"/>
+<path class="e" d="M472.0,126.6 L481.0,126.6 L481.0,160.0 L490.0,160.0" marker-end="url(#ax1-a)"/>
+<path class="e" d="M472.0,157.6 L481.0,157.6 L481.0,231.6 L490.0,231.6" marker-end="url(#ax1-a)"/>
+<path class="e" d="M397.0,282.0 L397.0,300.0 L563.0,300.0 L563.0,284.0" marker-end="url(#ax1-a)"/>
+<text class="dl" text-anchor="middle" x="480.0" y="296.0">save 1 s after typing stops</text>
+<rect class="n" x="680" y="46" width="100" height="54" rx="6"/>
+<text class="t" text-anchor="middle" x="730.0" y="69.8">Gemini</text>
+<text class="s" text-anchor="middle" x="730.0" y="86.8">AI answers</text>
+<rect class="n" x="680" y="112" width="100" height="54" rx="6"/>
+<text class="t" text-anchor="middle" x="730.0" y="128.0">Cashfree</text>
+<text class="s" text-anchor="middle" x="730.0" y="145.0">rupee</text>
+<text class="s" text-anchor="middle" x="730.0" y="160.5">payments</text>
+<rect class="n" x="680" y="178" width="100" height="54" rx="6"/>
+<text class="t" text-anchor="middle" x="730.0" y="201.8">Google</text>
+<text class="s" text-anchor="middle" x="730.0" y="218.8">sign-in</text>
+<rect class="n" x="680" y="244" width="100" height="54" rx="6"/>
+<text class="t" text-anchor="middle" x="730.0" y="260.0">Mail</text>
+<text class="s" text-anchor="middle" x="730.0" y="277.0">invoices,</text>
+<text class="s" text-anchor="middle" x="730.0" y="292.5">refunds</text>
+<path class="e" d="M472.0,53.4 L482.0,53.0 L482.0,8.0 L660.0,8.0 L660.0,73.0 L678.0,73.0" marker-end="url(#ax1-a)"/>
+<text class="h" x="8" y="346">Deploys</text>
+<rect class="n" x="8" y="356" width="176" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="96.0" y="386.5">git push</text>
+<rect class="n" x="206" y="356" width="176" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="294.0" y="378.8">GitLab CI</text>
+<text class="s" text-anchor="middle" x="294.0" y="395.8">tests</text>
+<path class="e" d="M184.0,382.0 L204.0,382.0" marker-end="url(#ax1-a)"/>
+<rect class="n" x="404" y="356" width="176" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="492.0" y="371.0">Deploy stage</text>
+<text class="s" text-anchor="middle" x="492.0" y="388.0">log in to the VM, pull,</text>
+<text class="s" text-anchor="middle" x="492.0" y="403.5">build</text>
+<path class="e" d="M382.0,382.0 L402.0,382.0" marker-end="url(#ax1-a)"/>
+<rect class="n" x="602" y="356" width="176" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="690.0" y="378.8">pm2 reload</text>
+<text class="s" text-anchor="middle" x="690.0" y="395.8">new version live</text>
+<path class="e" d="M580.0,382.0 L600.0,382.0" marker-end="url(#ax1-a)"/>
+</svg>
+</div><figcaption>The whole system. Everything in the dashed box I wrote or ran myself; the highlighted path is a compile, from a keystroke to a PDF. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:alx-arch-->
 
 <h3>Live co-editing without a referee</h3>
 <p>The hard part of two people typing in one file is that their edits cross in flight. If I insert a word at position 40 while you delete position 12, my "40" is wrong by the time it reaches you. The classic fix is a central server that reorders everything. The newer fix is a CRDT, a data structure where every edit carries enough identity that all copies converge whatever order the edits arrive in.</p>
@@ -102,6 +197,87 @@
 <h3>AI edits you can accept or reject</h3>
 <p>Chat answers are useless if you have to copy them back by hand. So the AI is told to return every change as a code block tagged with the file it belongs to. Press Apply and a diff view opens, red for what goes, green for what comes, with Accept and Reject.</p>
 <p>On Accept, the new text is diffed against the live document and applied as the smallest set of inserts and deletes inside one Yjs transaction. That last step matters: if a co-author is typing two paragraphs away at that moment, their words survive.</p>
+<!--dia:alx-ai-->
+<figure class="dia wide dual"><div class="dia-frame">
+<svg class="dia-h" viewBox="0 0 800 202" width="800" height="202" style="min-width:744px;max-width:976px" role="img" aria-label="How an AI edit reaches the document: the request with context goes to Gemini, the reply&#x27;s tagged code block opens in a diff view, an accepted change is diffed against the live document into the smallest set of edits, applied in one Yjs transaction to every collaborator, then saved, committed and charged."><defs><marker id="ax2h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax2h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8.0" y="16" width="244.0" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="130.0" y="37.0">Ask</text>
+<text class="s" text-anchor="middle" x="130.0" y="54.0">prompt + the project's file tree +</text>
+<text class="s" text-anchor="middle" x="130.0" y="69.5">the open file + attachments</text>
+<circle class="badge" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
+<rect class="n" x="278.0" y="16" width="244.0" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="37.0">Gemini answers</text>
+<text class="s" text-anchor="middle" x="400.0" y="54.0">streamed; every change comes back as</text>
+<text class="s" text-anchor="middle" x="400.0" y="69.5">a code block tagged with its file</text>
+<circle class="badge" cx="280.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="280.0" y="22.2">2</text>
+<path class="e" d="M252.0,48.0 L276.0,48.0" marker-end="url(#ax2h-a)"/>
+<rect class="n" x="548.0" y="16" width="244.0" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="670.0" y="37.0">Diff view</text>
+<text class="s" text-anchor="middle" x="670.0" y="54.0">Apply opens red for what goes, green</text>
+<text class="s" text-anchor="middle" x="670.0" y="69.5">for what comes; Accept or Reject</text>
+<circle class="badge" cx="550.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="550.0" y="22.2">3</text>
+<path class="e" d="M522.0,48.0 L546.0,48.0" marker-end="url(#ax2h-a)"/>
+<path class="e" d="M670.0,80.0 L670.0,97.0 L130.0,97.0 L130.0,112.0" marker-end="url(#ax2h-a)"/>
+<rect class="n k" x="8.0" y="114.0" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="130.0" y="135.0">Smallest edit</text>
+<text class="s" text-anchor="middle" x="130.0" y="152.0">the new text is diffed against the</text>
+<text class="s" text-anchor="middle" x="130.0" y="167.5">live document: minimal inserts and</text>
+<text class="s" text-anchor="middle" x="130.0" y="183.0">deletes</text>
+<circle class="badge k" cx="10.0" cy="116.0" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="120.2">4</text>
+<rect class="n k" x="278.0" y="114.0" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="135.0">One Yjs transaction</text>
+<text class="s" text-anchor="middle" x="400.0" y="152.0">sent over the WebSocket to everyone;</text>
+<text class="s" text-anchor="middle" x="400.0" y="167.5">a co-author typing elsewhere keeps</text>
+<text class="s" text-anchor="middle" x="400.0" y="183.0">their words</text>
+<circle class="badge k" cx="280.0" cy="116.0" r="10"/><text class="bn" text-anchor="middle" x="280.0" y="120.2">5</text>
+<path class="e k" d="M252.0,153.8 L276.0,153.8" marker-end="url(#ax2h-ak)"/>
+<rect class="n" x="548.0" y="114.0" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="670.0" y="135.0">Saved and charged</text>
+<text class="s" text-anchor="middle" x="670.0" y="152.0">written to disk, committed to the</text>
+<text class="s" text-anchor="middle" x="670.0" y="167.5">project's git; tokens × the model's</text>
+<text class="s" text-anchor="middle" x="670.0" y="183.0">price</text>
+<circle class="badge" cx="550.0" cy="116.0" r="10"/><text class="bn" text-anchor="middle" x="550.0" y="120.2">6</text>
+<path class="e" d="M522.0,153.8 L546.0,153.8" marker-end="url(#ax2h-a)"/>
+</svg>
+<svg class="dia-v" viewBox="0 0 340 526" width="340" height="526" style="min-width:316px;max-width:340px" role="img" aria-label="How an AI edit reaches the document: the request with context goes to Gemini, the reply&#x27;s tagged code block opens in a diff view, an accepted change is diffed against the live document into the smallest set of edits, applied in one Yjs transaction to every collaborator, then saved, committed and charged."><defs><marker id="ax2v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax2v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="26" y="14" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="35.0">Ask</text>
+<text class="s" text-anchor="middle" x="178.0" y="52.0">prompt + the project's file tree + the open</text>
+<text class="s" text-anchor="middle" x="178.0" y="67.5">file + attachments</text>
+<circle class="badge" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
+<rect class="n" x="26" y="102.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="123.0">Gemini answers</text>
+<text class="s" text-anchor="middle" x="178.0" y="140.0">streamed; every change comes back as a code</text>
+<text class="s" text-anchor="middle" x="178.0" y="155.5">block tagged with its file</text>
+<circle class="badge" cx="28" cy="104.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="108.2">2</text>
+<path class="e" d="M178.0,78.0 L178.0,100.0" marker-end="url(#ax2v-a)"/>
+<rect class="n" x="26" y="190.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="211.0">Diff view</text>
+<text class="s" text-anchor="middle" x="178.0" y="228.0">Apply opens red for what goes, green for what</text>
+<text class="s" text-anchor="middle" x="178.0" y="243.5">comes; Accept or Reject</text>
+<circle class="badge" cx="28" cy="192.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="196.2">3</text>
+<path class="e" d="M178.0,166.0 L178.0,188.0" marker-end="url(#ax2v-a)"/>
+<rect class="n k" x="26" y="278.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="299.0">Smallest edit</text>
+<text class="s" text-anchor="middle" x="178.0" y="316.0">the new text is diffed against the live</text>
+<text class="s" text-anchor="middle" x="178.0" y="331.5">document: minimal inserts and deletes</text>
+<circle class="badge k" cx="28" cy="280.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="284.2">4</text>
+<path class="e" d="M178.0,254.0 L178.0,276.0" marker-end="url(#ax2v-a)"/>
+<rect class="n k" x="26" y="366.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="387.0">One Yjs transaction</text>
+<text class="s" text-anchor="middle" x="178.0" y="404.0">sent over the WebSocket to everyone; a</text>
+<text class="s" text-anchor="middle" x="178.0" y="419.5">co-author typing elsewhere keeps their words</text>
+<circle class="badge k" cx="28" cy="368.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="372.2">5</text>
+<path class="e k" d="M178.0,342.0 L178.0,364.0" marker-end="url(#ax2v-ak)"/>
+<rect class="n" x="26" y="454.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="475.0">Saved and charged</text>
+<text class="s" text-anchor="middle" x="178.0" y="492.0">written to disk, committed to the project's</text>
+<text class="s" text-anchor="middle" x="178.0" y="507.5">git; tokens × the model's price</text>
+<circle class="badge" cx="28" cy="456.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="460.2">6</text>
+<path class="e" d="M178.0,430.0 L178.0,452.0" marker-end="url(#ax2v-a)"/>
+</svg>
+</div><figcaption>An AI edit that never tramples a co-author: the change goes in as the smallest set of CRDT operations, not as a pasted file.</figcaption></figure>
+<!--/dia:alx-ai-->
 <p>The model sees the project's file tree, the open file and any attachments. Inline edits work on a selection with Ctrl+Shift+I. Each answer is charged by tokens at per-model rates set from the admin panel, and anyone who brings their own Gemini key pays 20% of that.</p>
 <figure class="wide">
   <img src="../media/alephtex-ai-diff.webp" width="1600" height="950" alt="The AI panel on the right shows a reply with a LaTeX code block and an Apply button; the editor shows a red and green diff with Accept All and Reject All buttons." loading="lazy">
@@ -111,10 +287,102 @@
 <h3>A compiler that can't hurt anyone</h3>
 <p>LaTeX is a programming language. A document can loop forever, write files, or with <code>-shell-escape</code> run commands. On a shared server that's an invitation. Every compile runs inside <code>bwrap</code> with no network, its own session, read-only system directories and only the project folder writable, pinned to eight cores with <code>taskset</code>.</p>
 <p>The time limit comes from your balance: at most 600 seconds, and never more than 80% of what your credits can pay for. When time runs out the whole process group gets SIGTERM, then SIGKILL. The TeX log is parsed into errors, warnings and bad boxes so you don't have to read it raw.</p>
-<div class="instrument" data-demo="compile">
-  <p class="i-title">The compile meter</p>
-  <p class="i-sub">The first 2 seconds of every compile are free, then it's 0.1 credit a second. Move the sliders.</p>
-</div>
+<!--dia:alx-compile-->
+<figure class="dia wide dual"><div class="dia-frame">
+<svg class="dia-h" viewBox="0 0 800 279" width="800" height="279" style="min-width:744px;max-width:976px" role="img" aria-label="How a compile runs: the request sets a time limit from the user&#x27;s balance, LaTeX runs inside a network-less bwrap sandbox pinned to eight cores, the process group is killed if time runs out, the log is parsed, and the time is charged in a database transaction."><defs><marker id="ax3h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax3h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8.0" y="16" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="96.2" y="60.2">Compile</text>
+<text class="s" text-anchor="middle" x="96.2" y="77.2">POST /api/compile for the</text>
+<text class="s" text-anchor="middle" x="96.2" y="92.8">project</text>
+<circle class="badge" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
+<rect class="n k" x="210.5" y="16" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="298.8" y="60.2">Set the time limit</text>
+<text class="s" text-anchor="middle" x="298.8" y="77.2">min(600 s, 80% of what the</text>
+<text class="s" text-anchor="middle" x="298.8" y="92.8">balance can pay for)</text>
+<circle class="badge k" cx="212.5" cy="18" r="10"/><text class="bn" text-anchor="middle" x="212.5" y="22.2">2</text>
+<path class="e" d="M184.5,71.2 L208.5,71.2" marker-end="url(#ax3h-a)"/>
+<rect class="n k" x="413.0" y="16" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="501.2" y="37.0">Sandbox</text>
+<text class="s" text-anchor="middle" x="501.2" y="54.0">bwrap: no network, own</text>
+<text class="s" text-anchor="middle" x="501.2" y="69.5">session, system read-only,</text>
+<text class="s" text-anchor="middle" x="501.2" y="85.0">only the project folder</text>
+<text class="s" text-anchor="middle" x="501.2" y="100.5">writable; taskset to 8</text>
+<text class="s" text-anchor="middle" x="501.2" y="116.0">cores</text>
+<circle class="badge k" cx="415.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="415.0" y="22.2">3</text>
+<path class="e k" d="M387.0,71.2 L411.0,71.2" marker-end="url(#ax3h-ak)"/>
+<rect class="n" x="615.5" y="16" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="703.8" y="60.2">Run LaTeX</text>
+<text class="s" text-anchor="middle" x="703.8" y="77.2">latexmk, or pdfLaTeX,</text>
+<text class="s" text-anchor="middle" x="703.8" y="92.8">XeLaTeX, LuaLaTeX</text>
+<circle class="badge" cx="617.5" cy="18" r="10"/><text class="bn" text-anchor="middle" x="617.5" y="22.2">4</text>
+<path class="e" d="M589.5,71.2 L613.5,71.2" marker-end="url(#ax3h-a)"/>
+<path class="e" d="M703.8,126.5 L703.8,143.5 L96.2,143.5 L96.2,158.5" marker-end="url(#ax3h-a)"/>
+<rect class="n" x="8.0" y="160.5" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="96.2" y="204.8">Out of time?</text>
+<text class="s" text-anchor="middle" x="96.2" y="221.8">SIGTERM, then SIGKILL, to</text>
+<text class="s" text-anchor="middle" x="96.2" y="237.2">the whole process group</text>
+<circle class="badge" cx="10.0" cy="162.5" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="166.7">5</text>
+<rect class="n" x="210.5" y="160.5" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="298.8" y="197.0">PDF + log</text>
+<text class="s" text-anchor="middle" x="298.8" y="214.0">the TeX log parsed into</text>
+<text class="s" text-anchor="middle" x="298.8" y="229.5">errors, warnings and bad</text>
+<text class="s" text-anchor="middle" x="298.8" y="245.0">boxes</text>
+<circle class="badge" cx="212.5" cy="162.5" r="10"/><text class="bn" text-anchor="middle" x="212.5" y="166.7">6</text>
+<path class="e" d="M184.5,215.8 L208.5,215.8" marker-end="url(#ax3h-a)"/>
+<rect class="n k" x="413.0" y="160.5" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="501.2" y="181.5">Charge</text>
+<text class="s" text-anchor="middle" x="501.2" y="198.5">first 2 s free, then 0.1</text>
+<text class="s" text-anchor="middle" x="501.2" y="214.0">credit a second, in a</text>
+<text class="s" text-anchor="middle" x="501.2" y="229.5">MongoDB transaction with</text>
+<text class="s" text-anchor="middle" x="501.2" y="245.0">the balance before and</text>
+<text class="s" text-anchor="middle" x="501.2" y="260.5">after</text>
+<circle class="badge k" cx="415.0" cy="162.5" r="10"/><text class="bn" text-anchor="middle" x="415.0" y="166.7">7</text>
+<path class="e" d="M387.0,215.8 L411.0,215.8" marker-end="url(#ax3h-a)"/>
+</svg>
+<svg class="dia-v" viewBox="0 0 340 598" width="340" height="598" style="min-width:316px;max-width:340px" role="img" aria-label="How a compile runs: the request sets a time limit from the user&#x27;s balance, LaTeX runs inside a network-less bwrap sandbox pinned to eight cores, the process group is killed if time runs out, the log is parsed, and the time is charged in a database transaction."><defs><marker id="ax3v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax3v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="26" y="14" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="35.0">Compile</text>
+<text class="s" text-anchor="middle" x="178.0" y="52.0">POST /api/compile for the project</text>
+<circle class="badge" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
+<rect class="n k" x="26" y="86.5" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="107.5">Set the time limit</text>
+<text class="s" text-anchor="middle" x="178.0" y="124.5">min(600 s, 80% of what the balance can pay for)</text>
+<circle class="badge k" cx="28" cy="88.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="92.7">2</text>
+<path class="e" d="M178.0,62.5 L178.0,84.5" marker-end="url(#ax3v-a)"/>
+<rect class="n k" x="26" y="159.0" width="304" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="180.0">Sandbox</text>
+<text class="s" text-anchor="middle" x="178.0" y="197.0">bwrap: no network, own session, system</text>
+<text class="s" text-anchor="middle" x="178.0" y="212.5">read-only, only the project folder writable;</text>
+<text class="s" text-anchor="middle" x="178.0" y="228.0">taskset to 8 cores</text>
+<circle class="badge k" cx="28" cy="161.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="165.2">3</text>
+<path class="e k" d="M178.0,135.0 L178.0,157.0" marker-end="url(#ax3v-ak)"/>
+<rect class="n" x="26" y="262.5" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="283.5">Run LaTeX</text>
+<text class="s" text-anchor="middle" x="178.0" y="300.5">latexmk, or pdfLaTeX, XeLaTeX, LuaLaTeX</text>
+<circle class="badge" cx="28" cy="264.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="268.7">4</text>
+<path class="e" d="M178.0,238.5 L178.0,260.5" marker-end="url(#ax3v-a)"/>
+<rect class="n" x="26" y="335.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="356.0">Out of time?</text>
+<text class="s" text-anchor="middle" x="178.0" y="373.0">SIGTERM, then SIGKILL, to the whole process</text>
+<text class="s" text-anchor="middle" x="178.0" y="388.5">group</text>
+<circle class="badge" cx="28" cy="337.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="341.2">5</text>
+<path class="e" d="M178.0,311.0 L178.0,333.0" marker-end="url(#ax3v-a)"/>
+<rect class="n" x="26" y="423.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="444.0">PDF + log</text>
+<text class="s" text-anchor="middle" x="178.0" y="461.0">the TeX log parsed into errors, warnings and</text>
+<text class="s" text-anchor="middle" x="178.0" y="476.5">bad boxes</text>
+<circle class="badge" cx="28" cy="425.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="429.2">6</text>
+<path class="e" d="M178.0,399.0 L178.0,421.0" marker-end="url(#ax3v-a)"/>
+<rect class="n k" x="26" y="511.0" width="304" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="532.0">Charge</text>
+<text class="s" text-anchor="middle" x="178.0" y="549.0">first 2 s free, then 0.1 credit a second, in a</text>
+<text class="s" text-anchor="middle" x="178.0" y="564.5">MongoDB transaction with the balance before and</text>
+<text class="s" text-anchor="middle" x="178.0" y="580.0">after</text>
+<circle class="badge k" cx="28" cy="513.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="517.2">7</text>
+<path class="e" d="M178.0,487.0 L178.0,509.0" marker-end="url(#ax3v-a)"/>
+</svg>
+</div><figcaption>A compiler that can't hurt anyone, and can't run past what you've paid for.</figcaption></figure>
+<!--/dia:alx-compile-->
 <figure class="wide">
   <img src="../media/alephtex-texlogs.webp" width="1600" height="950" alt="The TeX Logs tab: compiled successfully with pdfTeX, one page, zero errors, zero warnings, zero bad boxes." loading="lazy">
   <figcaption>The parsed log for the same document.</figcaption>

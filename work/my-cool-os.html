@@ -7,18 +7,34 @@
 <meta name="description" content="An x86-64 operating system I wrote from scratch in Rust and assembly: long mode, paging, a preemptive scheduler, user-mode programs, FAT32, windows, Doom, and a C compiler running inside it.">
 <meta property="og:title" content="my_cool_os, an operating system from scratch | Risheendra">
 <meta property="og:description" content="An x86-64 operating system I wrote from scratch in Rust and assembly: long mode, paging, a preemptive scheduler, user-mode programs, FAT32, windows, Doom, and a C compiler running inside it.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/my-cool-os.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="my_cool_os, an operating system from scratch | Risheendra">
+<meta name="twitter:description" content="An x86-64 operating system I wrote from scratch in Rust and assembly: long mode, paging, a preemptive scheduler, user-mode programs, FAT32, windows, Doom, and a C compiler running inside it.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/my-cool-os.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -89,11 +105,139 @@
 
 <h2 id="power-on-then-what">Power on, then what?</h2>
 <p>A PC wakes up pretending to be a 1980s processor. To run modern 64-bit code you have to walk it forward through history yourself, and every step has to be exactly right or the machine resets with no error message at all.</p>
-<div class="instrument wide">
-  <p class="i-title">The first 136 lines: from GRUB to Rust</p>
-  <div class="chart" style="height:150px" data-flow='["GRUB loads the kernel (multiboot2)","32-bit entry: check CPUID, turn on SSE","Build 4-level page tables: 4 GB, 2 MB pages","Set PAE, EFER.LME, CR0.PG; load a 64-bit GDT","Far jump into long mode, call kmain()"]' role="img" aria-label="GRUB loads the kernel; 32-bit entry checks CPUID and enables SSE; builds four-level page tables; sets PAE, long mode enable and paging and loads a 64-bit GDT; far jumps into long mode and calls the Rust kmain."></div>
-  <p class="out">That's the "mode switching" I mean: from protected mode into long mode, in boot.asm.</p>
-</div>
+<!--dia:os-boot-->
+<figure class="dia wide dual"><div class="dia-frame">
+<svg class="dia-h" viewBox="0 0 800 250" width="800" height="250" style="min-width:744px;max-width:976px" role="img" aria-label="From power-on to Doom in ten steps: GRUB, the 32-bit entry, page tables, the switch to long mode, the Rust kmain, traps and syscalls, devices, the shell, a new address space for the program, and Doom running in user mode."><defs><marker id="os2h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="os2h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8.0" y="16" width="136.0" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="76.0" y="52.5">GRUB</text>
+<text class="s" text-anchor="middle" x="76.0" y="69.5">loads kernel.elf by</text>
+<text class="s" text-anchor="middle" x="76.0" y="85.0">multiboot2</text>
+<circle class="badge" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
+<rect class="n" x="170.0" y="16" width="136.0" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="238.0" y="44.8">32-bit entry</text>
+<text class="s" text-anchor="middle" x="238.0" y="61.8">boot.asm checks</text>
+<text class="s" text-anchor="middle" x="238.0" y="77.2">CPUID and turns on</text>
+<text class="s" text-anchor="middle" x="238.0" y="92.8">SSE</text>
+<circle class="badge" cx="172.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="172.0" y="22.2">2</text>
+<path class="e" d="M144.0,63.5 L168.0,63.5" marker-end="url(#os2h-a)"/>
+<rect class="n" x="332.0" y="16" width="136.0" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="52.5">Page tables</text>
+<text class="s" text-anchor="middle" x="400.0" y="69.5">4 levels, the first</text>
+<text class="s" text-anchor="middle" x="400.0" y="85.0">4 GB in 2 MB pages</text>
+<circle class="badge" cx="334.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="334.0" y="22.2">3</text>
+<path class="e" d="M306.0,63.5 L330.0,63.5" marker-end="url(#os2h-a)"/>
+<rect class="n" x="494.0" y="16" width="136.0" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="562.0" y="37.0">Into long mode</text>
+<text class="s" text-anchor="middle" x="562.0" y="54.0">PAE, EFER.LME,</text>
+<text class="s" text-anchor="middle" x="562.0" y="69.5">CR0.PG, a 64-bit</text>
+<text class="s" text-anchor="middle" x="562.0" y="85.0">GDT, far jump to</text>
+<text class="s" text-anchor="middle" x="562.0" y="100.5">kmain()</text>
+<circle class="badge" cx="496.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="496.0" y="22.2">4</text>
+<path class="e" d="M468.0,63.5 L492.0,63.5" marker-end="url(#os2h-a)"/>
+<rect class="n" x="656.0" y="16" width="136.0" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="724.0" y="44.8">Rust kmain</text>
+<text class="s" text-anchor="middle" x="724.0" y="61.8">memory map → frame</text>
+<text class="s" text-anchor="middle" x="724.0" y="77.2">allocator and a 64</text>
+<text class="s" text-anchor="middle" x="724.0" y="92.8">MB heap</text>
+<circle class="badge" cx="658.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="658.0" y="22.2">5</text>
+<path class="e" d="M630.0,63.5 L654.0,63.5" marker-end="url(#os2h-a)"/>
+<path class="e" d="M724.0,111.0 L724.0,128.0 L76.0,128.0 L76.0,143.0" marker-end="url(#os2h-a)"/>
+<rect class="n" x="8.0" y="145.0" width="136.0" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="76.0" y="166.0">Traps and</text>
+<text class="t" text-anchor="middle" x="76.0" y="183.0">syscalls</text>
+<text class="s" text-anchor="middle" x="76.0" y="200.0">GDT, IDT, fault</text>
+<text class="s" text-anchor="middle" x="76.0" y="215.5">handlers; EFER,</text>
+<text class="s" text-anchor="middle" x="76.0" y="231.0">LSTAR, STAR, SFMASK</text>
+<circle class="badge" cx="10.0" cy="147.0" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="151.2">6</text>
+<rect class="n" x="170.0" y="145.0" width="136.0" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="238.0" y="166.8">Devices</text>
+<text class="s" text-anchor="middle" x="238.0" y="183.8">8259 PIC remapped,</text>
+<text class="s" text-anchor="middle" x="238.0" y="199.2">timer, keyboard,</text>
+<text class="s" text-anchor="middle" x="238.0" y="214.8">mouse, ATA; FAT32</text>
+<text class="s" text-anchor="middle" x="238.0" y="230.2">mounted</text>
+<circle class="badge" cx="172.0" cy="147.0" r="10"/><text class="bn" text-anchor="middle" x="172.0" y="151.2">7</text>
+<path class="e" d="M144.0,193.2 L168.0,193.2" marker-end="url(#os2h-a)"/>
+<rect class="n k" x="332.0" y="145.0" width="136.0" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="174.5">Shell</text>
+<text class="s" text-anchor="middle" x="400.0" y="191.5">typing doom runs</text>
+<text class="s" text-anchor="middle" x="400.0" y="207.0">exec doom.elf: read</text>
+<text class="s" text-anchor="middle" x="400.0" y="222.5">from FAT32</text>
+<circle class="badge k" cx="334.0" cy="147.0" r="10"/><text class="bn" text-anchor="middle" x="334.0" y="151.2">8</text>
+<path class="e" d="M306.0,193.2 L330.0,193.2" marker-end="url(#os2h-a)"/>
+<rect class="n k" x="494.0" y="145.0" width="136.0" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="562.0" y="166.0">New address</text>
+<text class="t" text-anchor="middle" x="562.0" y="183.0">space</text>
+<text class="s" text-anchor="middle" x="562.0" y="200.0">kernel half copied,</text>
+<text class="s" text-anchor="middle" x="562.0" y="215.5">the ELF mapped in,</text>
+<text class="s" text-anchor="middle" x="562.0" y="231.0">iretq to Ring 3</text>
+<circle class="badge k" cx="496.0" cy="147.0" r="10"/><text class="bn" text-anchor="middle" x="496.0" y="151.2">9</text>
+<path class="e k" d="M468.0,193.2 L492.0,193.2" marker-end="url(#os2h-ak)"/>
+<rect class="n k" x="656.0" y="145.0" width="136.0" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="724.0" y="174.5">Doom runs</text>
+<text class="s" text-anchor="middle" x="724.0" y="191.5">reads DOOM1.WAD</text>
+<text class="s" text-anchor="middle" x="724.0" y="207.0">from disk through</text>
+<text class="s" text-anchor="middle" x="724.0" y="222.5">ordinary syscalls</text>
+<circle class="badge k" cx="658.0" cy="147.0" r="10"/><text class="bn" text-anchor="middle" x="658.0" y="151.2">10</text>
+<path class="e k" d="M630.0,193.2 L654.0,193.2" marker-end="url(#os2h-ak)"/>
+</svg>
+<svg class="dia-v" viewBox="0 0 340 800" width="340" height="800" style="min-width:316px;max-width:340px" role="img" aria-label="From power-on to Doom in ten steps: GRUB, the 32-bit entry, page tables, the switch to long mode, the Rust kmain, traps and syscalls, devices, the shell, a new address space for the program, and Doom running in user mode."><defs><marker id="os2v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="os2v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="26" y="14" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="35.0">GRUB</text>
+<text class="s" text-anchor="middle" x="178.0" y="52.0">loads kernel.elf by multiboot2</text>
+<circle class="badge" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
+<rect class="n" x="26" y="86.5" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="107.5">32-bit entry</text>
+<text class="s" text-anchor="middle" x="178.0" y="124.5">boot.asm checks CPUID and turns on SSE</text>
+<circle class="badge" cx="28" cy="88.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="92.7">2</text>
+<path class="e" d="M178.0,62.5 L178.0,84.5" marker-end="url(#os2v-a)"/>
+<rect class="n" x="26" y="159.0" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="180.0">Page tables</text>
+<text class="s" text-anchor="middle" x="178.0" y="197.0">4 levels, the first 4 GB in 2 MB pages</text>
+<circle class="badge" cx="28" cy="161.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="165.2">3</text>
+<path class="e" d="M178.0,135.0 L178.0,157.0" marker-end="url(#os2v-a)"/>
+<rect class="n" x="26" y="231.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="252.5">Into long mode</text>
+<text class="s" text-anchor="middle" x="178.0" y="269.5">PAE, EFER.LME, CR0.PG, a 64-bit GDT, far jump</text>
+<text class="s" text-anchor="middle" x="178.0" y="285.0">to kmain()</text>
+<circle class="badge" cx="28" cy="233.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="237.7">4</text>
+<path class="e" d="M178.0,207.5 L178.0,229.5" marker-end="url(#os2v-a)"/>
+<rect class="n" x="26" y="319.5" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="340.5">Rust kmain</text>
+<text class="s" text-anchor="middle" x="178.0" y="357.5">memory map → frame allocator and a 64 MB heap</text>
+<circle class="badge" cx="28" cy="321.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="325.7">5</text>
+<path class="e" d="M178.0,295.5 L178.0,317.5" marker-end="url(#os2v-a)"/>
+<rect class="n" x="26" y="392.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="413.0">Traps and syscalls</text>
+<text class="s" text-anchor="middle" x="178.0" y="430.0">GDT, IDT, fault handlers; EFER, LSTAR, STAR,</text>
+<text class="s" text-anchor="middle" x="178.0" y="445.5">SFMASK</text>
+<circle class="badge" cx="28" cy="394.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="398.2">6</text>
+<path class="e" d="M178.0,368.0 L178.0,390.0" marker-end="url(#os2v-a)"/>
+<rect class="n" x="26" y="480.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="501.0">Devices</text>
+<text class="s" text-anchor="middle" x="178.0" y="518.0">8259 PIC remapped, timer, keyboard, mouse, ATA;</text>
+<text class="s" text-anchor="middle" x="178.0" y="533.5">FAT32 mounted</text>
+<circle class="badge" cx="28" cy="482.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="486.2">7</text>
+<path class="e" d="M178.0,456.0 L178.0,478.0" marker-end="url(#os2v-a)"/>
+<rect class="n k" x="26" y="568.0" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="589.0">Shell</text>
+<text class="s" text-anchor="middle" x="178.0" y="606.0">typing doom runs exec doom.elf: read from FAT32</text>
+<circle class="badge k" cx="28" cy="570.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="574.2">8</text>
+<path class="e" d="M178.0,544.0 L178.0,566.0" marker-end="url(#os2v-a)"/>
+<rect class="n k" x="26" y="640.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="661.5">New address space</text>
+<text class="s" text-anchor="middle" x="178.0" y="678.5">kernel half copied, the ELF mapped in, iretq to</text>
+<text class="s" text-anchor="middle" x="178.0" y="694.0">Ring 3</text>
+<circle class="badge k" cx="28" cy="642.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="646.7">9</text>
+<path class="e k" d="M178.0,616.5 L178.0,638.5" marker-end="url(#os2v-ak)"/>
+<rect class="n k" x="26" y="728.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="749.5">Doom runs</text>
+<text class="s" text-anchor="middle" x="178.0" y="766.5">reads DOOM1.WAD from disk through ordinary</text>
+<text class="s" text-anchor="middle" x="178.0" y="782.0">syscalls</text>
+<circle class="badge k" cx="28" cy="730.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="734.7">10</text>
+<path class="e k" d="M178.0,704.5 L178.0,726.5" marker-end="url(#os2v-ak)"/>
+</svg>
+</div><figcaption>From power-on to a user program. Steps 1 to 4 are the 136 lines of assembly; the highlighted ones are what happens when I type <code>doom</code>.</figcaption></figure>
+<!--/dia:os-boot-->
 <p>After the jump, Rust takes over. It reads the memory map the bootloader left behind, sets up a frame allocator and a 64 MB heap, installs handlers for breakpoints, double faults, page faults and protection faults, remaps the old 8259 interrupt controller, and starts the timer, keyboard and mouse. This is the actual boot log from the serial port:</p>
 <pre><code>--- Entered kmain ---
 Magic: 0x36D76289, Multiboot Info Address: 0x6EFAA0
@@ -110,6 +254,87 @@ Total Memory: 1023 MB
 Launching interactive Shell...</code></pre>
 
 <h2 id="how-the-parts-talk">How the parts talk</h2>
+<!--dia:os-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 504" width="800" height="504" style="min-width:744px;max-width:976px" role="img" aria-label="my_cool_os architecture, top to bottom. User programs in Ring 3: doom.elf, TinyCC, C programs built with musl, and my small libc. They enter the kernel with the syscall instruction; an assembly stub saves a frame and a Rust dispatcher handles Linux x86-64 syscall numbers plus five of my own. The kernel: processes and a round-robin scheduler with a page table per process, memory with a frame allocator, heap and four-level paging, the FAT32 file system, the ELF loader, the window manager and shell, and interrupt handling. Drivers: ATA disk, PS/2 keyboard and mouse, framebuffer, serial, real-time clock and the timer. Hardware in QEMU: a disk image holding doom.elf, DOOM1.WAD and C sources."><defs><marker id="os1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="os1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp" x="8" y="362" width="784" height="76" rx="8"/><text class="h" x="18" y="379">Drivers</text>
+<rect class="grp" x="8" y="196" width="784" height="150" rx="8"/><text class="h" x="18" y="213">Ring 0: the kernel, about 7,200 lines of Rust</text>
+<rect class="grp" x="8" y="8" width="784" height="92" rx="8"/><text class="h" x="18" y="25">Ring 3: user programs, each in its own address space</text>
+<rect class="n k" x="22" y="32" width="180" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="112.0" y="56.8">doom.elf</text>
+<text class="s" text-anchor="middle" x="112.0" y="73.8">doomgeneric, 668 KB</text>
+<rect class="n" x="214" y="32" width="180" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="304.0" y="49.0">tcc</text>
+<text class="s" text-anchor="middle" x="304.0" y="66.0">TinyCC, compiles C on the</text>
+<text class="s" text-anchor="middle" x="304.0" y="81.5">OS's own disk</text>
+<rect class="n" x="406" y="32" width="180" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="496.0" y="56.8">C programs</text>
+<text class="s" text-anchor="middle" x="496.0" y="73.8">static, built with musl</text>
+<rect class="n" x="598" y="32" width="180" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="688.0" y="49.0">my libc</text>
+<text class="s" text-anchor="middle" x="688.0" y="66.0">a small C library to link</text>
+<text class="s" text-anchor="middle" x="688.0" y="81.5">against</text>
+<rect class="n k" x="8" y="120" width="784" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="141.0">syscall instruction → assembly stub saves a frame → Rust dispatcher</text>
+<text class="s" text-anchor="middle" x="400.0" y="158.0">Linux x86-64 syscall numbers (so musl programs think it's Linux) plus 5 of my own for windows and events; fork, vfork, execve</text>
+<path class="e k" d="M112.0,88.0 L112.0,103.0 L98.2,103.0 L98.2,118.0" marker-end="url(#os1-ak)"/>
+<rect class="n" x="22" y="222" width="118" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="81.0" y="247.5">Processes</text>
+<text class="s" text-anchor="middle" x="81.0" y="264.5">round-robin on</text>
+<text class="s" text-anchor="middle" x="81.0" y="280.0">the timer; own</text>
+<text class="s" text-anchor="middle" x="81.0" y="295.5">page table each,</text>
+<text class="s" text-anchor="middle" x="81.0" y="311.0">CR3 switched</text>
+<rect class="n" x="150" y="222" width="118" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="209.0" y="255.2">Memory</text>
+<text class="s" text-anchor="middle" x="209.0" y="272.2">frame allocator,</text>
+<text class="s" text-anchor="middle" x="209.0" y="287.8">64 MB heap,</text>
+<text class="s" text-anchor="middle" x="209.0" y="303.2">4-level paging</text>
+<rect class="n k" x="278" y="222" width="118" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="337.0" y="263.0">FAT32</text>
+<text class="s" text-anchor="middle" x="337.0" y="280.0">directories,</text>
+<text class="s" text-anchor="middle" x="337.0" y="295.5">1,238 lines</text>
+<rect class="n" x="406" y="222" width="118" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="465.0" y="255.2">ELF loader</text>
+<text class="s" text-anchor="middle" x="465.0" y="272.2">maps a program</text>
+<text class="s" text-anchor="middle" x="465.0" y="287.8">into a fresh</text>
+<text class="s" text-anchor="middle" x="465.0" y="303.2">address space</text>
+<rect class="n" x="534" y="222" width="118" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="593.0" y="246.8">Windows +</text>
+<text class="t" text-anchor="middle" x="593.0" y="263.8">shell</text>
+<text class="s" text-anchor="middle" x="593.0" y="280.8">taskbar, ls,</text>
+<text class="s" text-anchor="middle" x="593.0" y="296.2">cat, ps, kill,</text>
+<text class="s" text-anchor="middle" x="593.0" y="311.8">exec, doom</text>
+<rect class="n" x="662" y="222" width="118" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="721.0" y="255.2">Interrupts</text>
+<text class="s" text-anchor="middle" x="721.0" y="272.2">IDT, fault</text>
+<text class="s" text-anchor="middle" x="721.0" y="287.8">handlers, 8259</text>
+<text class="s" text-anchor="middle" x="721.0" y="303.2">PIC</text>
+<path class="e k" d="M400.0,168.5 L400.0,194.2 L337.0,194.2 L337.0,220.0" marker-end="url(#os1-ak)"/>
+<rect class="n k" x="22" y="386" width="101" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="72.5" y="410.5">ATA disk</text>
+<rect class="n" x="131" y="386" width="101" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="181.5" y="402.0">PS/2</text>
+<text class="t" text-anchor="middle" x="181.5" y="419.0">keyboard</text>
+<rect class="n" x="240" y="386" width="101" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="290.5" y="410.5">PS/2 mouse</text>
+<rect class="n" x="349" y="386" width="101" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="399.5" y="402.0">Framebuffer</text>
+<text class="t" text-anchor="middle" x="399.5" y="419.0">800×600</text>
+<rect class="n" x="458" y="386" width="101" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="508.5" y="402.0">Serial</text>
+<text class="t" text-anchor="middle" x="508.5" y="419.0">(debug log)</text>
+<rect class="n" x="567" y="386" width="101" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="617.5" y="402.0">Real-time</text>
+<text class="t" text-anchor="middle" x="617.5" y="419.0">clock</text>
+<rect class="n" x="676" y="386" width="101" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="726.5" y="410.5">Timer</text>
+<path class="e k" d="M337.0,326.0 L340.0,352.0 L72.0,352.0 L72.5,384.0" marker-end="url(#os1-ak)"/>
+<rect class="n k" x="8" y="456" width="784" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="480.5">QEMU x86-64: disk.img (FAT32) holds doom.elf, DOOM1.WAD and the C sources</text>
+<path class="e k" d="M72.5,426.0 L72.3,454.0" marker-end="url(#os1-ak)"/>
+</svg>
+</div><figcaption>How the parts talk. The highlighted path is Doom reading its data: a user program, a syscall, the file system, the disk driver, the disk image. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:os-arch-->
 <h3>Memory: every process gets its own map</h3>
 <p>Paging is the idea that every address a program uses is a lie the hardware translates. Each process in my_cool_os gets its own four-level page table; the kernel's entries are copied into every one, and fixed slots are carved out for the program's code and its stack.</p>
 <p>On every task switch the CR3 register is pointed at the next process's map. Two rules there cost me real crashes, and the code still carries them as comments: interrupts must be off while CR3 changes, and the process-table lock must be dropped before it changes, or the next interrupt deadlocks on it.</p>

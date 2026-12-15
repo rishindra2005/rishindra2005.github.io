@@ -7,18 +7,34 @@
 <meta name="description" content="wa-desk is a native Linux desktop app over my own WhatsApp archive: Rust, Tauri 2 and Svelte 5 on a Go bridge with an MCP server, full-text search over years of chats, and a read-only design that never gets in the bridge&#x27;s way.">
 <meta property="og:title" content="wa-desk, a native WhatsApp app for Linux | Risheendra">
 <meta property="og:description" content="wa-desk is a native Linux desktop app over my own WhatsApp archive: Rust, Tauri 2 and Svelte 5 on a Go bridge with an MCP server, full-text search over years of chats, and a read-only design that never gets in the bridge&#x27;s way.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/wa-desk.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="wa-desk, a native WhatsApp app for Linux | Risheendra">
+<meta name="twitter:description" content="wa-desk is a native Linux desktop app over my own WhatsApp archive: Rust, Tauri 2 and Svelte 5 on a Go bridge with an MCP server, full-text search over years of chats, and a read-only design that never gets in the bridge&#x27;s way.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/wa-desk.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -95,10 +111,79 @@
 <p class="small muted">Both screens show the app's built-in test data, not anyone's real chats.</p>
 
 <h2 id="how-it-works">How it works</h2>
-<div class="instrument wide">
-  <p class="i-title">Two programs, one rule</p>
-  <div class="chart" style="height:150px" data-flow='["Your phone","wa-bridge (Go, whatsmeow): pairs, records to SQLite","REST on localhost + an MCP server with 17 tools","wa-desk (Rust core) reads, never blocks","Svelte UI through 57 named commands"]' role="img" aria-label="Phone to wa-bridge which records to SQLite, exposes REST on localhost and an MCP server, then the Rust core of wa-desk reads it and the Svelte interface talks to the core through named commands."></div>
-</div>
+<!--dia:wa-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 446" width="800" height="446" style="min-width:744px;max-width:976px" role="img" aria-label="wa-desk architecture. The phone talks to wa-bridge, a Go program built on whatsmeow that pairs like WhatsApp Web and records every chat, file, receipt and call into its own SQLite database. The bridge also serves a token-protected REST API on localhost and an MCP server with 17 tools. wa-desk&#x27;s Rust core opens the bridge database read-only with a 300 ms deadline, runs a watcher every second, keeps its own state and an FTS5 trigram search index in a separate app.db, and owns every call to the bridge. The Svelte interface talks to the core only through 57 named Tauri commands and a scoped wa-media protocol."><defs><marker id="wa1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="wa1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp" x="604" y="8" width="188" height="430" rx="8"/><text class="h" x="614" y="25">Window</text>
+<rect class="grp k" x="352" y="8" width="236" height="430" rx="8"/><text class="h" x="362" y="25">wa-desk core (Rust)</text>
+<rect class="grp" x="124" y="8" width="212" height="430" rx="8"/><text class="h" x="134" y="25">wa-bridge (Go), runs beside it</text>
+<rect class="n" x="8" y="120" width="100" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="58.0" y="144.8">Your phone</text>
+<text class="s" text-anchor="middle" x="58.0" y="161.8">WhatsApp</text>
+<rect class="n" x="138" y="36" width="184" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="230.0" y="60.2">whatsmeow client</text>
+<text class="s" text-anchor="middle" x="230.0" y="77.2">pairs like WhatsApp Web;</text>
+<text class="s" text-anchor="middle" x="230.0" y="92.8">records every chat, file,</text>
+<text class="s" text-anchor="middle" x="230.0" y="108.2">receipt and call</text>
+<rect class="n k f" x="138" y="150" width="184" height="60" rx="6"/>
+<text class="t" text-anchor="middle" x="230.0" y="169.0">messages.db</text>
+<text class="s" text-anchor="middle" x="230.0" y="186.0">SQLite; only the bridge</text>
+<text class="s" text-anchor="middle" x="230.0" y="201.5">writes here</text>
+<rect class="n" x="138" y="288" width="184" height="60" rx="6"/>
+<text class="t" text-anchor="middle" x="230.0" y="307.0">REST on localhost</text>
+<text class="s" text-anchor="middle" x="230.0" y="324.0">token-protected: send,</text>
+<text class="s" text-anchor="middle" x="230.0" y="339.5">media</text>
+<rect class="n" x="138" y="364" width="184" height="60" rx="6"/>
+<text class="t" text-anchor="middle" x="230.0" y="390.8">MCP server, 17 tools</text>
+<text class="s" text-anchor="middle" x="230.0" y="407.8">for my own assistants</text>
+<path class="e" d="M108.0,148.0 L130.0,148.0 L130.0,79.0 L136.0,79.0" marker-end="url(#wa1-a)"/>
+<path class="e" d="M230.0,122.0 L230.0,148.0" marker-end="url(#wa1-a)"/>
+<text class="dl" text-anchor="start" x="236.0" y="139.0">writes</text>
+<rect class="n" x="366" y="36" width="208" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="470.0" y="61.0">Watcher, every second</text>
+<text class="s" text-anchor="middle" x="470.0" y="78.0">max row id + data_version; new</text>
+<text class="s" text-anchor="middle" x="470.0" y="93.5">rows only</text>
+<rect class="n k" x="366" y="150" width="208" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="470.0" y="174.2">Bridge reader</text>
+<text class="s" text-anchor="middle" x="470.0" y="191.2">read-only, 300 ms deadline, ≤</text>
+<text class="s" text-anchor="middle" x="470.0" y="206.8">500 rows, no transaction across</text>
+<text class="s" text-anchor="middle" x="470.0" y="222.2">an await</text>
+<rect class="n f" x="366" y="258" width="208" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="470.0" y="283.0">app.db</text>
+<text class="s" text-anchor="middle" x="470.0" y="300.0">wa-desk's own state + the FTS5</text>
+<text class="s" text-anchor="middle" x="470.0" y="315.5">trigram search index</text>
+<rect class="n" x="366" y="352" width="208" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="470.0" y="369.2">Bridge client</text>
+<text class="s" text-anchor="middle" x="470.0" y="386.2">holds the token; sends,</text>
+<text class="s" text-anchor="middle" x="470.0" y="401.8">downloads, supervises the</text>
+<text class="s" text-anchor="middle" x="470.0" y="417.2">bridge</text>
+<path class="e k" d="M322.0,180.0 L343.0,180.0 L343.0,178.4 L364.0,178.4" marker-end="url(#wa1-ak)"/>
+<text class="dl ta" text-anchor="middle" x="332.5" y="175.0">read-only</text>
+<path class="e" d="M470.0,150.0 L470.0,110.0" marker-end="url(#wa1-a)"/>
+<path class="e" d="M470.0,236.0 L470.0,256.0" marker-end="url(#wa1-a)"/>
+<text class="dl" text-anchor="start" x="476.0" y="250.0">index</text>
+<path class="e" d="M366.0,388.0 L344.0,388.0 L344.0,318.0 L324.0,318.0" marker-end="url(#wa1-a)"/>
+<rect class="n" x="618" y="36" width="160" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="698.0" y="61.0">Notifications</text>
+<text class="s" text-anchor="middle" x="698.0" y="78.0">one per chat, replaced,</text>
+<text class="s" text-anchor="middle" x="698.0" y="93.5">not stacked</text>
+<rect class="n k" x="618" y="150" width="160" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="698.0" y="174.2">Tauri 2 IPC</text>
+<text class="s" text-anchor="middle" x="698.0" y="191.2">57 named commands;</text>
+<text class="s" text-anchor="middle" x="698.0" y="206.8">media via wa-media://</text>
+<text class="s" text-anchor="middle" x="698.0" y="222.2">with Range</text>
+<rect class="n k" x="618" y="278" width="160" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="698.0" y="310.0">Svelte 5 interface</text>
+<text class="s" text-anchor="middle" x="698.0" y="327.0">chats, search, gallery,</text>
+<text class="s" text-anchor="middle" x="698.0" y="342.5">PDFs, calls, rules</text>
+<path class="e" d="M574.0,72.0 L616.0,72.0" marker-end="url(#wa1-a)"/>
+<path class="e k" d="M574.0,178.4 L616.0,178.4" marker-end="url(#wa1-ak)"/>
+<path class="e" d="M574.0,294.0 L595.0,294.0 L595.0,218.8 L616.0,218.8" marker-end="url(#wa1-a)"/>
+<text class="dl" text-anchor="start" x="601.0" y="260.4">search</text>
+<path class="e k" d="M698.0,236.0 L698.0,276.0" marker-end="url(#wa1-ak)"/>
+</svg>
+</div><figcaption>Two programs, one rule: only the bridge writes its database; wa-desk only reads it, and keeps everything of its own in a separate file. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:wa-arch-->
 <h3>A reader that can't hurt</h3>
 <p>The hard part is manners. The bridge is writing new messages into the same database files while wa-desk reads them, and losing one message would be unforgivable. So wa-desk is built to look and never get in the way. It opens the bridge's databases read-only.</p>
 <p>Every statement has a 300 ms deadline and a short busy timeout, pages are capped at 500 rows, and no transaction is ever held across an await. wa-desk's own state and its search index live in a separate database. A read-only switch rejects every write command outright.</p>
@@ -108,6 +193,56 @@
 <p>Once a second, a watcher compares the highest row id and SQLite's <code>data_version</code>. If either moved, it fetches only the new rows, re-hashes the last 48 hours to catch edits and deleted messages, and posts one desktop notification per chat, replacing the previous one instead of stacking.</p>
 <h3>Search that survives being killed</h3>
 <p>Search is a SQLite FTS5 index with a trigram tokenizer, so partial words match. The first build runs in batches by row id, and the high-water mark is saved in the same transaction as the batch, so if the app is killed halfway the next start resumes exactly where it stopped. About 115,000 messages index in about 10 seconds. A health check runs every five minutes and a full reconcile every six hours.</p>
+<!--dia:wa-loops-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 283" width="800" height="283" style="min-width:744px;max-width:976px" role="img" aria-label="Two loops in the core. The live loop: every second compare the highest row id and SQLite&#x27;s data_version; if either moved, fetch only the new rows, re-hash the last 48 hours to catch edits and deletions, then tell the interface and post one notification per chat. The search loop: take the next batch of rows by id, add them to the FTS5 trigram index and save the high-water mark in the same transaction; if the app is killed, the next start resumes at the mark. A health check runs every five minutes and a full reconcile every six hours."><defs><marker id="wa2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="wa2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<text class="h" x="8" y="18">Live: what's new since a second ago</text>
+<rect class="n k" x="8" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="96.0" y="49.0">Check</text>
+<text class="s" text-anchor="middle" x="96.0" y="66.0">highest row id, SQLite</text>
+<text class="s" text-anchor="middle" x="96.0" y="81.5">data_version</text>
+<rect class="n k" x="206" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="294.0" y="49.0">Fetch</text>
+<text class="s" text-anchor="middle" x="294.0" y="66.0">only the rows after the</text>
+<text class="s" text-anchor="middle" x="294.0" y="81.5">last one seen</text>
+<path class="e k" d="M184.0,60.0 L204.0,60.0" marker-end="url(#wa2-ak)"/>
+<rect class="n k" x="404" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="492.0" y="49.0">Re-hash 48 h</text>
+<text class="s" text-anchor="middle" x="492.0" y="66.0">catches edited and deleted</text>
+<text class="s" text-anchor="middle" x="492.0" y="81.5">messages</text>
+<path class="e k" d="M382.0,60.0 L402.0,60.0" marker-end="url(#wa2-ak)"/>
+<rect class="n k" x="602" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="690.0" y="49.0">Tell</text>
+<text class="s" text-anchor="middle" x="690.0" y="66.0">the interface, and one</text>
+<text class="s" text-anchor="middle" x="690.0" y="81.5">notification per chat</text>
+<path class="e k" d="M580.0,60.0 L600.0,60.0" marker-end="url(#wa2-ak)"/>
+<path class="e d" d="M690.0,92.0 L690.0,112.0 L96.0,112.0 L96.0,94.0" marker-end="url(#wa2-a)"/>
+<text class="s" text-anchor="middle" x="400" y="126">every second; if nothing moved, nothing runs</text>
+<text class="h" x="8" y="160">Search: an index that survives being killed</text>
+<rect class="n" x="8" y="170" width="176" height="78" rx="6"/>
+<text class="t" text-anchor="middle" x="96.0" y="198.0">Next batch</text>
+<text class="s" text-anchor="middle" x="96.0" y="215.0">rows by id after the saved</text>
+<text class="s" text-anchor="middle" x="96.0" y="230.5">mark</text>
+<rect class="n k" x="206" y="170" width="176" height="78" rx="6"/>
+<text class="t" text-anchor="middle" x="294.0" y="190.2">Index + mark</text>
+<text class="s" text-anchor="middle" x="294.0" y="207.2">FTS5 trigram insert and</text>
+<text class="s" text-anchor="middle" x="294.0" y="222.8">the new high-water mark in</text>
+<text class="s" text-anchor="middle" x="294.0" y="238.2">one transaction</text>
+<path class="e" d="M184.0,209.0 L204.0,209.0" marker-end="url(#wa2-a)"/>
+<rect class="n" x="404" y="170" width="176" height="78" rx="6"/>
+<text class="t" text-anchor="middle" x="492.0" y="198.0">Killed halfway?</text>
+<text class="s" text-anchor="middle" x="492.0" y="215.0">the next start resumes at</text>
+<text class="s" text-anchor="middle" x="492.0" y="230.5">the mark</text>
+<path class="e" d="M382.0,209.0 L402.0,209.0" marker-end="url(#wa2-a)"/>
+<rect class="n" x="602" y="170" width="176" height="78" rx="6"/>
+<text class="t" text-anchor="middle" x="690.0" y="198.0">Keep it honest</text>
+<text class="s" text-anchor="middle" x="690.0" y="215.0">health check every 5 min,</text>
+<text class="s" text-anchor="middle" x="690.0" y="230.5">full reconcile every 6 h</text>
+<path class="e" d="M580.0,209.0 L600.0,209.0" marker-end="url(#wa2-a)"/>
+<text class="s" x="8" y="270">About 115,000 messages index in about 10 seconds; any fragment of a word then finds every chat it's in.</text>
+</svg>
+</div><figcaption>The two loops behind "live" and "search". Neither ever writes to the bridge's files. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:wa-loops-->
 <h3>Looking after the bridge</h3>
 <p>Since v0.3.0 the app bundles the bridge and the MCP server and supervises them: an exclusive lock so two bridges never write to one store, deference to a bridge already running as a system service, restarts that back off from 1 to 60 seconds, and stale processes reaped only when their PID, start time and executable all match.</p>
 

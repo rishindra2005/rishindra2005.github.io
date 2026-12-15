@@ -18,7 +18,7 @@
 :root {
   color-scheme: light dark;
   --paper: light-dark(#F3F6F5, #12191C);
-  --paper2: light-dark(#E8EEEC, #19232700);
+  --paper2: light-dark(#E8EEEC, #192327);
   --panel: light-dark(#FFFFFF, #182226);
   --panel2: light-dark(#EBF0EF, #212D31);
   --ink: light-dark(#1B2428, #E2E9EA);
@@ -223,19 +223,6 @@ tr.me td { font-weight: 700; }
 .legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* rdtai state demo */
-.rd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.2rem 1.6rem; margin: 0.4rem 0 0.6rem; }
-@media (min-width: 720px) { .rd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.rd-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.6rem; font-size: 0.97rem; }
-.rd-field input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); min-height: 36px; margin: 0; }
-.rd-name { color: var(--muted); }
-.rd-val { font-variant-numeric: tabular-nums; text-align: right; }
-.rd-bits { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0.4rem; font-family: var(--mono); font-size: 1.1rem; }
-.rd-grp { display: inline-flex; gap: 2px; padding: 0 0 4px; border-bottom: 3px solid currentColor; }
-.rd-grp i { font-style: normal; display: inline-grid; place-items: center; width: 1.6rem; height: 2rem; background: var(--panel2); color: var(--ink); border-radius: 3px; }
-.g0 { color: light-dark(#0A6B66, #66C9C0); } .g1 { color: light-dark(#9A6A0E, #E2B64E); } .g2 { color: light-dark(#5B4BA0, #A99BEA); }
-.g3 { color: light-dark(#2E7D32, #7ACB7E); } .g4 { color: light-dark(#A8434B, #E8868E); } .g5 { color: light-dark(#586569, #9BA9AE); }
-
 /* ---------- timeline ---------- */
 .tl { list-style: none; padding: 0; margin: 1rem 0 0; }
 .tl > li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line); margin: 0; }
@@ -366,28 +353,6 @@ tr.me td { font-weight: 700; }
 .s-chart .i-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 0.4rem; }
 .s-chart .chart { flex: 1; min-height: 180px; }
 
-/* ---------- Bayesian RAG entropy demo ---------- */
-.ent-prompt { font-family: var(--serif); font-size: var(--s-sub); margin: 0.6rem 0 0.4rem; }
-.ent-rows { display: grid; gap: 0.2rem; margin: 0.2rem 0 0.4rem; }
-.ent-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 3.2rem auto; align-items: center; gap: 0.6rem; }
-.ent-row input { width: 100%; accent-color: var(--accent); min-height: 40px; margin: 0; }
-.ent-row select, #ent-type { font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 0.35rem 0.5rem; min-height: 40px; }
-.ent-p { font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); }
-.ent-bars { --ent-l: 9.5rem; --ent-r: 6rem; position: relative; margin: 0.8rem 0 0.4rem; padding-top: 1.6rem; }
-.ent-bar { display: grid; grid-template-columns: var(--ent-l) minmax(0, 1fr) var(--ent-r); align-items: center; gap: 0; min-height: 2rem; font-size: 0.95rem; }
-.ent-bar span { color: var(--muted); padding-right: 0.6rem; }
-.ent-bar em { display: block; height: 0.9rem; background: var(--panel2); border-radius: 3px; overflow: hidden; }
-.ent-bar i { display: block; height: 100%; border-radius: 3px; transition: width 0.3s ease; }
-.ent-bar b { text-align: right; font-variant-numeric: tabular-nums; }
-.e-tot { background: var(--muted); } .e-epi { background: var(--accent2); } .e-ale { background: var(--accent); }
-.ent-tau { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--ink); }
-.ent-tau span { position: absolute; top: 0; left: 4px; font-size: 0.85rem; white-space: nowrap; color: var(--ink); }
-@media (max-width: 520px) {
-  .ent-row { grid-template-columns: 5.5rem minmax(0, 1fr) 2.8rem; }
-  .ent-row select { grid-column: 1 / -1; justify-self: start; }
-  .ent-bars { --ent-l: 7rem; --ent-r: 4.6rem; }
-}
-
 /* round 6: cards = title, number, unit, description */
 .deep .t { order: 1; font-size: 1.05rem; font-family: var(--sans); font-weight: 700; color: var(--accent); }
 .deep .k { margin: 0.25rem 0 0; font-size: 2rem; }
@@ -428,3 +393,53 @@ h1, h2, h3 { font-weight: 500; }
 .page-q { margin: 24px 0 32px; padding: 0 0 0 16px; border-left: 2px solid var(--accent); max-width: 36rem; }
 .page-q p { margin: 0; font-family: var(--serif); font-size: 1.25rem; line-height: 1.35; color: var(--ink); }
 .page-q cite { display: block; margin-top: 8px; font-style: normal; font-size: var(--s-small); color: var(--muted); }
+
+/* ---------- diagrams (round 4): hand-placed inline SVG, theme-aware ----------
+   Architecture and how-it-works figures on the project pages. Hairlines in --dline, one accent (--accent) for the key path.
+   Wide figures scroll inside their frame on phones; step pipelines ship a second, vertical SVG that replaces the
+   horizontal one under 640px (.dual). Text is 12-13px in SVG units and the SVG never renders below 93% scale. */
+:root { --dline: light-dark(#7C8B8F, #6B7C81); }
+@supports not (color: light-dark(#000, #fff)) {
+  :root { --dline: #7C8B8F; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --dline: #6B7C81; } }
+  :root[data-theme="dark"] { --dline: #6B7C81; }
+}
+.dia { margin: 1.8rem 0 2.1rem; }
+.dia-frame { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 0.7rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.dia svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.dia svg text { font-family: var(--sans); font-size: 13px; fill: var(--ink); }
+.dia .t { font-weight: 700; }
+.dia .s, .dia .dl { font-size: 12px; fill: var(--muted); }
+.dia .h { font-size: 12px; font-weight: 700; fill: var(--muted); }
+.dia .m { font-family: var(--mono); font-size: 12px; }
+.dia .ta { fill: var(--accent); }
+.dia .dl { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.dia .n { fill: var(--panel); stroke: var(--dline); stroke-width: 1; }
+.dia .n.f { fill: var(--panel2); }
+.dia .n.k { stroke: var(--accent); stroke-width: 1.6; }
+.dia .grp { fill: none; stroke: var(--dline); stroke-width: 1; stroke-dasharray: 3 3; }
+.dia .grp.k { stroke: var(--accent); }
+.dia .e { fill: none; stroke: var(--dline); stroke-width: 1.3; }
+.dia .e.k { stroke: var(--accent); stroke-width: 1.8; }
+.dia .e.d { stroke-dasharray: 4 3; }
+.dia .ah { fill: var(--dline); }
+.dia .ah.k { fill: var(--accent); }
+.dia .badge { fill: var(--panel); stroke: var(--dline); stroke-width: 1; }
+.dia .badge.k { fill: var(--accent); stroke: var(--accent); }
+.dia .bn { font-size: 12px; font-weight: 700; fill: var(--muted); }
+.dia .badge.k + .bn { fill: var(--panel); }
+.dia .dia-v { display: none; }
+@media (max-width: 640px) {
+  .dia.dual .dia-h { display: none; }
+  .dia.dual .dia-v { display: block; }
+  .dia-frame { padding: 0.7rem 0.5rem; }
+}
+.dia-frame.scrolls { box-shadow: inset -14px 0 12px -12px var(--dline); }
+.dia .swipe { display: none; }
+.dia-frame.scrolls + figcaption .swipe { display: inline; }
+
+/* round 4: role line under the name in the phone/tablet header (the desktop rail already carries it) */
+.site-tag { flex-basis: 100%; margin: 0.1rem 0 0; font-size: var(--s-small); line-height: 1.45; color: var(--muted); max-width: none; }
+/* round 4: bigger tap targets for footer links; less dead space above the hero on phones so the first card reaches the first screen */
+.site-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 520px) { .is-index .hero { padding: 1.6rem 0 0.8rem; } .is-index #work h2 { margin-top: 2rem; } }

@@ -7,18 +7,34 @@
 <meta name="description" content="My clean-room entry to the Multicore Server Challenge: Rust, C and x86-64 assembly on io_uring with a hand-written Postgres client and interleaved bcrypt. 115,000 users on an 8-core box, and the database query plan that was eating the machine.">
 <meta property="og:title" content="The multicore server challenge | Risheendra">
 <meta property="og:description" content="My clean-room entry to the Multicore Server Challenge: Rust, C and x86-64 assembly on io_uring with a hand-written Postgres client and interleaved bcrypt. 115,000 users on an 8-core box, and the database query plan that was eating the machine.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/multicore.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The multicore server challenge | Risheendra">
+<meta name="twitter:description" content="My clean-room entry to the Multicore Server Challenge: Rust, C and x86-64 assembly on io_uring with a hand-written Postgres client and interleaved bcrypt. 115,000 users on an 8-core box, and the database query plan that was eating the machine.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/multicore.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -90,10 +106,67 @@
   <li><b>Passwords:</b> bcrypt in about 710 lines of x86-64 assembly, described below.</li>
   <li><b>Build:</b> ThinLTO across Rust and C, profile-guided optimisation from a built-in training run, and optional BOLT.</li>
 </ul>
-<div class="instrument" data-demo="uring" aria-label="Counting system calls: epoll against io_uring">
-  <p class="i-title">Why io_uring</p>
-  <p class="i-sub">A counting model of trips into the kernel, not a benchmark. With epoll, every ready socket costs its own read and write calls. With io_uring, a whole loop's worth goes in one.</p>
-</div>
+<!--dia:mc-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 318" width="800" height="318" style="min-width:744px;max-width:976px" role="img" aria-label="Multicore server architecture. Simulated users connect to four io_uring threads using multishot accept and receive, provided-buffer rings and direct descriptors, with an epoll fallback. My HTTP/1.1 parser and router serves the 19 Conduit endpoints. Database work goes through single-producer queues and an eventfd to driver threads running my Postgres wire-protocol client, which batches one loop&#x27;s requests into pipelined statements with one round trip. Logins go to a batcher that hashes logins arriving within 120 ms together, using bcrypt in x86-64 assembly with four to six hashes interleaved."><defs><marker id="mc1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="mc1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8" y="40" width="112" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="64.0" y="64.8">Load</text>
+<text class="t" text-anchor="middle" x="64.0" y="81.8">generator</text>
+<text class="s" text-anchor="middle" x="64.0" y="98.8">pretend users,</text>
+<text class="s" text-anchor="middle" x="64.0" y="114.2">~7 s between</text>
+<text class="s" text-anchor="middle" x="64.0" y="129.8">actions</text>
+<rect class="n k" x="136" y="40" width="150" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="211.0" y="57.8">4 io_uring threads</text>
+<text class="s" text-anchor="middle" x="211.0" y="74.8">multishot accept +</text>
+<text class="s" text-anchor="middle" x="211.0" y="90.2">receive, provided</text>
+<text class="s" text-anchor="middle" x="211.0" y="105.8">buffers, direct</text>
+<text class="s" text-anchor="middle" x="211.0" y="121.2">descriptors; epoll</text>
+<text class="s" text-anchor="middle" x="211.0" y="136.8">fallback</text>
+<rect class="n k" x="302" y="40" width="120" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="362.0" y="72.5">HTTP/1.1</text>
+<text class="t" text-anchor="middle" x="362.0" y="89.5">parser</text>
+<text class="s" text-anchor="middle" x="362.0" y="106.5">+ router, 19</text>
+<text class="s" text-anchor="middle" x="362.0" y="122.0">endpoints</text>
+<rect class="n k" x="438" y="40" width="106" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="491.0" y="73.2">SPSC queues</text>
+<text class="s" text-anchor="middle" x="491.0" y="90.2">+ eventfd to</text>
+<text class="s" text-anchor="middle" x="491.0" y="105.8">the driver</text>
+<text class="s" text-anchor="middle" x="491.0" y="121.2">threads</text>
+<rect class="n k" x="560" y="40" width="110" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="615.0" y="64.8">Postgres</text>
+<text class="t" text-anchor="middle" x="615.0" y="81.8">drivers</text>
+<text class="s" text-anchor="middle" x="615.0" y="98.8">my</text>
+<text class="s" text-anchor="middle" x="615.0" y="114.2">wire-protocol</text>
+<text class="s" text-anchor="middle" x="615.0" y="129.8">client</text>
+<rect class="n f" x="686" y="40" width="106" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="739.0" y="81.0">PostgreSQL</text>
+<text class="s" text-anchor="middle" x="739.0" y="98.0">same 8-core</text>
+<text class="s" text-anchor="middle" x="739.0" y="113.5">box</text>
+<path class="e k" d="M120.0,92.0 L134.0,92.0" marker-end="url(#mc1-ak)"/>
+<path class="e k" d="M286.0,92.0 L300.0,92.0" marker-end="url(#mc1-ak)"/>
+<path class="e k" d="M422.0,92.0 L436.0,92.0" marker-end="url(#mc1-ak)"/>
+<path class="e k" d="M544.0,92.0 L558.0,92.0" marker-end="url(#mc1-ak)"/>
+<path class="e k" d="M670.0,92.0 L684.0,92.0" marker-end="url(#mc1-ak)"/>
+<rect class="n" x="438" y="196" width="212" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="544.0" y="221.0">Login batcher</text>
+<text class="s" text-anchor="middle" x="544.0" y="238.0">logins arriving within 120 ms</text>
+<text class="s" text-anchor="middle" x="544.0" y="253.5">are hashed together</text>
+<rect class="n" x="666" y="196" width="126" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="729.0" y="213.2">bcrypt in asm</text>
+<text class="s" text-anchor="middle" x="729.0" y="230.2">4–6 hashes</text>
+<text class="s" text-anchor="middle" x="729.0" y="245.8">interleaved, cost</text>
+<text class="s" text-anchor="middle" x="729.0" y="261.2">10</text>
+<path class="e" d="M362.0,144.0 L362.0,232.0 L436.0,232.0" marker-end="url(#mc1-a)"/>
+<text class="dl" text-anchor="start" x="368.0" y="192.0">login</text>
+<path class="e" d="M650.0,232.0 L664.0,232.0" marker-end="url(#mc1-a)"/>
+<text class="s" x="8" y="182.0">Each driver takes one loop's worth of requests, sends them as</text>
+<text class="s" x="8" y="197.5">pipelined statements in one round trip, and merges lookups of the</text>
+<text class="s" x="8" y="213.0">same kind into one statement.</text>
+<text class="s" x="8" y="290.0">No framework, no async runtime: only the C library and the kernel. Built with ThinLTO across Rust and C, profile-guided</text>
+<text class="s" x="8" y="305.5">optimisation, optional BOLT.</text>
+</svg>
+</div><figcaption>One request through the server. Every layer on the highlighted path is code I wrote for this contest. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:mc-arch-->
 
 <h2 id="where-the-time-really-went">Where the time really went</h2>
 <p>The first full run at 100,000 users failed badly: 7,766 requests a second and 93% errors, while the leader on the same rig did 26,113 and passed. My instinct said my code was slow. The profile said otherwise. Per request, Postgres was fetching <mark>2,102.6 rows</mark>; the leader's server caused 7.83. That's 268 times more work in the database, with index fetches on the users table 1,080 times higher.</p>
@@ -115,6 +188,61 @@
 <h2 id="bcrypt-interleaved">bcrypt, interleaved</h2>
 <p>A login at cost 10 runs 1,024 rounds of Blowfish key setup, and each step is a table lookup that depends on the one before. One hash leaves most of the core idle, waiting. So my assembly kernel runs four to six independent hashes interleaved, each still a full, honest bcrypt, filling the gaps of one with the work of the others.</p>
 <p>In the lab that gave <mark>86.5 hashes a second per core</mark> against 23.9 for the reference Rust crate. Logins arriving within a 120 ms window are hashed together. An AVX2 gather version was slower, and 16 lanes collapsed once the tables no longer fitted in L1. The Blowfish tables themselves are generated from the digits of π by a script, as the spec says.</p>
+<!--dia:mc-fixes-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 365" width="800" height="365" style="min-width:744px;max-width:976px" role="img" aria-label="Two fixes. The query plan: the article listing used to merge-join the whole users table to build a page of 20 articles, 2,102.6 rows fetched per request. Fetching the page of article ids first and joining only those cut it to 70.4 rows per request, and throughput rose 2.5 times. Interleaved bcrypt: one hash is a chain of dependent table lookups that leaves the core waiting; running four to six independent hashes interleaved fills those gaps, 86.5 hashes a second per core against 23.9 for the reference crate."><defs><marker id="mc2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="mc2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<text class="h" x="8" y="18">1. The query plan that was eating the machine</text>
+<rect class="n" x="8" y="30" width="230" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="123.0" y="51.0">Before</text>
+<text class="s" text-anchor="middle" x="123.0" y="68.0">page of 20 articles: merge-join the</text>
+<text class="s" text-anchor="middle" x="123.0" y="83.5">entire users table</text>
+<rect class="n" x="262" y="30" width="150" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="337.0" y="58.8">2,102.6 rows</text>
+<text class="s" text-anchor="middle" x="337.0" y="75.8">per request</text>
+<path class="e" d="M238.0,62.0 L260.0,62.0" marker-end="url(#mc2-a)"/>
+<rect class="n k" x="8" y="114" width="230" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="123.0" y="135.0">After</text>
+<text class="s" text-anchor="middle" x="123.0" y="152.0">ids of the 20 articles first, then</text>
+<text class="s" text-anchor="middle" x="123.0" y="167.5">join only those</text>
+<rect class="n k" x="262" y="114" width="150" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="337.0" y="142.8">70.4 rows</text>
+<text class="s" text-anchor="middle" x="337.0" y="159.8">per request</text>
+<path class="e k" d="M238.0,146.0 L260.0,146.0" marker-end="url(#mc2-ak)"/>
+<rect class="n k" x="436" y="114" width="150" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="511.0" y="142.8">2.5× throughput</text>
+<text class="s" text-anchor="middle" x="511.0" y="159.8">7,766 → 19,946 req/s</text>
+<path class="e k" d="M412.0,146.0 L434.0,146.0" marker-end="url(#mc2-ak)"/>
+<text class="h" x="8" y="216">2. bcrypt, interleaved: fill one hash's waiting with the others' work</text>
+<text class="s" x="8" y="245">one hash</text>
+<rect class="n f" x="90" y="232" width="23" height="16" rx="2"/>
+<rect class="n f" x="168" y="232" width="23" height="16" rx="2"/>
+<rect class="n f" x="246" y="232" width="23" height="16" rx="2"/>
+<rect class="n f" x="324" y="232" width="23" height="16" rx="2"/>
+<rect class="n f" x="402" y="232" width="23" height="16" rx="2"/>
+<text class="s" x="488" y="245">the core waits between lookups: 23.9/s per core</text>
+<text class="s" x="8" y="283">hash A</text>
+<rect class="n k f" x="90" y="270" width="23" height="16" rx="2"/>
+<rect class="n k f" x="168" y="270" width="23" height="16" rx="2"/>
+<rect class="n k f" x="246" y="270" width="23" height="16" rx="2"/>
+<rect class="n k f" x="324" y="270" width="23" height="16" rx="2"/>
+<rect class="n k f" x="402" y="270" width="23" height="16" rx="2"/>
+<text class="s" x="8" y="309">hash B</text>
+<rect class="n k f" x="116" y="296" width="23" height="16" rx="2"/>
+<rect class="n k f" x="194" y="296" width="23" height="16" rx="2"/>
+<rect class="n k f" x="272" y="296" width="23" height="16" rx="2"/>
+<rect class="n k f" x="350" y="296" width="23" height="16" rx="2"/>
+<rect class="n k f" x="428" y="296" width="23" height="16" rx="2"/>
+<text class="s" x="488" y="309">4–6 interleaved: 86.5/s per core</text>
+<text class="s" x="8" y="335">hash C</text>
+<rect class="n k f" x="142" y="322" width="23" height="16" rx="2"/>
+<rect class="n k f" x="220" y="322" width="23" height="16" rx="2"/>
+<rect class="n k f" x="298" y="322" width="23" height="16" rx="2"/>
+<rect class="n k f" x="376" y="322" width="23" height="16" rx="2"/>
+<rect class="n k f" x="454" y="322" width="23" height="16" rx="2"/>
+<text class="s" x="90" y="352">time →</text>
+</svg>
+</div><figcaption>The two changes that moved the needle most: one database query plan, and keeping the CPU busy while a hash waits. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:mc-fixes-->
 
 <h2 id="where-it-stands">Where it stands</h2>
 <p>On my copy of the test box it holds 115,000 users. The leading entry holds 150,000 on the same copy, and 230,000 on the official box. My entry doesn't beat it, and its README says so in the first lines. I submitted it as <a href="https://github.com/arjaythedev/multicore-server-challenge/pull/237">PR #237</a> on 18 November; the challenge has since stopped benchmarking automatically, so there's no official score.</p>

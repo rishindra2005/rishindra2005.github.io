@@ -7,18 +7,34 @@
 <meta name="description" content="My port of the community gpu-unlock kernel module (Zagitta, JustAResearcher, TOTORONG) to the RTX 4070 Laptop GPU, with the MUX-safe boot procedure a laptop needs. BF16 GEMM from 40.51 to 75.60 TF/s. PR #118.">
 <meta property="og:title" content="Full-rate tensor cores on an RTX 4070 laptop | Risheendra">
 <meta property="og:description" content="My port of the community gpu-unlock kernel module (Zagitta, JustAResearcher, TOTORONG) to the RTX 4070 Laptop GPU, with the MUX-safe boot procedure a laptop needs. BF16 GEMM from 40.51 to 75.60 TF/s. PR #118.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/rtx-unlock.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Full-rate tensor cores on an RTX 4070 laptop | Risheendra">
+<meta name="twitter:description" content="My port of the community gpu-unlock kernel module (Zagitta, JustAResearcher, TOTORONG) to the RTX 4070 Laptop GPU, with the MUX-safe boot procedure a laptop needs. BF16 GEMM from 40.51 to 75.60 TF/s. PR #118.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/rtx-unlock.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -80,6 +96,108 @@
 <p>GeForce cards ship with their tensor cores running at half rate for FP16, BF16, TF32 and FP8 maths that accumulates in FP32. It isn't physical. Professional cards on the same silicon run at full rate. The cap is a "speed select" value that firmware writes into registers at boot, behind privilege masks the host can't normally touch.</p>
 <p>Upstream's module runs from the initramfs, before the NVIDIA driver loads. It reads the GPU's own firmware from the card, runs NVIDIA's signed debug "Booter" on the GPU's security engine with a crafted payload that uses a known flaw to gain that engine's privilege, opens the masks, writes the speed selectors, reads them back, resets the PCIe function and checks they survived.</p>
 <p>Then the unmodified NVIDIA driver binds as usual. Nothing is flashed, the driver isn't patched, and a full power-off undoes it. NVIDIA's own driver then reports the tensor rates as full (<code>0</code>) instead of half (<code>1</code>), which is the hard proof it took effect.</p>
+<!--dia:rtx-boot-->
+<figure class="dia wide dual"><div class="dia-frame">
+<svg class="dia-h" viewBox="0 0 800 248" width="800" height="248" style="min-width:744px;max-width:976px" role="img" aria-label="The unlock at boot: the GPU is kept powered by the MUX setting with dynamic power management off, the module opts in only for the exact device and address, reads the firmware, gains the security engine&#x27;s privilege through the signed debug Booter with a crafted payload, opens the masks and writes the speed selectors, verifies after a PCIe reset, and then the unmodified NVIDIA driver binds and reports full rate."><defs><marker id="rx1h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="rx1h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n k" x="8.0" y="16" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="96.2" y="52.5">Power the GPU</text>
+<text class="s" text-anchor="middle" x="96.2" y="69.5">MUX in Dedicated mode; the</text>
+<text class="s" text-anchor="middle" x="96.2" y="85.0">NVIDIA driver's dynamic</text>
+<text class="s" text-anchor="middle" x="96.2" y="100.5">power management off</text>
+<circle class="badge k" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
+<rect class="n k" x="210.5" y="16" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="298.8" y="37.0">Opt in</text>
+<text class="s" text-anchor="middle" x="298.8" y="54.0">the module touches the</text>
+<text class="s" text-anchor="middle" x="298.8" y="69.5">4070 Laptop (10de:2860)</text>
+<text class="s" text-anchor="middle" x="298.8" y="85.0">only with</text>
+<text class="s" text-anchor="middle" x="298.8" y="100.5">ad106_experimental and its</text>
+<text class="s" text-anchor="middle" x="298.8" y="116.0">exact PCI address</text>
+<circle class="badge k" cx="212.5" cy="18" r="10"/><text class="bn" text-anchor="middle" x="212.5" y="22.2">2</text>
+<path class="e k" d="M184.5,71.2 L208.5,71.2" marker-end="url(#rx1h-ak)"/>
+<rect class="n" x="413.0" y="16" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="501.2" y="52.5">Read firmware</text>
+<text class="s" text-anchor="middle" x="501.2" y="69.5">from the card itself, in</text>
+<text class="s" text-anchor="middle" x="501.2" y="85.0">the initramfs, before the</text>
+<text class="s" text-anchor="middle" x="501.2" y="100.5">NVIDIA driver loads</text>
+<circle class="badge" cx="415.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="415.0" y="22.2">3</text>
+<path class="e" d="M387.0,71.2 L411.0,71.2" marker-end="url(#rx1h-a)"/>
+<rect class="n" x="615.5" y="16" width="176.5" height="110" rx="6"/>
+<text class="t" text-anchor="middle" x="703.8" y="37.0">Gain privilege</text>
+<text class="s" text-anchor="middle" x="703.8" y="54.0">NVIDIA's signed debug</text>
+<text class="s" text-anchor="middle" x="703.8" y="69.5">Booter on the GPU's</text>
+<text class="s" text-anchor="middle" x="703.8" y="85.0">security engine, with the</text>
+<text class="s" text-anchor="middle" x="703.8" y="100.5">crafted payload (AD102</text>
+<text class="s" text-anchor="middle" x="703.8" y="116.0">path)</text>
+<circle class="badge" cx="617.5" cy="18" r="10"/><text class="bn" text-anchor="middle" x="617.5" y="22.2">4</text>
+<path class="e" d="M589.5,71.2 L613.5,71.2" marker-end="url(#rx1h-a)"/>
+<path class="e" d="M703.8,126.5 L703.8,143.5 L96.2,143.5 L96.2,158.5" marker-end="url(#rx1h-a)"/>
+<rect class="n" x="8.0" y="160.5" width="176.5" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="96.2" y="181.5">Open the cap</text>
+<text class="s" text-anchor="middle" x="96.2" y="198.5">open the privilege masks,</text>
+<text class="s" text-anchor="middle" x="96.2" y="214.0">write the speed selectors,</text>
+<text class="s" text-anchor="middle" x="96.2" y="229.5">read them back</text>
+<circle class="badge" cx="10.0" cy="162.5" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="166.7">5</text>
+<rect class="n" x="210.5" y="160.5" width="176.5" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="298.8" y="189.2">Verify</text>
+<text class="s" text-anchor="middle" x="298.8" y="206.2">reset the PCIe function;</text>
+<text class="s" text-anchor="middle" x="298.8" y="221.8">check the values survived</text>
+<circle class="badge" cx="212.5" cy="162.5" r="10"/><text class="bn" text-anchor="middle" x="212.5" y="166.7">6</text>
+<path class="e" d="M184.5,200.2 L208.5,200.2" marker-end="url(#rx1h-a)"/>
+<rect class="n" x="413.0" y="160.5" width="176.5" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="501.2" y="181.5">Driver binds</text>
+<text class="s" text-anchor="middle" x="501.2" y="198.5">unmodified; it reports</text>
+<text class="s" text-anchor="middle" x="501.2" y="214.0">tensor rate full (0), not</text>
+<text class="s" text-anchor="middle" x="501.2" y="229.5">half (1)</text>
+<circle class="badge" cx="415.0" cy="162.5" r="10"/><text class="bn" text-anchor="middle" x="415.0" y="166.7">7</text>
+<path class="e" d="M387.0,200.2 L411.0,200.2" marker-end="url(#rx1h-a)"/>
+</svg>
+<svg class="dia-v" viewBox="0 0 340 645" width="340" height="645" style="min-width:316px;max-width:340px" role="img" aria-label="The unlock at boot: the GPU is kept powered by the MUX setting with dynamic power management off, the module opts in only for the exact device and address, reads the firmware, gains the security engine&#x27;s privilege through the signed debug Booter with a crafted payload, opens the masks and writes the speed selectors, verifies after a PCIe reset, and then the unmodified NVIDIA driver binds and reports full rate."><defs><marker id="rx1v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="rx1v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n k" x="26" y="14" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="35.0">Power the GPU</text>
+<text class="s" text-anchor="middle" x="178.0" y="52.0">MUX in Dedicated mode; the NVIDIA driver's</text>
+<text class="s" text-anchor="middle" x="178.0" y="67.5">dynamic power management off</text>
+<circle class="badge k" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
+<rect class="n k" x="26" y="102.0" width="304" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="123.0">Opt in</text>
+<text class="s" text-anchor="middle" x="178.0" y="140.0">the module touches the 4070 Laptop (10de:2860)</text>
+<text class="s" text-anchor="middle" x="178.0" y="155.5">only with ad106_experimental and its exact PCI</text>
+<text class="s" text-anchor="middle" x="178.0" y="171.0">address</text>
+<circle class="badge k" cx="28" cy="104.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="108.2">2</text>
+<path class="e k" d="M178.0,78.0 L178.0,100.0" marker-end="url(#rx1v-ak)"/>
+<rect class="n" x="26" y="205.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="226.5">Read firmware</text>
+<text class="s" text-anchor="middle" x="178.0" y="243.5">from the card itself, in the initramfs, before</text>
+<text class="s" text-anchor="middle" x="178.0" y="259.0">the NVIDIA driver loads</text>
+<circle class="badge" cx="28" cy="207.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="211.7">3</text>
+<path class="e" d="M178.0,181.5 L178.0,203.5" marker-end="url(#rx1v-a)"/>
+<rect class="n" x="26" y="293.5" width="304" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="314.5">Gain privilege</text>
+<text class="s" text-anchor="middle" x="178.0" y="331.5">NVIDIA's signed debug Booter on the GPU's</text>
+<text class="s" text-anchor="middle" x="178.0" y="347.0">security engine, with the crafted payload</text>
+<text class="s" text-anchor="middle" x="178.0" y="362.5">(AD102 path)</text>
+<circle class="badge" cx="28" cy="295.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="299.7">4</text>
+<path class="e" d="M178.0,269.5 L178.0,291.5" marker-end="url(#rx1v-a)"/>
+<rect class="n" x="26" y="397.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="418.0">Open the cap</text>
+<text class="s" text-anchor="middle" x="178.0" y="435.0">open the privilege masks, write the speed</text>
+<text class="s" text-anchor="middle" x="178.0" y="450.5">selectors, read them back</text>
+<circle class="badge" cx="28" cy="399.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="403.2">5</text>
+<path class="e" d="M178.0,373.0 L178.0,395.0" marker-end="url(#rx1v-a)"/>
+<rect class="n" x="26" y="485.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="506.0">Verify</text>
+<text class="s" text-anchor="middle" x="178.0" y="523.0">reset the PCIe function; check the values</text>
+<text class="s" text-anchor="middle" x="178.0" y="538.5">survived</text>
+<circle class="badge" cx="28" cy="487.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="491.2">6</text>
+<path class="e" d="M178.0,461.0 L178.0,483.0" marker-end="url(#rx1v-a)"/>
+<rect class="n" x="26" y="573.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="594.0">Driver binds</text>
+<text class="s" text-anchor="middle" x="178.0" y="611.0">unmodified; it reports tensor rate full (0),</text>
+<text class="s" text-anchor="middle" x="178.0" y="626.5">not half (1)</text>
+<circle class="badge" cx="28" cy="575.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="579.2">7</text>
+<path class="e" d="M178.0,549.0 L178.0,571.0" marker-end="url(#rx1v-a)"/>
+</svg>
+</div><figcaption>The unlock at boot. The highlighted steps are mine; the rest is the upstream module by Zagitta, JustAResearcher and TOTORONG's payload.</figcaption></figure>
+<!--/dia:rtx-boot-->
 
 <h2 id="what-i-added">What I added</h2>
 <p>The code change is small on purpose. One constant for the device ID, one row in the table of experimental cards, and one case that sends the 4070 Laptop down the AD102-family path, plus the new ID in three test suites and in the tool that prints the boot option. The card is only touched if the boot line both enables <code>ad106_experimental</code> and names its exact PCI address; a blanket "all cards" setting never picks it. That opt-in is the containment.</p>
@@ -90,6 +208,50 @@
   <li>Target the one exact PCI address, nothing else.</li>
 </ol>
 <p>With that, the unlock runs. It works on my ASUS ROG Zephyrus G16 and on a friend's RTX 4070 laptop.</p>
+<!--dia:rtx-why-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 224" width="800" height="224" style="min-width:744px;max-width:976px" role="img" aria-label="Why a laptop is different. In hybrid mode the embedded controller powers the idle GPU down to D3cold; reads from the firmware window fail with EIO; upstream&#x27;s safety check refuses, so the unlock never runs. With the MUX in Dedicated mode and runtime power management off, the GPU is powered from early boot, the check passes, the unlock runs, and BF16 goes from 40.5 to 75.6 TF/s."><defs><marker id="rx2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="rx2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<text class="h" x="8" y="18">Hybrid graphics (the default)</text>
+<rect class="n" x="8" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="96.0" y="49.0">GPU idle</text>
+<text class="s" text-anchor="middle" x="96.0" y="66.0">the embedded controller</text>
+<text class="s" text-anchor="middle" x="96.0" y="81.5">drops it to D3cold</text>
+<rect class="n" x="206" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="294.0" y="56.8">Firmware reads fail</text>
+<text class="s" text-anchor="middle" x="294.0" y="73.8">EIO from the card's window</text>
+<path class="e" d="M184.0,60.0 L204.0,60.0" marker-end="url(#rx2-a)"/>
+<rect class="n" x="404" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="492.0" y="49.0">Safety check</text>
+<text class="s" text-anchor="middle" x="492.0" y="66.0">upstream refuses a GPU</text>
+<text class="s" text-anchor="middle" x="492.0" y="81.5">that isn't fully powered</text>
+<path class="e" d="M382.0,60.0 L402.0,60.0" marker-end="url(#rx2-a)"/>
+<rect class="n" x="602" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="690.0" y="56.8">No unlock</text>
+<text class="s" text-anchor="middle" x="690.0" y="73.8">half-rate tensor cores</text>
+<path class="e" d="M580.0,60.0 L600.0,60.0" marker-end="url(#rx2-a)"/>
+<text class="h" x="8" y="128">My procedure</text>
+<rect class="n k" x="8" y="138" width="176" height="78" rx="6"/>
+<text class="t" text-anchor="middle" x="96.0" y="158.2">Dedicated mode</text>
+<text class="s" text-anchor="middle" x="96.0" y="175.2">ASUS MUX: the GPU drives</text>
+<text class="s" text-anchor="middle" x="96.0" y="190.8">the screen, powered from</text>
+<text class="s" text-anchor="middle" x="96.0" y="206.2">early boot</text>
+<rect class="n k" x="206" y="138" width="176" height="78" rx="6"/>
+<text class="t" text-anchor="middle" x="294.0" y="166.0">Runtime PM off</text>
+<text class="s" text-anchor="middle" x="294.0" y="183.0">the driver won't power it</text>
+<text class="s" text-anchor="middle" x="294.0" y="198.5">down this session</text>
+<path class="e k" d="M184.0,177.0 L204.0,177.0" marker-end="url(#rx2-ak)"/>
+<rect class="n k" x="404" y="138" width="176" height="78" rx="6"/>
+<text class="t" text-anchor="middle" x="492.0" y="166.0">Check passes</text>
+<text class="s" text-anchor="middle" x="492.0" y="183.0">same safety check, now</text>
+<text class="s" text-anchor="middle" x="492.0" y="198.5">satisfied</text>
+<path class="e k" d="M382.0,177.0 L402.0,177.0" marker-end="url(#rx2-ak)"/>
+<rect class="n k" x="602" y="138" width="176" height="78" rx="6"/>
+<text class="t" text-anchor="middle" x="690.0" y="173.8">Unlocked</text>
+<text class="s" text-anchor="middle" x="690.0" y="190.8">BF16 40.5 → 75.6 TF/s</text>
+<path class="e k" d="M580.0,177.0 L600.0,177.0" marker-end="url(#rx2-ak)"/>
+</svg>
+</div><figcaption>I changed the machine's state instead of weakening the check. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:rtx-why-->
 
 <h2 id="what-it-does">What it does</h2>
 <div class="instrument wide">

@@ -7,18 +7,34 @@
 <meta name="description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in about 12 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
 <meta property="og:title" content="A fast decision model, rebuilt in the open | Risheendra">
 <meta property="og:description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in about 12 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/jev.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A fast decision model, rebuilt in the open | Risheendra">
+<meta name="twitter:description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in about 12 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/jev.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -80,10 +96,152 @@
 
 <h2 id="the-test">The test</h2>
 <p>22 tasks and 500 items each, 11,000 questions a run, from intent detection with 150 labels to fact checking and reasoning. Every answer is averaged over candidate orders in both directions, so a model can't win by liking the first option. Six tasks were held out of training entirely, and I audited for zero overlap. Training data: 18 public datasets standardised into 1,105,158 records. I measured Jev itself through its API as the reference: 73.43%.</p>
+<!--dia:jev-how-->
+<figure class="dia wide dual"><div class="dia-frame">
+<svg class="dia-h" viewBox="0 0 800 248" width="800" height="248" style="min-width:744px;max-width:976px" role="img" aria-label="How the rebuild went: probe the live API, standardise 18 public datasets, cut the backbone, train the decision readout, test on 22 tasks with order averaging and held-out tasks, compare with Jev and Laya Max, then run the experiments one family at a time."><defs><marker id="jv2h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="jv2h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8.0" y="16" width="176.5" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="96.2" y="37.0">Probe</text>
+<text class="s" text-anchor="middle" x="96.2" y="54.0">tens of thousands of calls</text>
+<text class="s" text-anchor="middle" x="96.2" y="69.5">to the live Jev API: a</text>
+<text class="s" text-anchor="middle" x="96.2" y="85.0">pretrained model with a</text>
+<text class="s" text-anchor="middle" x="96.2" y="100.5">decision readout</text>
+<circle class="badge" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
+<rect class="n" x="210.5" y="16" width="176.5" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="298.8" y="44.8">Data</text>
+<text class="s" text-anchor="middle" x="298.8" y="61.8">18 public datasets →</text>
+<text class="s" text-anchor="middle" x="298.8" y="77.2">1,105,158 standardised</text>
+<text class="s" text-anchor="middle" x="298.8" y="92.8">records</text>
+<circle class="badge" cx="212.5" cy="18" r="10"/><text class="bn" text-anchor="middle" x="212.5" y="22.2">2</text>
+<path class="e" d="M184.5,63.5 L208.5,63.5" marker-end="url(#jv2h-a)"/>
+<rect class="n" x="413.0" y="16" width="176.5" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="501.2" y="52.5">Surgery</text>
+<text class="s" text-anchor="middle" x="501.2" y="69.5">Qwen3.5-0.8B → the 752M</text>
+<text class="s" text-anchor="middle" x="501.2" y="85.0">text backbone</text>
+<circle class="badge" cx="415.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="415.0" y="22.2">3</text>
+<path class="e" d="M387.0,63.5 L411.0,63.5" marker-end="url(#jv2h-a)"/>
+<rect class="n k" x="615.5" y="16" width="176.5" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="703.8" y="44.8">Readout</text>
+<text class="s" text-anchor="middle" x="703.8" y="61.8">query fork + choice, score</text>
+<text class="s" text-anchor="middle" x="703.8" y="77.2">and yes/no heads;</text>
+<text class="s" text-anchor="middle" x="703.8" y="92.8">cross-entropy + Brier</text>
+<circle class="badge k" cx="617.5" cy="18" r="10"/><text class="bn" text-anchor="middle" x="617.5" y="22.2">4</text>
+<path class="e" d="M589.5,63.5 L613.5,63.5" marker-end="url(#jv2h-a)"/>
+<path class="e k" d="M703.8,111.0 L703.8,128.0 L96.2,128.0 L96.2,143.0" marker-end="url(#jv2h-ak)"/>
+<rect class="n k" x="8.0" y="145.0" width="176.5" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="96.2" y="166.0">Test fairly</text>
+<text class="s" text-anchor="middle" x="96.2" y="183.0">22 tasks × 500 items, both</text>
+<text class="s" text-anchor="middle" x="96.2" y="198.5">candidate orders averaged,</text>
+<text class="s" text-anchor="middle" x="96.2" y="214.0">6 tasks held out, overlap</text>
+<text class="s" text-anchor="middle" x="96.2" y="229.5">audited</text>
+<circle class="badge k" cx="10.0" cy="147.0" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="151.2">5</text>
+<rect class="n k" x="210.5" y="145.0" width="176.5" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="298.8" y="173.8">Compare</text>
+<text class="s" text-anchor="middle" x="298.8" y="190.8">66.46% against Jev's</text>
+<text class="s" text-anchor="middle" x="298.8" y="206.2">73.43% (measured via its</text>
+<text class="s" text-anchor="middle" x="298.8" y="221.8">API) and Laya Max's 54.4%</text>
+<circle class="badge k" cx="212.5" cy="147.0" r="10"/><text class="bn" text-anchor="middle" x="212.5" y="151.2">6</text>
+<path class="e k" d="M184.5,192.5 L208.5,192.5" marker-end="url(#jv2h-ak)"/>
+<rect class="n" x="413.0" y="145.0" width="176.5" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="501.2" y="166.0">Then push</text>
+<text class="s" text-anchor="middle" x="501.2" y="183.0">LoRAs, recurrent loops,</text>
+<text class="s" text-anchor="middle" x="501.2" y="198.5">custom layers,</text>
+<text class="s" text-anchor="middle" x="501.2" y="214.0">latent-space losses: one</text>
+<text class="s" text-anchor="middle" x="501.2" y="229.5">family at a time</text>
+<circle class="badge" cx="415.0" cy="147.0" r="10"/><text class="bn" text-anchor="middle" x="415.0" y="151.2">7</text>
+<path class="e" d="M387.0,192.5 L411.0,192.5" marker-end="url(#jv2h-a)"/>
+</svg>
+<svg class="dia-v" viewBox="0 0 340 598" width="340" height="598" style="min-width:316px;max-width:340px" role="img" aria-label="How the rebuild went: probe the live API, standardise 18 public datasets, cut the backbone, train the decision readout, test on 22 tasks with order averaging and held-out tasks, compare with Jev and Laya Max, then run the experiments one family at a time."><defs><marker id="jv2v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="jv2v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="26" y="14" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="35.0">Probe</text>
+<text class="s" text-anchor="middle" x="178.0" y="52.0">tens of thousands of calls to the live Jev API:</text>
+<text class="s" text-anchor="middle" x="178.0" y="67.5">a pretrained model with a decision readout</text>
+<circle class="badge" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
+<rect class="n" x="26" y="102.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="123.0">Data</text>
+<text class="s" text-anchor="middle" x="178.0" y="140.0">18 public datasets → 1,105,158 standardised</text>
+<text class="s" text-anchor="middle" x="178.0" y="155.5">records</text>
+<circle class="badge" cx="28" cy="104.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="108.2">2</text>
+<path class="e" d="M178.0,78.0 L178.0,100.0" marker-end="url(#jv2v-a)"/>
+<rect class="n" x="26" y="190.0" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="211.0">Surgery</text>
+<text class="s" text-anchor="middle" x="178.0" y="228.0">Qwen3.5-0.8B → the 752M text backbone</text>
+<circle class="badge" cx="28" cy="192.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="196.2">3</text>
+<path class="e" d="M178.0,166.0 L178.0,188.0" marker-end="url(#jv2v-a)"/>
+<rect class="n k" x="26" y="262.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="283.5">Readout</text>
+<text class="s" text-anchor="middle" x="178.0" y="300.5">query fork + choice, score and yes/no heads;</text>
+<text class="s" text-anchor="middle" x="178.0" y="316.0">cross-entropy + Brier</text>
+<circle class="badge k" cx="28" cy="264.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="268.7">4</text>
+<path class="e" d="M178.0,238.5 L178.0,260.5" marker-end="url(#jv2v-a)"/>
+<rect class="n k" x="26" y="350.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="371.5">Test fairly</text>
+<text class="s" text-anchor="middle" x="178.0" y="388.5">22 tasks × 500 items, both candidate orders</text>
+<text class="s" text-anchor="middle" x="178.0" y="404.0">averaged, 6 tasks held out, overlap audited</text>
+<circle class="badge k" cx="28" cy="352.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="356.7">5</text>
+<path class="e k" d="M178.0,326.5 L178.0,348.5" marker-end="url(#jv2v-ak)"/>
+<rect class="n k" x="26" y="438.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="459.5">Compare</text>
+<text class="s" text-anchor="middle" x="178.0" y="476.5">66.46% against Jev's 73.43% (measured via its</text>
+<text class="s" text-anchor="middle" x="178.0" y="492.0">API) and Laya Max's 54.4%</text>
+<circle class="badge k" cx="28" cy="440.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="444.7">6</text>
+<path class="e k" d="M178.0,414.5 L178.0,436.5" marker-end="url(#jv2v-ak)"/>
+<rect class="n" x="26" y="526.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="547.5">Then push</text>
+<text class="s" text-anchor="middle" x="178.0" y="564.5">LoRAs, recurrent loops, custom layers,</text>
+<text class="s" text-anchor="middle" x="178.0" y="580.0">latent-space losses: one family at a time</text>
+<circle class="badge" cx="28" cy="528.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="532.7">7</text>
+<path class="e" d="M178.0,502.5 L178.0,524.5" marker-end="url(#jv2v-a)"/>
+</svg>
+</div><figcaption>From a hunch about the closed model to a fair comparison.</figcaption></figure>
+<!--/dia:jev-how-->
 
 <h2 id="building-it">Building it</h2>
 <p>I cut Qwen3.5-0.8B down to what a decision needs. Out went the vision tower, the language-model head and the multi-token-prediction layers, leaving a 752M-parameter, 24-layer text backbone, 18 linear-attention layers and 6 full-attention ones.</p>
 <p>On top I wrote the readout: a cross-attention "query fork" over the processed prompt, and separate heads for choices, scores and yes/no. The loss mixes cross-entropy with a Brier term, so the probabilities come out calibrated. The local server speaks the same wire format as Jev's SDK, so it's a drop-in replacement.</p>
+<!--dia:jev-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 260" width="800" height="260" style="min-width:744px;max-width:976px" role="img" aria-label="The decision model. A situation and typed questions go into Qwen3.5-0.8B cut down to a 752-million-parameter, 24-layer text backbone, 18 linear-attention and 6 full-attention layers, with the vision tower, language-model head and multi-token-prediction layers removed. A cross-attention query fork reads the processed prompt, and separate heads answer choices, scores and yes/no, returning calibrated probabilities in one forward pass in about 12 ms. Training mixes cross-entropy with a Brier term."><defs><marker id="jv1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="jv1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8" y="76" width="150" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="83.0" y="99.5">Situation +</text>
+<text class="t" text-anchor="middle" x="83.0" y="116.5">questions</text>
+<text class="s" text-anchor="middle" x="83.0" y="133.5">pick one of 77, rate</text>
+<text class="s" text-anchor="middle" x="83.0" y="149.0">1–5, yes or no</text>
+<rect class="n k" x="180" y="52" width="210" height="134" rx="6"/>
+<text class="t" text-anchor="middle" x="285.0" y="100.2">752M backbone</text>
+<text class="s" text-anchor="middle" x="285.0" y="117.2">Qwen3.5-0.8B cut down: 24</text>
+<text class="s" text-anchor="middle" x="285.0" y="132.8">layers, 18 linear attention + 6</text>
+<text class="s" text-anchor="middle" x="285.0" y="148.2">full; no vision, LM head or MTP</text>
+<rect class="n k" x="412" y="76" width="140" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="482.0" y="108.0">Query fork</text>
+<text class="s" text-anchor="middle" x="482.0" y="125.0">cross-attention over</text>
+<text class="s" text-anchor="middle" x="482.0" y="140.5">the processed prompt</text>
+<rect class="n k" x="572" y="30" width="112" height="50" rx="6"/>
+<text class="t" text-anchor="middle" x="628.0" y="51.8">Choice head</text>
+<text class="s" text-anchor="middle" x="628.0" y="68.8">one of N</text>
+<path class="e k" d="M552.0,119.0 L561.0,119.0 L561.0,55.0 L570.0,55.0" marker-end="url(#jv1-ak)"/>
+<rect class="n" x="572" y="92" width="112" height="50" rx="6"/>
+<text class="t" text-anchor="middle" x="628.0" y="113.8">Score head</text>
+<text class="s" text-anchor="middle" x="628.0" y="130.8">1 to 5</text>
+<path class="e" d="M552.0,119.0 L561.0,119.0 L561.0,117.0 L570.0,117.0" marker-end="url(#jv1-a)"/>
+<rect class="n" x="572" y="154" width="112" height="50" rx="6"/>
+<text class="t" text-anchor="middle" x="628.0" y="175.8">Yes/no head</text>
+<text class="s" text-anchor="middle" x="628.0" y="192.8">two-way</text>
+<path class="e" d="M552.0,119.0 L561.0,119.0 L561.0,179.0 L570.0,179.0" marker-end="url(#jv1-a)"/>
+<rect class="n k" x="700" y="70" width="92" height="98" rx="6"/>
+<text class="t" text-anchor="middle" x="746.0" y="100.2">Output</text>
+<text class="s" text-anchor="middle" x="746.0" y="117.2">calibrated</text>
+<text class="s" text-anchor="middle" x="746.0" y="132.8">probabilities,</text>
+<text class="s" text-anchor="middle" x="746.0" y="148.2">~12 ms</text>
+<path class="e k" d="M684.0,55.0 L691.0,55.0 L691.0,119.0 L698.0,119.0" marker-end="url(#jv1-ak)"/>
+<path class="e" d="M684.0,117.0 L691.0,117.0 L691.0,119.0 L698.0,119.0" marker-end="url(#jv1-a)"/>
+<path class="e" d="M684.0,179.0 L691.0,179.0 L691.0,119.0 L698.0,119.0" marker-end="url(#jv1-a)"/>
+<path class="e k" d="M158.0,119.0 L178.0,119.0" marker-end="url(#jv1-ak)"/>
+<path class="e k" d="M390.0,119.0 L410.0,119.0" marker-end="url(#jv1-ak)"/>
+<text class="s" x="8" y="232.0">Nothing is generated: one forward pass returns calibrated probabilities. Loss = cross-entropy + a Brier term. The local server</text>
+<text class="s" x="8" y="247.5">speaks Jev's SDK wire format, so it is a drop-in replacement.</text>
+</svg>
+</div><figcaption>The model I built: a cut-down backbone and a decision readout, answering in one forward pass. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:jev-arch-->
 <div class="instrument wide">
   <p class="i-title">Macro accuracy on the 22-task suite, 500 items per task</p>
   <div class="chart" style="height:260px" role="img" aria-label="Raw Qwen 27.7 percent, supervised fine-tune 33.3, residual decision heads 47.8, plus a score head 62.3, tuned 65.1, final model 66.5. Laya Max 54.38, Jev 73.43." data-chart='{"type":"columns","max":76,"cols":[{"label":"raw Qwen 0.8B","value":27.7},{"label":"fine-tuned on 100k","value":33.3},{"label":"decision heads","value":47.8},{"label":"plus score head","value":62.34,"text":"62.3"},{"label":"tuned","value":65.14,"text":"65.1"},{"label":"final model","value":66.46,"text":"66.5","hi":1}],"refs":[{"value":73.43,"label":"Jev, closed: 73.4"},{"value":54.38,"label":"Laya Max, open: 54.4"}]}'></div>

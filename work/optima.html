@@ -7,18 +7,34 @@
 <meta name="description" content="Two Linux CPU schedulers I wrote as sched_ext eBPF programs for a laptop with fast and slow cores: a learning one (scx_rdtai) and OPTIMA, built from algorithms-course ideas, with a paper, proofs and an artifact bundle. VM and bare-metal results side by side.">
 <meta property="og:title" content="OPTIMA, CPU schedulers as kernel programs | Risheendra">
 <meta property="og:description" content="Two Linux CPU schedulers I wrote as sched_ext eBPF programs for a laptop with fast and slow cores: a learning one (scx_rdtai) and OPTIMA, built from algorithms-course ideas, with a paper, proofs and an artifact bundle. VM and bare-metal results side by side.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/optima.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OPTIMA, CPU schedulers as kernel programs | Risheendra">
+<meta name="twitter:description" content="Two Linux CPU schedulers I wrote as sched_ext eBPF programs for a laptop with fast and slow cores: a learning one (scx_rdtai) and OPTIMA, built from algorithms-course ideas, with a paper, proofs and an artifact bundle. VM and bare-metal results side by side.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/optima.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -77,11 +93,6 @@
 <p>Linux's default scheduler is built around fairness across cores that are mostly alike. So a quick, interactive task, like the one drawing what you type, can land on a slow core while a long compile sits on a fast one. I wanted to know how much that costs, and whether I could do better.</p>
 <p>Since kernel 6.12, Linux lets you do that without rebuilding the kernel. sched_ext loads a scheduler as an eBPF program, which the kernel's verifier checks for safety before it runs. If your scheduler misbehaves or stalls, the kernel throws it out and falls back to the default.</p>
 
-<div class="instrument wide" data-demo="sched" aria-label="Toy: placing short and long tasks on fast and slow cores">
-  <p class="i-title">The idea, as a toy</p>
-  <p class="i-sub">26 short tasks and 8 long jobs on 4 fast and 8 slow cores. Switch the rule and watch where the short ones land. This is a model to show the idea, not my benchmark.</p>
-</div>
-
 <h2 id="the-learning-one-came-first">The learning one came first</h2>
 <p>My first scheduler, <a href="rdtai.html">scx_rdtai</a>, learns from what it measures, and it is the one I care most about. OPTIMA asks the opposite question: how far do you get with no learning at all, only ideas from a textbook?</p>
 
@@ -93,9 +104,128 @@
   <li><b>Branch and bound for preemption.</b> When a real-time task wakes and no core is idle, scan what's running on the fast cores, prune idle, heavier and nearly finished tasks, and preempt the cheapest victim left.</li>
 </ol>
 <p>The biggest single win turned out to be the simplest trick. When a task wakes another and is about to sleep, as in a pipe or a socket ping-pong, OPTIMA hands the woken task to the waker's own core or its hyperthread sibling. The data it needs is still warm in that core's cache.</p>
+<!--dia:op-hooks-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 420" width="800" height="420" style="min-width:744px;max-width:976px" role="img" aria-label="OPTIMA&#x27;s hooks. On wake-up, select_cpu dispatches pinned and kernel threads locally, keeps a synchronous wake-up in the waker&#x27;s cluster where its data is warm, promotes it to an idle fast core when the waker sits on a slow one, and for real-time weights runs a branch-and-bound preemption check over the fast cores. On enqueue, a constant-time cluster rule picks the fast-core real-time queue, the fast-core queue or the slow-core queue, and the deadline advances by slice times 100 over weight, Smith&#x27;s rule. On dispatch, a fast core drains the real-time queue, then its own, then steals from the slow queue; a slow core drains its own and steals from the fast queues only under backlog."><defs><marker id="op1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="op1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp" x="540" y="8" width="252" height="404" rx="8"/><text class="h" x="550" y="25">dispatch: a core asks for work</text>
+<rect class="grp" x="276" y="8" width="248" height="404" rx="8"/><text class="h" x="286" y="25">enqueue: pick a queue and a deadline</text>
+<rect class="grp k" x="8" y="8" width="252" height="404" rx="8"/><text class="h" x="18" y="25">select_cpu: a task wakes</text>
+<rect class="n" x="22" y="36" width="224" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="134.0" y="60.8">Pinned or a kernel thread?</text>
+<text class="s" text-anchor="middle" x="134.0" y="77.8">straight to its own core</text>
+<rect class="n k" x="22" y="106" width="224" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="134.0" y="122.5">Woken by a pipe or socket</text>
+<text class="t" text-anchor="middle" x="134.0" y="139.5">partner?</text>
+<text class="s" text-anchor="middle" x="134.0" y="156.5">stay in the waker's cluster, where</text>
+<text class="s" text-anchor="middle" x="134.0" y="172.0">the data is still warm</text>
+<rect class="n" x="22" y="192" width="224" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="134.0" y="216.2">Waker on a slow core, fast</text>
+<text class="t" text-anchor="middle" x="134.0" y="233.2">core idle?</text>
+<text class="s" text-anchor="middle" x="134.0" y="250.2">promote to the fast core</text>
+<rect class="n" x="22" y="278" width="224" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="134.0" y="294.5">Real-time weight, no idle</text>
+<text class="t" text-anchor="middle" x="134.0" y="311.5">core?</text>
+<text class="s" text-anchor="middle" x="134.0" y="328.5">branch and bound over the fast</text>
+<text class="s" text-anchor="middle" x="134.0" y="344.0">cores (below)</text>
+<rect class="n" x="290" y="36" width="220" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="60.2">Cluster rule</text>
+<text class="s" text-anchor="middle" x="400.0" y="77.2">constant-time stand-in for the</text>
+<text class="s" text-anchor="middle" x="400.0" y="92.8">knapsack: weight, average burst,</text>
+<text class="s" text-anchor="middle" x="400.0" y="108.2">queue depth</text>
+<rect class="n f" x="290" y="146" width="220" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="163.0">ISO_PERF</text>
+<text class="s" text-anchor="middle" x="400.0" y="180.0">real-time and heavy work, fast</text>
+<text class="s" text-anchor="middle" x="400.0" y="195.5">cores</text>
+<rect class="n f" x="290" y="214" width="220" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="234.8">AFFINE_PERF</text>
+<text class="s" text-anchor="middle" x="400.0" y="251.8">fast cores</text>
+<rect class="n f" x="290" y="274" width="220" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="299.0">AFFINE_EFF</text>
+<text class="s" text-anchor="middle" x="400.0" y="316.0">slow cores; long bursts only when</text>
+<text class="s" text-anchor="middle" x="400.0" y="331.5">the fast queue is full</text>
+<text class="s" x="290" y="362.0">deadline = now + slice × 100 /</text>
+<text class="s" x="290" y="377.5">weight (Smith's rule)</text>
+<path class="e" d="M400.0,122.0 L400.0,144.0" marker-end="url(#op1-a)"/>
+<rect class="n" x="554" y="36" width="224" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="666.0" y="61.0">A fast core (4 × Zen 5)</text>
+<text class="s" text-anchor="middle" x="666.0" y="78.0">1. ISO_PERF 2. AFFINE_PERF 3.</text>
+<text class="s" text-anchor="middle" x="666.0" y="93.5">steal AFFINE_EFF</text>
+<rect class="n" x="554" y="128" width="224" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="666.0" y="153.0">A slow core (8 × Zen 5c)</text>
+<text class="s" text-anchor="middle" x="666.0" y="170.0">1. AFFINE_EFF 2. steal the fast</text>
+<text class="s" text-anchor="middle" x="666.0" y="185.5">queues only under a real backlog</text>
+<rect class="n k" x="554" y="230" width="224" height="100" rx="6"/>
+<text class="t" text-anchor="middle" x="666.0" y="253.5">Branch and bound</text>
+<text class="s" text-anchor="middle" x="666.0" y="270.5">scan running fast-core tasks;</text>
+<text class="s" text-anchor="middle" x="666.0" y="286.0">prune idle, equal or heavier,</text>
+<text class="s" text-anchor="middle" x="666.0" y="301.5">under 80 µs left; kick the best</text>
+<text class="s" text-anchor="middle" x="666.0" y="317.0">gain</text>
+<path class="e k" d="M246.0,314.0 L268.0,314.0 L268.0,398.0 L530.0,398.0 L530.0,280.0 L552.0,280.0" marker-end="url(#op1-ak)"/>
+<path class="e" d="M510.0,174.0 L531.0,174.0 L531.0,64.8 L552.0,64.8" marker-end="url(#op1-a)"/>
+<path class="e" d="M510.0,310.0 L532.0,310.0 L532.0,178.0 L552.0,178.4" marker-end="url(#op1-a)"/>
+</svg>
+</div><figcaption>The three textbook ideas, placed on the three sched_ext hooks they belong to. Names are the queue names in the code. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:op-hooks-->
 
 <h2 id="measuring-it-honestly">Measuring it honestly</h2>
 <p>Scheduler numbers are easy to fool yourself with, so I built an isolated rig first: a QEMU/KVM guest with 12 virtual CPUs pinned one-to-one to 2 fast and 4 slow cores, the host fenced off with cgroups, the L3 cache split with AMD's cache allocation, interrupts steered away, 16 workloads, 3 runs each, energy read from RAPL. Then I ran the same comparison on bare metal across all 24 threads against ten schedulers.</p>
+<!--dia:op-rigs-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 272" width="800" height="272" style="min-width:744px;max-width:976px" role="img" aria-label="How OPTIMA was measured. The VM rig: a QEMU/KVM guest with 12 virtual CPUs pinned one-to-one to 2 fast and 4 slow cores, the host fenced off with cgroups, the L3 cache split with AMD cache allocation, interrupts steered away; 16 workloads, 3 runs each, energy from RAPL. The bare-metal rig: all 24 threads, ten schedulers including the Linux default. Both reports go side by side into the paper with its proofs and artifact bundle."><defs><marker id="op2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="op2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<text class="h" x="8" y="18">Rig 1: an isolated VM</text>
+<rect class="n" x="8" y="28" width="140" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="78.0" y="69.0">12 vCPUs</text>
+<text class="s" text-anchor="middle" x="78.0" y="86.0">pinned 1:1 to 2 fast</text>
+<text class="s" text-anchor="middle" x="78.0" y="101.5">+ 4 slow cores</text>
+<rect class="n" x="168" y="28" width="140" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="238.0" y="45.8">Fence the host</text>
+<text class="s" text-anchor="middle" x="238.0" y="62.8">cgroups; L3 split</text>
+<text class="s" text-anchor="middle" x="238.0" y="78.2">with AMD cache</text>
+<text class="s" text-anchor="middle" x="238.0" y="93.8">allocation;</text>
+<text class="s" text-anchor="middle" x="238.0" y="109.2">interrupts steered</text>
+<text class="s" text-anchor="middle" x="238.0" y="124.8">away</text>
+<path class="e" d="M148.0,80.0 L166.0,80.0" marker-end="url(#op2-a)"/>
+<rect class="n" x="328" y="28" width="140" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="398.0" y="69.0">16 workloads</text>
+<text class="s" text-anchor="middle" x="398.0" y="86.0">3 runs each; energy</text>
+<text class="s" text-anchor="middle" x="398.0" y="101.5">from RAPL</text>
+<path class="e" d="M308.0,80.0 L326.0,80.0" marker-end="url(#op2-a)"/>
+<rect class="n" x="488" y="28" width="140" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="558.0" y="69.0">VM report</text>
+<text class="s" text-anchor="middle" x="558.0" y="86.0">e.g. pipe latency</text>
+<text class="s" text-anchor="middle" x="558.0" y="101.5">16.06 → 2.55 µs</text>
+<path class="e" d="M468.0,80.0 L486.0,80.0" marker-end="url(#op2-a)"/>
+<text class="h" x="8" y="166">Rig 2: the bare laptop</text>
+<rect class="n" x="8" y="176" width="140" height="88" rx="6"/>
+<text class="t" text-anchor="middle" x="78.0" y="209.0">All 24 threads</text>
+<text class="s" text-anchor="middle" x="78.0" y="226.0">no fencing, the real</text>
+<text class="s" text-anchor="middle" x="78.0" y="241.5">machine</text>
+<rect class="n" x="168" y="176" width="140" height="88" rx="6"/>
+<text class="t" text-anchor="middle" x="238.0" y="209.0">10 schedulers</text>
+<text class="s" text-anchor="middle" x="238.0" y="226.0">including Linux's</text>
+<text class="s" text-anchor="middle" x="238.0" y="241.5">default</text>
+<path class="e" d="M148.0,220.0 L166.0,220.0" marker-end="url(#op2-a)"/>
+<rect class="n" x="328" y="176" width="140" height="88" rx="6"/>
+<text class="t" text-anchor="middle" x="398.0" y="209.0">Same benchmarks</text>
+<text class="s" text-anchor="middle" x="398.0" y="226.0">pipes, schbench,</text>
+<text class="s" text-anchor="middle" x="398.0" y="241.5">kernel build …</text>
+<path class="e" d="M308.0,220.0 L326.0,220.0" marker-end="url(#op2-a)"/>
+<rect class="n" x="488" y="176" width="140" height="88" rx="6"/>
+<text class="t" text-anchor="middle" x="558.0" y="200.5">Bare-metal</text>
+<text class="t" text-anchor="middle" x="558.0" y="217.5">report</text>
+<text class="s" text-anchor="middle" x="558.0" y="234.5">e.g. pipe latency</text>
+<text class="s" text-anchor="middle" x="558.0" y="250.0">1.70 → 1.26 µs</text>
+<path class="e" d="M468.0,220.0 L486.0,220.0" marker-end="url(#op2-a)"/>
+<rect class="n k" x="660" y="100" width="132" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="726.0" y="124.2">Side by side</text>
+<text class="s" text-anchor="middle" x="726.0" y="141.2">12-page paper,</text>
+<text class="s" text-anchor="middle" x="726.0" y="156.8">proofs, artifact</text>
+<text class="s" text-anchor="middle" x="726.0" y="172.2">bundle</text>
+<path class="e k" d="M628.0,80.0 L643.0,80.0 L643.0,125.8 L658.0,125.8" marker-end="url(#op2-ak)"/>
+<path class="e k" d="M628.0,220.0 L643.0,220.0 L643.0,164.5 L658.0,164.5" marker-end="url(#op2-ak)"/>
+</svg>
+</div><figcaption>Two rigs, because they disagree: the VM flatters a slow baseline, the bare laptop doesn't. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:op-rigs-->
 <p>The two rigs don't agree, and both matter. Here they are side by side, OPTIMA against Linux's default (CFS/EEVDF):</p>
 <div class="instrument wide">
   <p class="i-title">OPTIMA against the default scheduler</p>

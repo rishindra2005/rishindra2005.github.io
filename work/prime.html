@@ -7,18 +7,34 @@
 <meta name="description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in about 30 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
 <meta property="og:title" content="The billionth prime in about 30 ms | Risheendra">
 <meta property="og:description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in about 30 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/prime.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The billionth prime in about 30 ms | Risheendra">
+<meta name="twitter:description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in about 30 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/prime.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -76,11 +92,6 @@
 <h2 id="the-question">The question</h2>
 <p>A blink takes about a third of a second. I gave myself a rule: the program starts with nothing, no table of primes, no stored answers, and must print the billionth prime faster than that.</p>
 <p>There is no formula that hands you "the nth prime". The obvious method is to walk along the number line, cross out everything that has a smaller factor, and count what survives until the count hits a billion. That means walking past 22.8 billion numbers. A computer can do that, but slowly, and the reason it's slow is more interesting than the arithmetic.</p>
-<p>Here is the trick that makes it possible at all. Try it below.</p>
-<div class="instrument wide" data-demo="prime" aria-label="Find the nth prime in your browser">
-  <p class="i-title">Find a prime in your browser</p>
-  <p class="i-sub">A segmented sieve in plain JavaScript, the same idea as my engine without the assembly. Each answer is checked against the published table.</p>
-</div>
 
 <h2 id="why-the-obvious-way-is-slow">Why the obvious way is slow</h2>
 <p>Every composite number up to N has a prime factor no bigger than √N. For N = 22.8 billion that's about 151,000, and there are only 13,847 primes below it. Stored as 32-bit numbers that's 55 KB, small enough to sit in the processor's fastest caches for the whole run. Those few primes are all you need to cross out everything else.</p>
@@ -96,12 +107,170 @@
 <p>Counting the survivors uses AVX-512: load 64 bytes, compare all 64 against zero in one instruction, move the result into a 64-bit mask, and count its set bits with <code>popcnt</code>. When the running total crosses one billion, <code>tzcnt</code> and <code>blsr</code> peel off exactly the bit that made it.</p>
 <p>One result surprised me. Storing one bit per number should be eight times kinder to the cache than one byte per number. In my measurement the byte version was <mark>27.7 times faster</mark>: 4,304,220 cycles against 119,299,860 for the bit-clearing version. Clearing a bit means read, modify, write, and those chains serialise; a plain byte store doesn't wait for anything.</p>
 <p>With all 24 threads pulling chunks off one atomic counter, the full sieve walks all 22.8 billion numbers in <mark>0.898 seconds</mark>, about 25 billion numbers a second. That is still about three blinks, not one. A pure-assembly version on one core takes 9.1 seconds, about 27 blinks.</p>
+<!--dia:pr-sieve-->
+<figure class="dia wide dual"><div class="dia-frame">
+<svg class="dia-h" viewBox="0 0 800 217" width="800" height="217" style="min-width:744px;max-width:976px" role="img" aria-label="The full sieve: base primes up to the square root stay in cache, a 64 KiB window of odd numbers is crossed off with unrolled assembly loops, survivors are counted with AVX-512 and popcnt, and 24 threads slide windows along the number line, walking all 22.8 billion numbers in 0.898 s."><defs><marker id="pr2h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr2h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8.0" y="16" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="130.0" y="44.8">Base primes</text>
+<text class="s" text-anchor="middle" x="130.0" y="61.8">all primes up to √N: 13,847 of them,</text>
+<text class="s" text-anchor="middle" x="130.0" y="77.2">55 KB, stay in cache</text>
+<circle class="badge" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
+<rect class="n k" x="278.0" y="16" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="44.8">A 64 KiB window</text>
+<text class="s" text-anchor="middle" x="400.0" y="61.8">odd numbers only; the fastest size</text>
+<text class="s" text-anchor="middle" x="400.0" y="77.2">from 16 to 512 KiB on Zen 5</text>
+<circle class="badge k" cx="280.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="280.0" y="22.2">2</text>
+<path class="e" d="M252.0,55.8 L276.0,55.8" marker-end="url(#pr2h-a)"/>
+<rect class="n k" x="548.0" y="16" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="670.0" y="37.0">Cross off</text>
+<text class="s" text-anchor="middle" x="670.0" y="54.0">small primes unrolled 16×, then 8×</text>
+<text class="s" text-anchor="middle" x="670.0" y="69.5">and 4×, the largest a single</text>
+<text class="s" text-anchor="middle" x="670.0" y="85.0">branch-free store</text>
+<circle class="badge k" cx="550.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="550.0" y="22.2">3</text>
+<path class="e k" d="M522.0,55.8 L546.0,55.8" marker-end="url(#pr2h-ak)"/>
+<path class="e k" d="M670.0,95.5 L670.0,112.5 L130.0,112.5 L130.0,127.5" marker-end="url(#pr2h-ak)"/>
+<rect class="n k" x="8.0" y="129.5" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="130.0" y="150.5">Count</text>
+<text class="s" text-anchor="middle" x="130.0" y="167.5">AVX-512: compare 64 bytes at once →</text>
+<text class="s" text-anchor="middle" x="130.0" y="183.0">mask → popcnt; tzcnt + blsr find the</text>
+<text class="s" text-anchor="middle" x="130.0" y="198.5">exact bit</text>
+<circle class="badge k" cx="10.0" cy="131.5" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="135.7">4</text>
+<rect class="n" x="278.0" y="129.5" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="150.5">Slide on</text>
+<text class="s" text-anchor="middle" x="400.0" y="167.5">each prime remembers its next</text>
+<text class="s" text-anchor="middle" x="400.0" y="183.0">multiple; 24 threads take chunks from</text>
+<text class="s" text-anchor="middle" x="400.0" y="198.5">one atomic counter</text>
+<circle class="badge" cx="280.0" cy="131.5" r="10"/><text class="bn" text-anchor="middle" x="280.0" y="135.7">5</text>
+<path class="e" d="M252.0,169.2 L276.0,169.2" marker-end="url(#pr2h-a)"/>
+<rect class="n" x="548.0" y="129.5" width="244.0" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="670.0" y="166.0">0.898 s</text>
+<text class="s" text-anchor="middle" x="670.0" y="183.0">all 22.8 billion numbers walked</text>
+<circle class="badge" cx="550.0" cy="131.5" r="10"/><text class="bn" text-anchor="middle" x="550.0" y="135.7">6</text>
+<path class="e" d="M522.0,169.2 L546.0,169.2" marker-end="url(#pr2h-a)"/>
+</svg>
+<svg class="dia-v" viewBox="0 0 340 510" width="340" height="510" style="min-width:316px;max-width:340px" role="img" aria-label="The full sieve: base primes up to the square root stay in cache, a 64 KiB window of odd numbers is crossed off with unrolled assembly loops, survivors are counted with AVX-512 and popcnt, and 24 threads slide windows along the number line, walking all 22.8 billion numbers in 0.898 s."><defs><marker id="pr2v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr2v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="26" y="14" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="35.0">Base primes</text>
+<text class="s" text-anchor="middle" x="178.0" y="52.0">all primes up to √N: 13,847 of them, 55 KB,</text>
+<text class="s" text-anchor="middle" x="178.0" y="67.5">stay in cache</text>
+<circle class="badge" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
+<rect class="n k" x="26" y="102.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="123.0">A 64 KiB window</text>
+<text class="s" text-anchor="middle" x="178.0" y="140.0">odd numbers only; the fastest size from 16 to</text>
+<text class="s" text-anchor="middle" x="178.0" y="155.5">512 KiB on Zen 5</text>
+<circle class="badge k" cx="28" cy="104.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="108.2">2</text>
+<path class="e" d="M178.0,78.0 L178.0,100.0" marker-end="url(#pr2v-a)"/>
+<rect class="n k" x="26" y="190.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="211.0">Cross off</text>
+<text class="s" text-anchor="middle" x="178.0" y="228.0">small primes unrolled 16×, then 8× and 4×, the</text>
+<text class="s" text-anchor="middle" x="178.0" y="243.5">largest a single branch-free store</text>
+<circle class="badge k" cx="28" cy="192.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="196.2">3</text>
+<path class="e k" d="M178.0,166.0 L178.0,188.0" marker-end="url(#pr2v-ak)"/>
+<rect class="n k" x="26" y="278.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="299.0">Count</text>
+<text class="s" text-anchor="middle" x="178.0" y="316.0">AVX-512: compare 64 bytes at once → mask →</text>
+<text class="s" text-anchor="middle" x="178.0" y="331.5">popcnt; tzcnt + blsr find the exact bit</text>
+<circle class="badge k" cx="28" cy="280.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="284.2">4</text>
+<path class="e k" d="M178.0,254.0 L178.0,276.0" marker-end="url(#pr2v-ak)"/>
+<rect class="n" x="26" y="366.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="387.0">Slide on</text>
+<text class="s" text-anchor="middle" x="178.0" y="404.0">each prime remembers its next multiple; 24</text>
+<text class="s" text-anchor="middle" x="178.0" y="419.5">threads take chunks from one atomic counter</text>
+<circle class="badge" cx="28" cy="368.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="372.2">5</text>
+<path class="e" d="M178.0,342.0 L178.0,364.0" marker-end="url(#pr2v-a)"/>
+<rect class="n" x="26" y="454.0" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="475.0">0.898 s</text>
+<text class="s" text-anchor="middle" x="178.0" y="492.0">all 22.8 billion numbers walked</text>
+<circle class="badge" cx="28" cy="456.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="460.2">6</text>
+<path class="e" d="M178.0,430.0 L178.0,452.0" marker-end="url(#pr2v-a)"/>
+</svg>
+</div><figcaption>The assembly sieve, my first method. The window is the trick the little demo above shows by hand.</figcaption></figure>
+<!--/dia:pr-sieve-->
 
 <h2 id="changing-the-question">Changing the question</h2>
 <p>The sieve does far more than it has to. I don't need a list of a billion primes; I need to know where the billionth one is. That's a counting problem, and counting can be done with arithmetic instead of walking.</p>
 <p>First, an estimate. Formulas in the style of Dusart give a point x₀ just below the billionth prime. Second, count exactly how many primes lie below x₀ without listing them, using Meissel and Lehmer's idea:</p>
 <p class="wide" style="font-family:var(--serif);font-size:var(--s-sub);text-align:center">π(x) = φ(x, a) + a − 1 − P₂(x, a)</p>
 <p>Here φ(x, a) counts the numbers up to x with no factor among the first a primes. For the first four primes, 2, 3, 5 and 7, φ has a closed form, because their product is 210 and exactly 48 numbers in every block of 210 share no factor with it. A memo of a million entries and a bitmap of the primes below 8.2 million answer the small cases in about four cycles each, with <code>bzhi</code> and <code>popcnt</code>. Third, sieve the tiny stretch between x₀ and the answer.</p>
+<!--dia:pr-count-->
+<figure class="dia wide dual"><div class="dia-frame">
+<svg class="dia-h" viewBox="0 0 800 217" width="800" height="217" style="min-width:744px;max-width:976px" role="img" aria-label="The counting engine: start from n, estimate a point x0 just below the nth prime, count the primes below x0 exactly with the Meissel-Lehmer formula and fast paths for phi, sieve the short gap above x0 until the count reaches n, and print 22,801,763,489 in about 30 ms."><defs><marker id="pr1h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr1h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8.0" y="16" width="244.0" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="130.0" y="44.8">Ask for p(n)</text>
+<text class="s" text-anchor="middle" x="130.0" y="61.8">n = 1,000,000,000; no stored primes</text>
+<circle class="badge" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
+<rect class="n" x="278.0" y="16" width="244.0" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="37.0">Estimate</text>
+<text class="s" text-anchor="middle" x="400.0" y="54.0">Dusart-style bounds give x₀, just</text>
+<text class="s" text-anchor="middle" x="400.0" y="69.5">below the answer</text>
+<circle class="badge" cx="280.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="280.0" y="22.2">2</text>
+<path class="e" d="M252.0,48.0 L276.0,48.0" marker-end="url(#pr1h-a)"/>
+<rect class="n k" x="548.0" y="16" width="244.0" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="670.0" y="37.0">Count, don't list</text>
+<text class="s" text-anchor="middle" x="670.0" y="54.0">π(x₀) = φ(x₀, a) + a − 1 − P₂(x₀, a),</text>
+<text class="s" text-anchor="middle" x="670.0" y="69.5">Meissel and Lehmer</text>
+<circle class="badge k" cx="550.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="550.0" y="22.2">3</text>
+<path class="e" d="M522.0,48.0 L546.0,48.0" marker-end="url(#pr1h-a)"/>
+<path class="e k" d="M670.0,80.0 L670.0,97.0 L130.0,97.0 L130.0,112.0" marker-end="url(#pr1h-ak)"/>
+<rect class="n k" x="8.0" y="114.0" width="244.0" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="130.0" y="135.0">Fast φ</text>
+<text class="s" text-anchor="middle" x="130.0" y="152.0">closed form for 2·3·5·7 = 210 (48</text>
+<text class="s" text-anchor="middle" x="130.0" y="167.5">survivors per block), a memo of 10⁶</text>
+<text class="s" text-anchor="middle" x="130.0" y="183.0">entries, a bitmap of primes &lt; 8.2</text>
+<text class="s" text-anchor="middle" x="130.0" y="198.5">million with bzhi + popcnt</text>
+<circle class="badge k" cx="10.0" cy="116.0" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="120.2">4</text>
+<rect class="n" x="278.0" y="114.0" width="244.0" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="400.0" y="150.5">Sieve the gap</text>
+<text class="s" text-anchor="middle" x="400.0" y="167.5">from x₀ upward, counting until the</text>
+<text class="s" text-anchor="middle" x="400.0" y="183.0">total reaches n</text>
+<circle class="badge" cx="280.0" cy="116.0" r="10"/><text class="bn" text-anchor="middle" x="280.0" y="120.2">5</text>
+<path class="e" d="M252.0,161.5 L276.0,161.5" marker-end="url(#pr1h-a)"/>
+<rect class="n" x="548.0" y="114.0" width="244.0" height="95" rx="6"/>
+<text class="t" text-anchor="middle" x="670.0" y="150.5">p(10⁹)</text>
+<text class="s" text-anchor="middle" x="670.0" y="167.5">22,801,763,489 in about 30 ms;</text>
+<text class="s" text-anchor="middle" x="670.0" y="183.0">checked against OEIS</text>
+<circle class="badge" cx="550.0" cy="116.0" r="10"/><text class="bn" text-anchor="middle" x="550.0" y="120.2">6</text>
+<path class="e" d="M522.0,161.5 L546.0,161.5" marker-end="url(#pr1h-a)"/>
+</svg>
+<svg class="dia-v" viewBox="0 0 340 526" width="340" height="526" style="min-width:316px;max-width:340px" role="img" aria-label="The counting engine: start from n, estimate a point x0 just below the nth prime, count the primes below x0 exactly with the Meissel-Lehmer formula and fast paths for phi, sieve the short gap above x0 until the count reaches n, and print 22,801,763,489 in about 30 ms."><defs><marker id="pr1v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr1v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="26" y="14" width="304" height="48" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="35.0">Ask for p(n)</text>
+<text class="s" text-anchor="middle" x="178.0" y="52.0">n = 1,000,000,000; no stored primes</text>
+<circle class="badge" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
+<rect class="n" x="26" y="86.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="107.5">Estimate</text>
+<text class="s" text-anchor="middle" x="178.0" y="124.5">Dusart-style bounds give x₀, just below the</text>
+<text class="s" text-anchor="middle" x="178.0" y="140.0">answer</text>
+<circle class="badge" cx="28" cy="88.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="92.7">2</text>
+<path class="e" d="M178.0,62.5 L178.0,84.5" marker-end="url(#pr1v-a)"/>
+<rect class="n k" x="26" y="174.5" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="195.5">Count, don't list</text>
+<text class="s" text-anchor="middle" x="178.0" y="212.5">π(x₀) = φ(x₀, a) + a − 1 − P₂(x₀, a), Meissel</text>
+<text class="s" text-anchor="middle" x="178.0" y="228.0">and Lehmer</text>
+<circle class="badge k" cx="28" cy="176.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="180.7">3</text>
+<path class="e" d="M178.0,150.5 L178.0,172.5" marker-end="url(#pr1v-a)"/>
+<rect class="n k" x="26" y="262.5" width="304" height="80" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="283.5">Fast φ</text>
+<text class="s" text-anchor="middle" x="178.0" y="300.5">closed form for 2·3·5·7 = 210 (48 survivors per</text>
+<text class="s" text-anchor="middle" x="178.0" y="316.0">block), a memo of 10⁶ entries, a bitmap of</text>
+<text class="s" text-anchor="middle" x="178.0" y="331.5">primes &lt; 8.2 million with bzhi + popcnt</text>
+<circle class="badge k" cx="28" cy="264.5" r="10"/><text class="bn" text-anchor="middle" x="28" y="268.7">4</text>
+<path class="e k" d="M178.0,238.5 L178.0,260.5" marker-end="url(#pr1v-ak)"/>
+<rect class="n" x="26" y="366.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="387.0">Sieve the gap</text>
+<text class="s" text-anchor="middle" x="178.0" y="404.0">from x₀ upward, counting until the total</text>
+<text class="s" text-anchor="middle" x="178.0" y="419.5">reaches n</text>
+<circle class="badge" cx="28" cy="368.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="372.2">5</text>
+<path class="e" d="M178.0,342.0 L178.0,364.0" marker-end="url(#pr1v-a)"/>
+<rect class="n" x="26" y="454.0" width="304" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="178.0" y="475.0">p(10⁹)</text>
+<text class="s" text-anchor="middle" x="178.0" y="492.0">22,801,763,489 in about 30 ms; checked against</text>
+<text class="s" text-anchor="middle" x="178.0" y="507.5">OEIS</text>
+<circle class="badge" cx="28" cy="456.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="460.2">6</text>
+<path class="e" d="M178.0,430.0 L178.0,452.0" marker-end="url(#pr1v-a)"/>
+</svg>
+</div><figcaption>The counting engine, which never lists the first billion primes: it counts them with arithmetic and only sieves the last short stretch.</figcaption></figure>
+<!--/dia:pr-count-->
 <p>That took the time from 0.9 seconds to about 30 milliseconds, roughly one frame of video. It runs about as fast on one core as on 24, because at this size there's nothing left worth splitting. Every engine prints 22,801,763,489 and checks it, and the answers at 10¹⁰, 10¹¹ and 10¹² match OEIS too.</p>
 <div class="table-scroll wide">
 <table>

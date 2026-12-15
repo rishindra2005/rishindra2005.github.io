@@ -7,18 +7,34 @@
 <meta name="description" content="My AI301 course project: a language model that stops mid-sentence to fetch evidence only when its candidate next words disagree in meaning, not when they are synonyms. Uncertainty split by clustering, a Bayesian update on the evidence, and nine retrieval systems side by side in one studio.">
 <meta property="og:title" content="Bayesian Active RAG, retrieval only when meanings disagree | Risheendra">
 <meta property="og:description" content="My AI301 course project: a language model that stops mid-sentence to fetch evidence only when its candidate next words disagree in meaning, not when they are synonyms. Uncertainty split by clustering, a Bayesian update on the evidence, and nine retrieval systems side by side in one studio.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/bayesian-rag.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bayesian Active RAG, retrieval only when meanings disagree | Risheendra">
+<meta name="twitter:description" content="My AI301 course project: a language model that stops mid-sentence to fetch evidence only when its candidate next words disagree in meaning, not when they are synonyms. Uncertainty split by clustering, a Bayesian update on the evidence, and nine retrieval systems side by side in one studio.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/bayesian-rag.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -75,10 +91,56 @@
 <p>The problem is that the spread mixes two different things. After "The results were", the model might split its bets between <em>good</em>, <em>great</em> and <em>excellent</em>. High entropy, but all three mean the same thing, and a search won't help. After "Inception was directed by", a split between <em>Christopher</em>, <em>Steven</em> and <em>James</em> is real ignorance: these are different facts, and only one is true.</p>
 <p>So I split the entropy in two. Group the candidates by meaning. The entropy <em>between</em> groups measures doubt about the fact (the textbook name is epistemic uncertainty). What's left, the entropy <em>within</em> a group, is only about phrasing (aleatoric). Only the first kind should stop the model.</p>
 
-<div class="instrument wide" data-demo="entropy" aria-label="Split a model's doubt into doubt between meanings and doubt within a meaning">
-  <p class="i-title">Split the doubt yourself</p>
-  <p class="i-sub">Four candidate next words with their probabilities. Drag the probabilities, or move a word into another meaning group, and watch which part of the entropy crosses the threshold. The arithmetic and thresholds are the ones in my code.</p>
-</div>
+<!--dia:rag-gate-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 320" width="800" height="320" style="min-width:744px;max-width:976px" role="img" aria-label="The gate, per token. Take the candidate next tokens, group them by meaning with cosine similarity of at least 0.70, and split the entropy: in the Inception example total 1.42 nats, 0.54 of it within groups (phrasing) and 0.88 between groups (the fact). Pick the threshold by word type: 0.65 base, 0.42 for names and numbers, 1.43 for connectors. If doubt between meanings stays under the threshold, write the token. If it crosses, pause, write a short query, search with FAISS and BM25, update the candidate&#x27;s log-odds by 4.5 times its support, and resume, or answer I don&#x27;t know."><defs><marker id="br2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="br2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8" y="30" width="168" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="92.0" y="55.0">Candidate next words</text>
+<text class="s" text-anchor="middle" x="92.0" y="72.0">Christopher, Steven,</text>
+<text class="s" text-anchor="middle" x="92.0" y="87.5">James …</text>
+<rect class="n" x="196" y="30" width="168" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="280.0" y="62.8">Group by meaning</text>
+<text class="s" text-anchor="middle" x="280.0" y="79.8">MiniLM, cosine ≥ 0.70</text>
+<rect class="n k" x="384" y="22" width="210" height="88" rx="6"/>
+<text class="t" text-anchor="middle" x="489.0" y="47.2">Split the entropy</text>
+<text class="s" text-anchor="middle" x="489.0" y="64.2">total 1.42 nats</text>
+<text class="s" text-anchor="middle" x="489.0" y="79.8">= 0.54 phrasing (within groups)</text>
+<text class="s" text-anchor="middle" x="489.0" y="95.2">+ 0.88 the fact (between groups)</text>
+<rect class="n" x="614" y="22" width="178" height="88" rx="6"/>
+<text class="t" text-anchor="middle" x="703.0" y="46.5">Threshold by word</text>
+<text class="t" text-anchor="middle" x="703.0" y="63.5">type</text>
+<text class="s" text-anchor="middle" x="703.0" y="80.5">0.65 base; names, numbers</text>
+<text class="s" text-anchor="middle" x="703.0" y="96.0">0.42; connectors 1.43</text>
+<path class="e" d="M176.0,66.0 L194.0,66.0" marker-end="url(#br2-a)"/>
+<path class="e" d="M364.0,66.0 L373.0,66.0 L373.0,70.4 L382.0,70.4" marker-end="url(#br2-a)"/>
+<path class="e" d="M594.0,66.0 L612.0,66.0" marker-end="url(#br2-a)"/>
+<rect class="n k" x="520" y="150" width="272" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="656.0" y="174.8">Doubt about the fact &gt; threshold?</text>
+<text class="s" text-anchor="middle" x="656.0" y="191.8">0.88 &gt; 0.65 in the example</text>
+<path class="e" d="M703.0,110.0 L703.0,129.0 L683.2,129.0 L683.2,148.0" marker-end="url(#br2-a)"/>
+<rect class="n" x="8" y="150" width="300" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="158.0" y="174.8">No: write the word</text>
+<text class="s" text-anchor="middle" x="158.0" y="191.8">synonyms never stop the model</text>
+<path class="e" d="M520.0,178.0 L310.0,178.0" marker-end="url(#br2-a)"/>
+<text class="dl" text-anchor="middle" x="415.0" y="173.0">no</text>
+<rect class="n k" x="520" y="240" width="272" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="656.0" y="265.0">Yes: pause and search</text>
+<text class="s" text-anchor="middle" x="656.0" y="282.0">query from the clause: "Inception film</text>
+<text class="s" text-anchor="middle" x="656.0" y="297.5">director"; FAISS + BM25, fused</text>
+<path class="e k" d="M656.0,206.0 L656.0,238.0" marker-end="url(#br2-ak)"/>
+<text class="dl ta" text-anchor="start" x="662.0" y="226.0">yes</text>
+<rect class="n k" x="214" y="240" width="284" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="356.0" y="265.0">Bayes update</text>
+<text class="s" text-anchor="middle" x="356.0" y="282.0">log-odds + 4.5 × support (1.0 found, 0.85</text>
+<text class="s" text-anchor="middle" x="356.0" y="297.5">partial, 0.40 not found)</text>
+<path class="e k" d="M520.0,276.0 L500.0,276.0" marker-end="url(#br2-ak)"/>
+<rect class="n k" x="8" y="240" width="186" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="101.0" y="272.8">Resume</text>
+<text class="s" text-anchor="middle" x="101.0" y="289.8">or answer "I don't know"</text>
+<path class="e k" d="M214.0,276.0 L196.0,276.0" marker-end="url(#br2-ak)"/>
+</svg>
+</div><figcaption>The gate that decides, word by word, whether to look something up. The numbers are the Inception example from the trace view. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:rag-gate-->
 
 <h2 id="how-it-works">How it works</h2>
 <p>At each step the engine asks the model (Qwen 3.5 9B, running locally through Ollama on my laptop's RTX 4070) for its top candidate tokens and their probabilities.</p>
@@ -98,6 +160,48 @@
 <h2 id="nine-systems-one-question">Nine systems, one question</h2>
 <p>A new method only means something next to the old ones, so I built them too and put them behind one interface: no retrieval at all, always-on dense retrieval, BM25 keyword retrieval, retrieval every 16 tokens, FLARE, and my own re-implementations of the retrieval patterns LangChain, LlamaIndex and RAGFlow use. The same question goes to all nine at once.</p>
 <p>Around them is a studio: a FastAPI back end with 19 routes and a Next.js front end with six views. A step-by-step explainer, a chat that shows every token's uncertainty when you click it, an execution trace, the side-by-side arena, an entropy inspector and a benchmark dashboard. You can also upload your own PDFs, Word files or CSVs into a project and chat over them.</p>
+<!--dia:rag-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 316" width="800" height="316" style="min-width:744px;max-width:976px" role="img" aria-label="The studio. A Next.js front end with six views talks to a FastAPI back end with 19 routes. The engine asks Qwen 3.5 9B, running locally through Ollama, for its top candidate tokens, groups them with the all-MiniLM-L6-v2 sentence model, and when it pauses searches a 1,207-document corpus with FAISS and BM25 merged by reciprocal rank fusion. Eight other retrieval systems run beside it on the same question. Uploaded PDFs, Word files and CSVs can be added to a project."><defs><marker id="br1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="br1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp k" x="342" y="8" width="450" height="300" rx="8"/><text class="h" x="352" y="25">Engine</text>
+<rect class="n" x="8" y="60" width="160" height="104" rx="6"/>
+<text class="t" text-anchor="middle" x="88.0" y="93.2">Next.js studio</text>
+<text class="s" text-anchor="middle" x="88.0" y="110.2">6 views: explainer,</text>
+<text class="s" text-anchor="middle" x="88.0" y="125.8">chat, trace, arena,</text>
+<text class="s" text-anchor="middle" x="88.0" y="141.2">entropy, benchmarks</text>
+<rect class="n" x="190" y="76" width="130" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="255.0" y="108.8">FastAPI</text>
+<text class="s" text-anchor="middle" x="255.0" y="125.8">19 routes</text>
+<rect class="n k" x="356" y="36" width="200" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="456.0" y="53.2">Qwen 3.5 9B via Ollama</text>
+<text class="s" text-anchor="middle" x="456.0" y="70.2">top candidate tokens +</text>
+<text class="s" text-anchor="middle" x="456.0" y="85.8">probabilities, one step at a</text>
+<text class="s" text-anchor="middle" x="456.0" y="101.2">time</text>
+<rect class="n k" x="578" y="36" width="200" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="678.0" y="68.8">all-MiniLM-L6-v2</text>
+<text class="s" text-anchor="middle" x="678.0" y="85.8">groups candidates by meaning</text>
+<rect class="n" x="356" y="132" width="200" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="456.0" y="156.2">Hybrid retrieval</text>
+<text class="s" text-anchor="middle" x="456.0" y="173.2">FAISS (meaning) + BM25 (exact</text>
+<text class="s" text-anchor="middle" x="456.0" y="188.8">words), reciprocal rank fusion</text>
+<text class="s" text-anchor="middle" x="456.0" y="204.2">k = 60</text>
+<rect class="n f" x="578" y="132" width="200" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="678.0" y="164.0">Corpus</text>
+<text class="s" text-anchor="middle" x="678.0" y="181.0">1,207 documents + your uploads</text>
+<text class="s" text-anchor="middle" x="678.0" y="196.5">(PDF, Word, CSV)</text>
+<rect class="n" x="356" y="236" width="422" height="58" rx="6"/>
+<text class="t" text-anchor="middle" x="567.0" y="254.0">8 other systems, same question</text>
+<text class="s" text-anchor="middle" x="567.0" y="271.0">no retrieval, dense, BM25, every 16 tokens, FLARE, and my</text>
+<text class="s" text-anchor="middle" x="567.0" y="286.5">LangChain-, LlamaIndex- and RAGFlow-style versions</text>
+<path class="e" d="M168.0,112.0 L188.0,112.0" marker-end="url(#br1-a)"/>
+<path class="e k" d="M320.0,112.0 L338.0,112.0 L338.0,72.0 L354.0,72.0" marker-end="url(#br1-ak)"/>
+<path class="e k" d="M556.0,72.0 L576.0,72.0" marker-end="url(#br1-ak)"/>
+<path class="e" d="M456.0,108.0 L456.0,130.0" marker-end="url(#br1-a)"/>
+<text class="dl" text-anchor="start" x="462.0" y="123.0">pause</text>
+<path class="e" d="M556.0,175.0 L576.0,175.0" marker-end="url(#br1-a)"/>
+</svg>
+</div><figcaption>The studio around the method: one engine, eight comparisons, one interface. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:rag-arch-->
 
 <figure class="wide">
   <img src="../media/barag-trace.webp" width="1400" height="875" alt="The Execution Trace view: a waterfall of seven spans from request ingestion to resumed decoding, totalling 181.4 ms, with the epistemic entropy gate span selected and its formula 1.42 minus 0.54 equals 0.88, above 0.65, so trigger the halt." loading="lazy">

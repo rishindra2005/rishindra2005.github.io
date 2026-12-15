@@ -7,18 +7,34 @@
 <meta name="description" content="A self-hosted, branded Appwrite platform for my college&#x27;s software development club: student profiles, git-connected deploys, CI/CD, databases and storage, plus an admin room I wrote on top. Shelved when the college couldn&#x27;t fund the servers.">
 <meta property="og:title" content="A cloud for my college&#x27;s developer club | Risheendra">
 <meta property="og:description" content="A self-hosted, branded Appwrite platform for my college&#x27;s software development club: student profiles, git-connected deploys, CI/CD, databases and storage, plus an admin room I wrote on top. Shelved when the college couldn&#x27;t fund the servers.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/sd-club.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A cloud for my college&#x27;s developer club | Risheendra">
+<meta name="twitter:description" content="A self-hosted, branded Appwrite platform for my college&#x27;s software development club: student profiles, git-connected deploys, CI/CD, databases and storage, plus an admin room I wrote on top. Shelved when the college couldn&#x27;t fund the servers.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/sd-club.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="is-work">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="wrap">
     <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
     <nav class="site-nav" aria-label="Site">
       <a href="../index.html#story">Story</a>
       <a href="../index.html#work" aria-current="page">The deep ones</a>
@@ -76,6 +92,61 @@
 <h2 id="standing-on-appwrite">Standing on Appwrite</h2>
 <p>Writing a cloud from nothing would have taken a year. Appwrite is an open-source backend platform that already does most of it, and its BSD 3-Clause licence allows use, modification and redistribution as long as the copyright notice stays and Appwrite's name isn't used to endorse the result. I checked that before anything else. So I self-hosted it for the club, gave it the club's own identity, and built what was missing on top.</p>
 <p>From Appwrite, configured and branded by me: <b>git connect</b> with automatic builds and deploys for functions and sites (the CI/CD), <b>databases</b>, <b>storage</b>, <b>sign-in</b> by email and password, OAuth and magic link with sessions, <b>teams and projects</b> with role-based permissions, and <b>student profiles</b> for every member. Underneath: a Swoole PHP backend, MariaDB, Redis and a SvelteKit console, deployed with Docker Compose.</p>
+<!--dia:sd-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 316" width="800" height="316" style="min-width:744px;max-width:976px" role="img" aria-label="The club platform. Students and organisers use the club console in the browser: Appwrite&#x27;s SvelteKit console with the club&#x27;s branding, plus the admin section I wrote. It talks to the Appwrite API, a Swoole PHP back end, with MariaDB, Redis and storage, all on one server under Docker Compose. Git connect builds and deploys functions and sites on every push from a student&#x27;s GitHub repository. My layer: the admin console section, admin-only API endpoints behind an allow-list, and an impersonate route that issues a magic-link token, rate-limited and audit-logged."><defs><marker id="sd1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="sd1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp" x="180" y="8" width="612" height="300" rx="8"/><text class="h" x="190" y="25">One server, Docker Compose</text>
+<rect class="n" x="8" y="40" width="150" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="83.0" y="57.0">Students</text>
+<text class="s" text-anchor="middle" x="83.0" y="74.0">profile, projects,</text>
+<text class="s" text-anchor="middle" x="83.0" y="89.5">deploys</text>
+<rect class="n k" x="8" y="120" width="150" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="83.0" y="137.0">Organisers</text>
+<text class="s" text-anchor="middle" x="83.0" y="154.0">one room to see</text>
+<text class="s" text-anchor="middle" x="83.0" y="169.5">everyone</text>
+<rect class="n" x="8" y="232" width="150" height="56" rx="6"/>
+<text class="t" text-anchor="middle" x="83.0" y="256.8">GitHub repos</text>
+<text class="s" text-anchor="middle" x="83.0" y="273.8">every push</text>
+<rect class="n" x="196" y="36" width="220" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="306.0" y="60.2">Club console (SvelteKit)</text>
+<text class="s" text-anchor="middle" x="306.0" y="77.2">Appwrite's console, club</text>
+<text class="s" text-anchor="middle" x="306.0" y="92.8">branding, landing page, email</text>
+<text class="s" text-anchor="middle" x="306.0" y="108.2">one-time-code sign-in</text>
+<rect class="n k" x="196" y="140" width="220" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="306.0" y="165.0">Admin room (mine)</text>
+<text class="s" text-anchor="middle" x="306.0" y="182.0">dashboard, users, organisations,</text>
+<text class="s" text-anchor="middle" x="306.0" y="197.5">projects, settings</text>
+<rect class="n" x="436" y="36" width="170" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="521.0" y="68.0">Appwrite API</text>
+<text class="s" text-anchor="middle" x="521.0" y="85.0">Swoole PHP; sign-in,</text>
+<text class="s" text-anchor="middle" x="521.0" y="100.5">teams, roles</text>
+<rect class="n k" x="436" y="140" width="170" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="521.0" y="165.0">Admin API (mine)</text>
+<text class="s" text-anchor="middle" x="521.0" y="182.0">allow-list gate; stats,</text>
+<text class="s" text-anchor="middle" x="521.0" y="197.5">every user, project, org</text>
+<rect class="n" x="436" y="230" width="170" height="60" rx="6"/>
+<text class="t" text-anchor="middle" x="521.0" y="249.0">Builds + deploys</text>
+<text class="s" text-anchor="middle" x="521.0" y="266.0">functions and sites (the</text>
+<text class="s" text-anchor="middle" x="521.0" y="281.5">CI/CD)</text>
+<rect class="n f" x="626" y="36" width="152" height="86" rx="6"/>
+<text class="t" text-anchor="middle" x="702.0" y="75.8">MariaDB, Redis</text>
+<text class="s" text-anchor="middle" x="702.0" y="92.8">+ file storage</text>
+<rect class="n k" x="626" y="140" width="152" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="702.0" y="157.2">Impersonate (mine)</text>
+<text class="s" text-anchor="middle" x="702.0" y="174.2">magic-link token,</text>
+<text class="s" text-anchor="middle" x="702.0" y="189.8">rate-limited,</text>
+<text class="s" text-anchor="middle" x="702.0" y="205.2">audit-logged</text>
+<path class="e" d="M158.0,68.0 L176.0,68.0 L176.0,61.8 L194.0,61.8" marker-end="url(#sd1-a)"/>
+<path class="e k" d="M158.0,148.0 L176.0,148.0 L176.0,176.0 L194.0,176.0" marker-end="url(#sd1-ak)"/>
+<path class="e" d="M416.0,79.0 L434.0,79.0" marker-end="url(#sd1-a)"/>
+<path class="e k" d="M416.0,176.0 L434.0,176.0" marker-end="url(#sd1-ak)"/>
+<path class="e k" d="M606.0,176.0 L624.0,176.0" marker-end="url(#sd1-ak)"/>
+<path class="e" d="M606.0,79.0 L624.0,79.0" marker-end="url(#sd1-a)"/>
+<path class="e" d="M158.0,260.0 L434.0,260.0" marker-end="url(#sd1-a)"/>
+<text class="dl" text-anchor="middle" x="296.0" y="255.0">git connect</text>
+</svg>
+</div><figcaption>Appwrite does hosting, sign-in and git deploys; the highlighted parts are the layer I wrote on top. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:sd-arch-->
 
 <h2 id="what-i-wrote">What I wrote</h2>
 <p>Appwrite gives each developer a console for their own projects. It doesn't give a club an overview of all of them. That's the part I wrote, in July 2025.</p>
@@ -83,6 +154,51 @@
 <p>Admin-only endpoints for platform statistics, every user, every project, every organisation and its members, behind a gate that checks the caller against an allow-list. A response model for the statistics. And an "impersonate user" route for support: it issues a magic-link token for the student and emails it, rate-limited and written to the audit log, so an admin can see exactly what a student sees without ever knowing their password.</p>
 <h3>An admin room in the console</h3>
 <p>A new admin section in the SvelteKit console: a dashboard with statistics cards, and pages to browse and manage users, organisations, projects and platform settings, with an admin SDK client and types. Plus a landing page for the club, email one-time-code sign-in, the registration flow and the logos.</p>
+<!--dia:sd-flow-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 218" width="800" height="218" style="min-width:744px;max-width:976px" role="img" aria-label="Two paths. Push to live, Appwrite&#x27;s, configured by me: a student connects a GitHub repository, pushes, Appwrite builds it and deploys the function or site. Support without a password, mine: an organiser&#x27;s request passes the allow-list gate and a rate limit, a magic-link token is issued for the student&#x27;s account and emailed, and the action is written to the audit log."><defs><marker id="sd2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="sd2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<text class="h" x="8" y="18">Push → live (Appwrite, configured and branded by me)</text>
+<rect class="n" x="8" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="96.0" y="49.0">Connect</text>
+<text class="s" text-anchor="middle" x="96.0" y="66.0">a student links a GitHub</text>
+<text class="s" text-anchor="middle" x="96.0" y="81.5">repository</text>
+<rect class="n" x="206" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="294.0" y="56.8">Push</text>
+<text class="s" text-anchor="middle" x="294.0" y="73.8">any commit</text>
+<path class="e" d="M184.0,60.0 L204.0,60.0" marker-end="url(#sd2-a)"/>
+<rect class="n" x="404" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="492.0" y="49.0">Build</text>
+<text class="s" text-anchor="middle" x="492.0" y="66.0">Appwrite builds the</text>
+<text class="s" text-anchor="middle" x="492.0" y="81.5">function or site</text>
+<path class="e" d="M382.0,60.0 L402.0,60.0" marker-end="url(#sd2-a)"/>
+<rect class="n" x="602" y="28" width="176" height="64" rx="6"/>
+<text class="t" text-anchor="middle" x="690.0" y="49.0">Live</text>
+<text class="s" text-anchor="middle" x="690.0" y="66.0">deployed, with databases,</text>
+<text class="s" text-anchor="middle" x="690.0" y="81.5">storage and sign-in to use</text>
+<path class="e" d="M580.0,60.0 L600.0,60.0" marker-end="url(#sd2-a)"/>
+<text class="h" x="8" y="128">Support without ever knowing a password (mine)</text>
+<rect class="n k" x="8" y="138" width="176" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="96.0" y="170.8">Organiser asks</text>
+<text class="s" text-anchor="middle" x="96.0" y="187.8">impersonate this student</text>
+<rect class="n k" x="206" y="138" width="176" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="294.0" y="154.5">Allow-list + rate</text>
+<text class="t" text-anchor="middle" x="294.0" y="171.5">limit</text>
+<text class="s" text-anchor="middle" x="294.0" y="188.5">admins only, and not too</text>
+<text class="s" text-anchor="middle" x="294.0" y="204.0">often</text>
+<path class="e k" d="M184.0,174.0 L204.0,174.0" marker-end="url(#sd2-ak)"/>
+<rect class="n k" x="404" y="138" width="176" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="492.0" y="163.0">Magic-link token</text>
+<text class="s" text-anchor="middle" x="492.0" y="180.0">issued for the student's</text>
+<text class="s" text-anchor="middle" x="492.0" y="195.5">account and sent by email</text>
+<path class="e k" d="M382.0,174.0 L402.0,174.0" marker-end="url(#sd2-ak)"/>
+<rect class="n k" x="602" y="138" width="176" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="690.0" y="163.0">Audit log</text>
+<text class="s" text-anchor="middle" x="690.0" y="180.0">recorded as</text>
+<text class="s" text-anchor="middle" x="690.0" y="195.5">admin.impersonate</text>
+<path class="e k" d="M580.0,174.0 L600.0,174.0" marker-end="url(#sd2-ak)"/>
+</svg>
+</div><figcaption>What a student gets, and the support path I added. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:sd-flow-->
 
 <h2 id="why-it-stopped">Why it stopped</h2>
 <p>A platform like this needs servers that run all year and someone paying for them. The college didn't provide the budget, so it was shelved before the club could use it at scale. The code stays private: almost all of it is Appwrite's, and my part is a small, specific layer on top. If I ever publish it, it will be that layer alone, with Appwrite's notice kept.</p>
