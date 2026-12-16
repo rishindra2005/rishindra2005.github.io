@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream: a 35B model for 32 people on one laptop | Risheendra</title>
+<meta name="description" content="What I am building now: a private, local role-play chat app, and the llama.cpp and CUDA work to serve its 35-billion-parameter model to 32 people at once from an 8 GB laptop GPU. 32-user decode went from 36.4 to 185.8 tokens a second.">
+<meta property="og:title" content="Dream: a 35B model for 32 people on one laptop | Risheendra">
+<meta property="og:description" content="What I am building now: a private, local role-play chat app, and the llama.cpp and CUDA work to serve its 35-billion-parameter model to 32 people at once from an 8 GB laptop GPU. 32-user decode went from 36.4 to 185.8 tokens a second.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/dream.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dream: a 35B model for 32 people on one laptop | Risheendra">
+<meta name="twitter:description" content="What I am building now: a private, local role-play chat app, and the llama.cpp and CUDA work to serve its 35-billion-parameter model to 32 people at once from an 8 GB laptop GPU. 32-user decode went from 36.4 to 185.8 tokens a second.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/dream.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#the-app">The app</a></li>
+<li><a href="#the-hard-part-36-gb-through-an-8-gb-door">The hard part</a></li>
+<li><a href="#what-i-measured-first">What I measured first</a></li>
+<li><a href="#what-i-changed">What I changed</a></li>
+<li><a href="#where-it-stands">Where it stands</a></li>
+<li><a href="#next">Next</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="dream.html" aria-current="page">Dream</a></li>
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#now">Back to the story</a></p>
+<h1>Dream: one laptop, one 35B model, 32 people</h1>
+<p class="lead">This is what I am building now. Two halves: a private role-play chat app where characters have a hidden inner state that code, not the model, controls; and the inference work to run its model, Qwen4-35B-A3B, for <mark>32 people at once on my laptop</mark>. The model file is 36 GB. The GPU has 8 GB. So far, 32-user decoding has gone from 36.4 to <mark>185.8 tokens a second</mark>, with no measurable loss in accuracy.</p>
+<blockquote class="page-q"><p>“The purpose of computing is insight, not numbers.”</p><cite>Richard Hamming</cite></blockquote>
+
+<h2 id="the-app">The app</h2>
+<p>Most role-play chat apps hand the whole personality to the model and hope. Models drift toward agreeing with whoever is typing, so the character gives in to anything said confidently enough. I wanted characters that can't be talked out of themselves.</p>
+<p>So the model only scores. Each turn it reads the message and returns a small JSON verdict: how warm, sincere, pushy or manipulative it was. Python takes it from there. Eight hidden meters (trust, affection, irritation, comfort and others) move with diminishing returns and drift back to the character's baseline, a mood vector decays over time, and a fixed policy picks one of 13 actions: engage, tease, hesitate, refuse, call out a lie, and so on. Only then does the model write the reply, told what the character feels and what she decided to do. If you claim something, it is stored as "he claimed X", never as a fact.</p>
+<p>Memory follows two papers I like: the Generative Agents memory stream (recall by relevance, recency and importance, plus reflections) and MemGPT's split between core facts and an archive. Old messages leave the prompt twenty at a time and are summarised into a chronicle first, so the start of the prompt stays byte-identical turn after turn and the server reuses its cache instead of reading the whole conversation again. Editing a message rewinds the hidden state, the memories and the scene to before that turn.</p>
+<p>It is a FastAPI server with SQLite, plain HTML pages and a patched llama.cpp server underneath, all on the laptop. Nothing leaves the machine.</p>
+
+<h2 id="the-hard-part-36-gb-through-an-8-gb-door">The hard part: 36 GB through an 8 GB door</h2>
+<p>Qwen4-35B-A3B is a mixture of experts. Each of its 41 layers has 256 small expert networks and every token uses 8 of them plus a shared one, so only 3 billion of the 35 billion parameters work on any one token. Three of every four layers are Gated DeltaNet, a recurrence that carries a fixed-size state per user instead of a growing cache.</p>
+<p>The experts alone are 18.6 GiB, so they live in system RAM. The GPU holds attention, the DeltaNet layers and whatever experts I can fit. With 32 people typing different things, their tokens pick different experts, and every expert that isn't on the GPU has to be read out of RAM and multiplied on the CPU, every step. My RAM peaks at 92 GB/s. That number, not the GPU, decides how fast this goes.</p>
+
+<!--dia:dream-split-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 262" width="800" height="262" style="min-width:744px;max-width:976px" role="img" aria-label="Where the 35B model lives. On the 8 GB laptop GPU: attention and DeltaNet weights, a 2.8 GB cache of recently used experts, the recurrent state in fp16 at 30 MB per user, and the KV cache in 4-bit. In system RAM: all 256 experts of every layer and the per-layer token embeddings. Each decode step, experts that hit the cache run on the GPU; misses are computed by the CPU straight from RAM instead of being copied over PCIe."><defs><marker id="dr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="dr-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="grp k" x="8" y="8" width="372" height="246" rx="8"/><text class="h" x="18" y="25">Laptop GPU, 8 GB</text>
+<rect class="grp" x="420" y="8" width="372" height="246" rx="8"/><text class="h" x="430" y="25">System RAM, 92 GB/s peak</text>
+<rect class="n" x="22" y="38" width="344" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="194.0" y="56.0">Attention + DeltaNet weights</text>
+<text class="s" text-anchor="middle" x="194.0" y="71.0">used by every token, always resident</text>
+<rect class="n k" x="22" y="88" width="344" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="194.0" y="106.0">Expert cache, 2.8 GB</text>
+<text class="s" text-anchor="middle" x="194.0" y="121.0">recently used experts; contents follow what</text>
+<text class="s" text-anchor="middle" x="194.0" y="135.0">people are actually asking about</text>
+<rect class="n k" x="22" y="150" width="344" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="194.0" y="168.0">DeltaNet state in fp16</text>
+<text class="s" text-anchor="middle" x="194.0" y="183.0">30 MB per user, was 60 MB in fp32</text>
+<rect class="n" x="22" y="200" width="344" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="194.0" y="218.0">Attention KV cache, 4-bit</text>
+<text class="s" text-anchor="middle" x="194.0" y="233.0">only every fourth layer has one</text>
+<rect class="n f" x="434" y="38" width="344" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="606.0" y="56.0">All experts: 41 layers × 256</text>
+<text class="s" text-anchor="middle" x="606.0" y="71.0">18.6 GiB of 4- and 6-bit weights; each token</text>
+<text class="s" text-anchor="middle" x="606.0" y="85.0">picks 8 per layer</text>
+<rect class="n" x="434" y="112" width="344" height="52" rx="6"/>
+<text class="t" text-anchor="middle" x="606.0" y="130.0">CPU, 12 threads</text>
+<text class="s" text-anchor="middle" x="606.0" y="145.0">computes every cache miss straight from RAM</text>
+<text class="s" text-anchor="middle" x="606.0" y="159.0">instead of copying the expert over PCIe</text>
+<path class="e" d="M606.0,90.0 L606.0,110.0" marker-end="url(#dr-a)"/>
+<text class="dl" text-anchor="start" x="612.0" y="104.0">misses</text>
+<rect class="n f" x="434" y="190" width="344" height="40" rx="6"/>
+<text class="t" text-anchor="middle" x="606.0" y="208.0">Per-layer token embeddings</text>
+<text class="s" text-anchor="middle" x="606.0" y="223.0">13.4 GiB, only a few rows read per token</text>
+<path class="e k" d="M432.0,138.0 L400.0,138.0 L400.0,114.0 L368.0,114.0" marker-end="url(#dr-ak)"/>
+</svg>
+</div><figcaption>Where a 36 GB model goes when the GPU has 8 GB. The cache decides how much of each step stays on the fast side. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:dream-split-->
+
+<h2 id="what-i-measured-first">What I measured first</h2>
+<p>Before changing anything I built the instruments. A profiler inside llama.cpp's scheduler that splits each step into copies, GPU work and CPU expert work. A benchmark that gives every simulated user different real text (C++, Python, shell sessions, chat), because llama.9. And a KL-divergence check of every change against full-precision output on four 4,096-token windows of real chat logs.</p>
+<p>Two things came out of that. In every profiled step the CPU's expert work took longer than all of the GPU's work, and the two ran one after the other. And the experts aren't predictable across topics: within chat, the top tenth of experts takes 75% of the routes, but a "hot set" learned on chat covers at most 7% of the routes for code and shell text, worse than a random pick (14%). Pinning a fixed set of experts on the GPU is the wrong design for real use. The cache has to follow the traffic.</p>
+
+<h2 id="what-i-changed">What I changed</h2>
+<h3>Stop shipping experts over PCIe every step</h3>
+<p>With 32 users in one batch, decoding fell to 36.4 tokens a second, slower than 16 users. The cause: at a batch of 32 tokens llama.cpp decides it is worth copying the CPU's experts to the GPU for the step, so it streamed gigabytes over PCIe on every token. In the final setup I raise the threshold instead, so decode batches never stream experts, and the CPU computes expert-cache misses itself rather than uploading them.</p>
+
+<h3>Half the memory for the recurrent state</h3>
+<p>Each user's DeltaNet state is 30 layers of 32 heads of 128×128 numbers: 60 MB in fp32, 2 GB for 32 users, on an 8 GB card. I changed llama.cpp's CUDA kernels (the per-token decode kernel and the tensor-core prefill kernel) to store that state in fp16 while doing all the arithmetic in fp32 registers, rounding once on the way out. The fp32 path stays bit-identical, a CPU reference matches, and all 112 backend tests pass.</p>
+<p>At 32 users the state kernel dropped from 582 to 287 µs per layer; at 16 users from 294 to 97 µs, because the fp16 state now fits in the GPU's 32 MB L2 cache. I also wrote a hand-tuned PTX version with 128-bit cache-bypassing loads and packed conversions, checked the machine code, and it was not faster: the plain version already makes full 128-byte memory transactions. I kept the plain one.</p>
+<p>The KL divergence of the fp16 state against the reference is 0.0124. Changing nothing but the batch split size moves the reference itself by 0.0124, because tiny rounding differences flip some expert choices. The fp16 state is inside that noise.</p>
+
+<h3>Spend the freed gigabyte on experts</h3>
+<p>The gigabyte saved goes to the expert cache. With the state in fp16 and a 2.8 GB cache, 32 users decode at <mark>185.8 tokens a second</mark>. With the old fp32 state, a cache that size didn't even fit next to 32 users' state.</p>
+
+<h3>What didn't work</h3>
+<p>Repacking the CPU experts for llama.cpp's SIMD matrix kernels: slower, since those kernels are tuned for big matrix products and decode is many thin ones. Making two batches take turns on the CPU so one could use the GPU meanwhile: worse, because smaller batches share fewer experts and the CPU reads more bytes in total. Using 7 experts per token instead of 8: perplexity up 2.3%. Re-quantizing the experts to 3 bits: 29% smaller, perplexity up 4.0%. All rejected. The 4-bit attention cache passed (KL 0.020) and is what the 32-user setup uses.</p>
+
+<h2 id="where-it-stands">Where it stands</h2>
+<div class="table-scroll wide">
+<table>
+  <caption>Decode tokens per second for 32 people at once, each with a different 768-token real-text prompt. RTX 4070 Laptop GPU (8 GB) and Ryzen AI 9 HX 370, December 2026.</caption>
+  <thead><tr><th>Setup</th><th class="n">All 32 together</th><th class="n">Each person</th></tr></thead>
+  <tbody>
+    <tr><td>llama.cpp defaults, one batch</td><td class="n">36.4</td><td class="n">1.1</td></tr>
+    <tr><td>Two batches of 16, experts split between GPU and CPU by layer</td><td class="n">150.9</td><td class="n">4.7</td></tr>
+    <tr><td>Same, recurrent state in fp16</td><td class="n">155.1</td><td class="n">4.9</td></tr>
+    <tr><td>Same, freed memory gives two more expert layers to the GPU</td><td class="n">159.5</td><td class="n">5.0</td></tr>
+    <tr class="me"><td>fp16 state, 2.8 GB expert cache that follows the traffic, CPU computes misses</td><td class="n">185.8</td><td class="n">5.8</td></tr>
+  </tbody>
+</table>
+</div>
+<p>For one person, inside the app, the 35B model runs with its own draft head guessing the next token: replies stream at 46.7 tokens a second or faster in every turn I replayed, and a 9,842-token prompt is read at 450 tokens a second.</p>
+
+<h2 id="next">Next</h2>
+<p>The 32-user numbers above use short prompts. Real conversations here run to tens of thousands of tokens, so the next benchmark gives every user a long shared context plus their own different ending, each in its own memory. After that: let the CPU's expert work and the GPU's work overlap instead of taking turns, and move the app itself from one conversation slot to many.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="../index.html#story">Back to the story</a><a href="alephtex.html">Later: Alephtex</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>
