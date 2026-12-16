@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The billionth prime in about 30 ms | Risheendra</title>
-<meta name="description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in about 30 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
-<meta property="og:title" content="The billionth prime in about 30 ms | Risheendra">
-<meta property="og:description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in about 30 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
+<title>The billionth prime in 31 ms | Risheendra</title>
+<meta name="description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in 31 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
+<meta property="og:title" content="The billionth prime in 31 ms | Risheendra">
+<meta property="og:description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in 31 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rishindra2005.github.io/work/prime.html">
 <meta property="og:site_name" content="Risheendra">
@@ -15,8 +15,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The billionth prime in about 30 ms | Risheendra">
-<meta name="twitter:description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in about 30 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
+<meta name="twitter:title" content="The billionth prime in 31 ms | Risheendra">
+<meta name="twitter:description" content="How I got my laptop to name the billionth prime, 22,801,763,489, in 31 ms: a segmented sieve in hand-written x86-64 assembly and AVX-512, then counting instead of listing. With a live sieve to try.">
 <meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
 <meta name="author" content="Risheendra">
 <meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
@@ -73,6 +73,7 @@
 <li><a href="prime.html" aria-current="page">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -86,7 +87,7 @@
 <article class="prose">
 <p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
 <h1>The billionth prime</h1>
-<p class="lead">My laptop names the billionth prime, 22,801,763,489, in <mark>about 30 milliseconds</mark>, about a tenth of a blink, starting from no stored primes. My first method, a sieve in hand-written assembly over all 22.8 billion numbers, took 0.898 s. Counting the primes with arithmetic instead of listing them made it 30 times faster.</p>
+<p class="lead">My laptop names the billionth prime, 22,801,763,489, in <mark>31 milliseconds</mark>, about a tenth of a blink, starting from no stored primes. My first method, a sieve in hand-written assembly over all 22.8 billion numbers, took 0.898 s. Counting the primes with arithmetic instead of listing them made it 30 times faster.</p>
 <blockquote class="page-q"><p>“Mathematics is the queen of the sciences and number theory is the queen of mathematics.”</p><cite>Carl Friedrich Gauss</cite></blockquote>
 
 <h2 id="the-question">The question</h2>
@@ -106,7 +107,7 @@
 <p>The inner loop is hand-written x86-64 assembly. Primes are sorted by size because they behave differently: 3 hits a window thousands of times, 150,001 hits it once or not at all. So the smallest primes run a loop unrolled 16 ways, larger ones 8 and 4 ways, and the biggest a single branch-free store.</p>
 <p>Counting the survivors uses AVX-512: load 64 bytes, compare all 64 against zero in one instruction, move the result into a 64-bit mask, and count its set bits with <code>popcnt</code>. When the running total crosses one billion, <code>tzcnt</code> and <code>blsr</code> peel off exactly the bit that made it.</p>
 <p>One result surprised me. Storing one bit per number should be eight times kinder to the cache than one byte per number. In my measurement the byte version was <mark>27.7 times faster</mark>: 4,304,220 cycles against 119,299,860 for the bit-clearing version. Clearing a bit means read, modify, write, and those chains serialise; a plain byte store doesn't wait for anything.</p>
-<p>With all 24 threads pulling chunks off one atomic counter, the full sieve walks all 22.8 billion numbers in <mark>0.898 seconds</mark>, about 25 billion numbers a second. That is still about three blinks, not one. A pure-assembly version on one core takes 9.1 seconds, about 27 blinks.</p>
+<p>With all 24 threads pulling chunks off one atomic counter, the full sieve walks all 22.8 billion numbers in <mark>0.898 seconds</mark>, 25.38 billion numbers a second. That is still about three blinks, not one. A pure-assembly version on one core takes 9.1 seconds, about 27 blinks.</p>
 <!--dia:pr-sieve-->
 <figure class="dia wide dual"><div class="dia-frame">
 <svg class="dia-h" viewBox="0 0 800 217" width="800" height="217" style="min-width:744px;max-width:976px" role="img" aria-label="The full sieve: base primes up to the square root stay in cache, a 64 KiB window of odd numbers is crossed off with unrolled assembly loops, survivors are counted with AVX-512 and popcnt, and 24 threads slide windows along the number line, walking all 22.8 billion numbers in 0.898 s."><defs><marker id="pr2h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr2h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
@@ -194,7 +195,7 @@
 <p>Here φ(x, a) counts the numbers up to x with no factor among the first a primes. For the first four primes, 2, 3, 5 and 7, φ has a closed form, because their product is 210 and exactly 48 numbers in every block of 210 share no factor with it. A memo of a million entries and a bitmap of the primes below 8.2 million answer the small cases in about four cycles each, with <code>bzhi</code> and <code>popcnt</code>. Third, sieve the tiny stretch between x₀ and the answer.</p>
 <!--dia:pr-count-->
 <figure class="dia wide dual"><div class="dia-frame">
-<svg class="dia-h" viewBox="0 0 800 217" width="800" height="217" style="min-width:744px;max-width:976px" role="img" aria-label="The counting engine: start from n, estimate a point x0 just below the nth prime, count the primes below x0 exactly with the Meissel-Lehmer formula and fast paths for phi, sieve the short gap above x0 until the count reaches n, and print 22,801,763,489 in about 30 ms."><defs><marker id="pr1h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr1h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<svg class="dia-h" viewBox="0 0 800 217" width="800" height="217" style="min-width:744px;max-width:976px" role="img" aria-label="The counting engine: start from n, estimate a point x0 just below the nth prime, count the primes below x0 exactly with the Meissel-Lehmer formula and fast paths for phi, sieve the short gap above x0 until the count reaches n, and print 22,801,763,489 in 31 ms."><defs><marker id="pr1h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr1h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="n" x="8.0" y="16" width="244.0" height="64" rx="6"/>
 <text class="t" text-anchor="middle" x="130.0" y="44.8">Ask for p(n)</text>
 <text class="s" text-anchor="middle" x="130.0" y="61.8">n = 1,000,000,000; no stored primes</text>
@@ -227,12 +228,12 @@
 <path class="e" d="M252.0,161.5 L276.0,161.5" marker-end="url(#pr1h-a)"/>
 <rect class="n" x="548.0" y="114.0" width="244.0" height="95" rx="6"/>
 <text class="t" text-anchor="middle" x="670.0" y="150.5">p(10⁹)</text>
-<text class="s" text-anchor="middle" x="670.0" y="167.5">22,801,763,489 in about 30 ms;</text>
+<text class="s" text-anchor="middle" x="670.0" y="167.5">22,801,763,489 in 31 ms;</text>
 <text class="s" text-anchor="middle" x="670.0" y="183.0">checked against OEIS</text>
 <circle class="badge" cx="550.0" cy="116.0" r="10"/><text class="bn" text-anchor="middle" x="550.0" y="120.2">6</text>
 <path class="e" d="M522.0,161.5 L546.0,161.5" marker-end="url(#pr1h-a)"/>
 </svg>
-<svg class="dia-v" viewBox="0 0 340 526" width="340" height="526" style="min-width:316px;max-width:340px" role="img" aria-label="The counting engine: start from n, estimate a point x0 just below the nth prime, count the primes below x0 exactly with the Meissel-Lehmer formula and fast paths for phi, sieve the short gap above x0 until the count reaches n, and print 22,801,763,489 in about 30 ms."><defs><marker id="pr1v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr1v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<svg class="dia-v" viewBox="0 0 340 526" width="340" height="526" style="min-width:316px;max-width:340px" role="img" aria-label="The counting engine: start from n, estimate a point x0 just below the nth prime, count the primes below x0 exactly with the Meissel-Lehmer formula and fast paths for phi, sieve the short gap above x0 until the count reaches n, and print 22,801,763,489 in 31 ms."><defs><marker id="pr1v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="pr1v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="n" x="26" y="14" width="304" height="48" rx="6"/>
 <text class="t" text-anchor="middle" x="178.0" y="35.0">Ask for p(n)</text>
 <text class="s" text-anchor="middle" x="178.0" y="52.0">n = 1,000,000,000; no stored primes</text>
@@ -264,20 +265,20 @@
 <path class="e" d="M178.0,342.0 L178.0,364.0" marker-end="url(#pr1v-a)"/>
 <rect class="n" x="26" y="454.0" width="304" height="64" rx="6"/>
 <text class="t" text-anchor="middle" x="178.0" y="475.0">p(10⁹)</text>
-<text class="s" text-anchor="middle" x="178.0" y="492.0">22,801,763,489 in about 30 ms; checked against</text>
+<text class="s" text-anchor="middle" x="178.0" y="492.0">22,801,763,489 in 31 ms; checked against</text>
 <text class="s" text-anchor="middle" x="178.0" y="507.5">OEIS</text>
 <circle class="badge" cx="28" cy="456.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="460.2">6</text>
 <path class="e" d="M178.0,430.0 L178.0,452.0" marker-end="url(#pr1v-a)"/>
 </svg>
 </div><figcaption>The counting engine, which never lists the first billion primes: it counts them with arithmetic and only sieves the last short stretch.</figcaption></figure>
 <!--/dia:pr-count-->
-<p>That took the time from 0.9 seconds to about 30 milliseconds, roughly one frame of video. It runs about as fast on one core as on 24, because at this size there's nothing left worth splitting. Every engine prints 22,801,763,489 and checks it, and the answers at 10¹⁰, 10¹¹ and 10¹² match OEIS too.</p>
+<p>That took the time from 0.9 seconds to 31 milliseconds, roughly one frame of video. It runs about as fast on one core as on 24, because at this size there's nothing left worth splitting. Every engine prints 22,801,763,489 and checks it, and the answers at 10¹⁰, 10¹¹ and 10¹² match OEIS too.</p>
 <div class="table-scroll wide">
 <table>
   <caption>Measured on my laptop. Sources: the README tables and a rebuild of the current main branch on 6 December 2026.</caption>
   <thead><tr><th>What</th><th>Method</th><th class="n">Time</th></tr></thead>
   <tbody>
-    <tr class="me"><td>p(10⁹) = 22,801,763,489</td><td>count, then sieve a small window</td><td class="n">about 30 ms</td></tr>
+    <tr class="me"><td>p(10⁹) = 22,801,763,489</td><td>count, then sieve a small window</td><td class="n">31 ms</td></tr>
     <tr><td>p(10¹⁰) = 252,097,800,623</td><td>same</td><td class="n">77 to 88 ms</td></tr>
     <tr><td>p(10¹¹) = 2,760,727,302,517</td><td>same</td><td class="n">345 to 365 ms</td></tr>
     <tr><td>p(10¹²) = 29,996,224,275,833</td><td>same</td><td class="n">3.4 to 3.8 s</td></tr>
@@ -313,7 +314,7 @@
 <pre id="prime-cmd"><code>git clone https://github.com/rishindra2005/quest-to-find-1billion-primes-under-a-sec
 cd quest-to-find-1billion-primes-under-a-sec
 make all
-make run-ultra     # the counting engine, about 30 ms
+make run-ultra     # the counting engine, 31 ms
 make run           # the full 24-thread sieve, under 0.9 s
 make test          # checks p(10^1) to p(10^9) against OEIS</code></pre>
 <p><button class="btn" type="button" data-copy="prime-cmd" id="copy-prime">Copy</button></p>

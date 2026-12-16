@@ -72,6 +72,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html" aria-current="page">Multicore server</a></li>
@@ -103,7 +104,7 @@
   <li><b>Network:</b> four io_uring threads with multishot accept and receive, provided-buffer rings and direct descriptors, with an epoll fallback kept alongside.</li>
   <li><b>HTTP:</b> my own HTTP/1.1 parser and router.</li>
   <li><b>Database:</b> a hand-written Postgres wire-protocol client. Requests go through single-producer queues and an eventfd to driver threads, and each driver batches one loop's worth of requests into pipelined statements, one round trip per batch, merging lookups of the same kind into one statement.</li>
-  <li><b>Passwords:</b> bcrypt in about 710 lines of x86-64 assembly, described below.</li>
+  <li><b>Passwords:</b> bcrypt in 710 lines of x86-64 assembly, described below.</li>
   <li><b>Build:</b> ThinLTO across Rust and C, profile-guided optimisation from a built-in training run, and optional BOLT.</li>
 </ul>
 <!--dia:mc-arch-->

@@ -71,6 +71,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -84,7 +85,7 @@
 <article class="prose">
 <p class="crumb"><a href="../index.html#now">Back to the story</a></p>
 <h1>wa-desk</h1>
-<p class="lead">wa-desk is a native WhatsApp app for Linux, which has no official one. It keeps your whole history on your own laptop and makes it searchable: <mark>about 115,000 messages indexed in about 10 seconds</mark>, then any fragment of a word found across every chat. It replaced WhatsApp Web in a browser for me and for a friend who runs Linux full-time.</p>
+<p class="lead">wa-desk is a native WhatsApp app for Linux, which has no official one. It keeps your whole history on your own laptop and makes it searchable: <mark>115,000 messages indexed in 10 seconds</mark>, then any fragment of a word found across every chat. It replaced WhatsApp Web in a browser for me and for a friend who runs Linux full-time.</p>
 <blockquote class="page-q"><p>“Less, but better.”</p><cite>Dieter Rams</cite></blockquote>
 
 <h2 id="the-itch">The itch</h2>
@@ -192,7 +193,7 @@
 <h3>Live without polling the world</h3>
 <p>Once a second, a watcher compares the highest row id and SQLite's <code>data_version</code>. If either moved, it fetches only the new rows, re-hashes the last 48 hours to catch edits and deleted messages, and posts one desktop notification per chat, replacing the previous one instead of stacking.</p>
 <h3>Search that survives being killed</h3>
-<p>Search is a SQLite FTS5 index with a trigram tokenizer, so partial words match. The first build runs in batches by row id, and the high-water mark is saved in the same transaction as the batch, so if the app is killed halfway the next start resumes exactly where it stopped. About 115,000 messages index in about 10 seconds. A health check runs every five minutes and a full reconcile every six hours.</p>
+<p>Search is a SQLite FTS5 index with a trigram tokenizer, so partial words match. The first build runs in batches by row id, and the high-water mark is saved in the same transaction as the batch, so if the app is killed halfway the next start resumes exactly where it stopped. 115,000 messages index in 10 seconds. A health check runs every five minutes and a full reconcile every six hours.</p>
 <!--dia:wa-loops-->
 <figure class="dia wide"><div class="dia-frame">
 <svg viewBox="0 0 800 283" width="800" height="283" style="min-width:744px;max-width:976px" role="img" aria-label="Two loops in the core. The live loop: every second compare the highest row id and SQLite&#x27;s data_version; if either moved, fetch only the new rows, re-hash the last 48 hours to catch edits and deletions, then tell the interface and post one notification per chat. The search loop: take the next batch of rows by id, add them to the FTS5 trigram index and save the high-water mark in the same transaction; if the app is killed, the next start resumes at the mark. A health check runs every five minutes and a full reconcile every six hours."><defs><marker id="wa2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="wa2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
@@ -239,7 +240,7 @@
 <text class="s" text-anchor="middle" x="690.0" y="215.0">health check every 5 min,</text>
 <text class="s" text-anchor="middle" x="690.0" y="230.5">full reconcile every 6 h</text>
 <path class="e" d="M580.0,209.0 L600.0,209.0" marker-end="url(#wa2-a)"/>
-<text class="s" x="8" y="270">About 115,000 messages index in about 10 seconds; any fragment of a word then finds every chat it's in.</text>
+<text class="s" x="8" y="270">115,000 messages index in 10 seconds; any fragment of a word then finds every chat it's in.</text>
 </svg>
 </div><figcaption>The two loops behind "live" and "search". Neither ever writes to the bridge's files. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
 <!--/dia:wa-loops-->

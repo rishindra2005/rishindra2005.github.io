@@ -71,6 +71,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -203,7 +204,7 @@
 </figure>
 
 <h2 id="shipping-it-properly">Shipping it properly</h2>
-<p>The Python packages are published through PyPI trusted publishing with attestations, CodeQL and Dependabot watch the repositories, and every package was verified in a fresh environment at three levels: offline, against a local Algorand network, and as read-only simulation on the public networks. About 590 test functions run across the five code repositories.</p>
+<p>The Python packages are published through PyPI trusted publishing with attestations, CodeQL and Dependabot watch the repositories, and every package was verified in a fresh environment at three levels: offline, against a local Algorand network, and as read-only simulation on the public networks. 588 test functions run across the five code repositories.</p>
 <p>During the release review I found a hole in my own gate. In 0.4.x the middleware only inspected POST requests whose path ended in <code>/messages</code>, so a FastMCP app served over Streamable HTTP at <code>/mcp</code>, or an SSE app mounted under a prefix, would have run priced tools without payment. I fixed it in 0.5.0, made the middleware fail closed, and moved the server key out of a public attribute.</p>
 
 <h2 id="where-it-stands">Where it stands</h2>

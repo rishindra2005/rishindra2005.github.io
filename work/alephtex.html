@@ -71,6 +71,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -103,7 +104,7 @@
 <p>Here is the shape of the whole system.</p>
 <!--dia:alx-arch-->
 <figure class="dia wide"><div class="dia-frame">
-<svg viewBox="0 0 800 416" width="800" height="416" style="min-width:744px;max-width:976px" role="img" aria-label="Alephtex architecture. The browser runs the Next.js interface with Monaco and a PDF viewer. Nginx with Let&#x27;s Encrypt fronts two hosts. On a Google Cloud VM kept alive by pm2: the Next.js app with 124 routes, a standalone WebSocket server for Yjs co-editing and presence, MongoDB reachable only from the machine, a git repository per project on disk, and a network-less bwrap sandbox for LaTeX. The app calls Gemini, Cashfree, Google sign-in and a mail server. Deploys: a push runs GitLab CI tests, then a deploy stage that logs in to the VM, pulls, builds and reloads pm2."><defs><marker id="ax1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<svg viewBox="0 0 800 416" width="800" height="416" style="min-width:744px;max-width:976px" role="img" aria-label="Alephtex architecture. The browser runs the Next.js interface with Monaco and a PDF viewer. Nginx with Let&#x27;s Encrypt fronts two hosts. On a Google Cloud VM kept alive by pm2: the Next.js app with 124 routes, a standalone WebSocket server for Yjs co-editing and presence, MongoDB reachable only from the machine, a git repository per project on disk, and a network-less bwrap sandbox for LaTeX. The app calls an LLM API, Cashfree, Google sign-in and a mail server. Deploys: a push runs GitLab CI tests, then a deploy stage that logs in to the VM, pulls, builds and reloads pm2."><defs><marker id="ax1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="grp" x="668" y="18" width="124" height="296" rx="8"/><text class="h" x="678" y="35">Services it calls</text>
 <rect class="grp k" x="308" y="18" width="340" height="296" rx="8"/><text class="h" x="318" y="35">Google Cloud VM (pm2)</text>
 <rect class="n k" x="8" y="78" width="120" height="96" rx="6"/>
@@ -152,7 +153,7 @@
 <path class="e" d="M397.0,282.0 L397.0,300.0 L563.0,300.0 L563.0,284.0" marker-end="url(#ax1-a)"/>
 <text class="dl" text-anchor="middle" x="480.0" y="296.0">save 1 s after typing stops</text>
 <rect class="n" x="680" y="46" width="100" height="54" rx="6"/>
-<text class="t" text-anchor="middle" x="730.0" y="69.8">Gemini</text>
+<text class="t" text-anchor="middle" x="730.0" y="69.8">LLM API</text>
 <text class="s" text-anchor="middle" x="730.0" y="86.8">AI answers</text>
 <rect class="n" x="680" y="112" width="100" height="54" rx="6"/>
 <text class="t" text-anchor="middle" x="730.0" y="128.0">Cashfree</text>
@@ -199,14 +200,14 @@
 <p>On Accept, the new text is diffed against the live document and applied as the smallest set of inserts and deletes inside one Yjs transaction. That last step matters: if a co-author is typing two paragraphs away at that moment, their words survive.</p>
 <!--dia:alx-ai-->
 <figure class="dia wide dual"><div class="dia-frame">
-<svg class="dia-h" viewBox="0 0 800 202" width="800" height="202" style="min-width:744px;max-width:976px" role="img" aria-label="How an AI edit reaches the document: the request with context goes to Gemini, the reply&#x27;s tagged code block opens in a diff view, an accepted change is diffed against the live document into the smallest set of edits, applied in one Yjs transaction to every collaborator, then saved, committed and charged."><defs><marker id="ax2h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax2h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<svg class="dia-h" viewBox="0 0 800 202" width="800" height="202" style="min-width:744px;max-width:976px" role="img" aria-label="How an AI edit reaches the document: the request with context goes to the model, the reply&#x27;s tagged code block opens in a diff view, an accepted change is diffed against the live document into the smallest set of edits, applied in one Yjs transaction to every collaborator, then saved, committed and charged."><defs><marker id="ax2h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax2h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="n" x="8.0" y="16" width="244.0" height="64" rx="6"/>
 <text class="t" text-anchor="middle" x="130.0" y="37.0">Ask</text>
 <text class="s" text-anchor="middle" x="130.0" y="54.0">prompt + the project's file tree +</text>
 <text class="s" text-anchor="middle" x="130.0" y="69.5">the open file + attachments</text>
 <circle class="badge" cx="10.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="10.0" y="22.2">1</text>
 <rect class="n" x="278.0" y="16" width="244.0" height="64" rx="6"/>
-<text class="t" text-anchor="middle" x="400.0" y="37.0">Gemini answers</text>
+<text class="t" text-anchor="middle" x="400.0" y="37.0">The model answers</text>
 <text class="s" text-anchor="middle" x="400.0" y="54.0">streamed; every change comes back as</text>
 <text class="s" text-anchor="middle" x="400.0" y="69.5">a code block tagged with its file</text>
 <circle class="badge" cx="280.0" cy="18" r="10"/><text class="bn" text-anchor="middle" x="280.0" y="22.2">2</text>
@@ -239,14 +240,14 @@
 <circle class="badge" cx="550.0" cy="116.0" r="10"/><text class="bn" text-anchor="middle" x="550.0" y="120.2">6</text>
 <path class="e" d="M522.0,153.8 L546.0,153.8" marker-end="url(#ax2h-a)"/>
 </svg>
-<svg class="dia-v" viewBox="0 0 340 526" width="340" height="526" style="min-width:316px;max-width:340px" role="img" aria-label="How an AI edit reaches the document: the request with context goes to Gemini, the reply&#x27;s tagged code block opens in a diff view, an accepted change is diffed against the live document into the smallest set of edits, applied in one Yjs transaction to every collaborator, then saved, committed and charged."><defs><marker id="ax2v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax2v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<svg class="dia-v" viewBox="0 0 340 526" width="340" height="526" style="min-width:316px;max-width:340px" role="img" aria-label="How an AI edit reaches the document: the request with context goes to the model, the reply&#x27;s tagged code block opens in a diff view, an accepted change is diffed against the live document into the smallest set of edits, applied in one Yjs transaction to every collaborator, then saved, committed and charged."><defs><marker id="ax2v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax2v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="n" x="26" y="14" width="304" height="64" rx="6"/>
 <text class="t" text-anchor="middle" x="178.0" y="35.0">Ask</text>
 <text class="s" text-anchor="middle" x="178.0" y="52.0">prompt + the project's file tree + the open</text>
 <text class="s" text-anchor="middle" x="178.0" y="67.5">file + attachments</text>
 <circle class="badge" cx="28" cy="16" r="10"/><text class="bn" text-anchor="middle" x="28" y="20.2">1</text>
 <rect class="n" x="26" y="102.0" width="304" height="64" rx="6"/>
-<text class="t" text-anchor="middle" x="178.0" y="123.0">Gemini answers</text>
+<text class="t" text-anchor="middle" x="178.0" y="123.0">The model answers</text>
 <text class="s" text-anchor="middle" x="178.0" y="140.0">streamed; every change comes back as a code</text>
 <text class="s" text-anchor="middle" x="178.0" y="155.5">block tagged with its file</text>
 <circle class="badge" cx="28" cy="104.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="108.2">2</text>
@@ -278,7 +279,7 @@
 </svg>
 </div><figcaption>An AI edit that never tramples a co-author: the change goes in as the smallest set of CRDT operations, not as a pasted file.</figcaption></figure>
 <!--/dia:alx-ai-->
-<p>The model sees the project's file tree, the open file and any attachments. Inline edits work on a selection with Ctrl+Shift+I. Each answer is charged by tokens at per-model rates set from the admin panel, and anyone who brings their own Gemini key pays 20% of that.</p>
+<p>The model sees the project's file tree, the open file and any attachments. Inline edits work on a selection with Ctrl+Shift+I. Each answer is charged by tokens at per-model rates set from the admin panel, and anyone who brings their own API key pays 20% of that.</p>
 <figure class="wide">
   <img src="../media/alephtex-ai-diff.webp" width="1600" height="950" alt="The AI panel on the right shows a reply with a LaTeX code block and an Apply button; the editor shows a red and green diff with Accept All and Reject All buttons." loading="lazy">
   <figcaption>Asking for an initial condition in the model section. The real interface, with a model reply simulated locally so no API was called for this picture.</figcaption>
@@ -289,7 +290,7 @@
 <p>The time limit comes from your balance: at most 600 seconds, and never more than 80% of what your credits can pay for. When time runs out the whole process group gets SIGTERM, then SIGKILL. The TeX log is parsed into errors, warnings and bad boxes so you don't have to read it raw.</p>
 <!--dia:alx-compile-->
 <figure class="dia wide dual"><div class="dia-frame">
-<svg class="dia-h" viewBox="0 0 800 279" width="800" height="279" style="min-width:744px;max-width:976px" role="img" aria-label="How a compile runs: the request sets a time limit from the user&#x27;s balance, LaTeX runs inside a network-less bwrap sandbox pinned to eight cores, the process group is killed if time runs out, the log is parsed, and the time is charged in a database transaction."><defs><marker id="ax3h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax3h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<svg class="dia-h" viewBox="0 0 800 279" width="800" height="279" style="min-width:744px;max-width:976px" role="img" aria-label="How a compile runs: the request sets a time limit from the user&#x27;s balance, LaTeX runs inside a network-less bwrap sandbox pinned to eight cores, the process group is killed if time runs out, the log is parsed, and the time is charged to a ledger that keeps the balance before and after."><defs><marker id="ax3h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax3h-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="n" x="8.0" y="16" width="176.5" height="110" rx="6"/>
 <text class="t" text-anchor="middle" x="96.2" y="60.2">Compile</text>
 <text class="s" text-anchor="middle" x="96.2" y="77.2">POST /api/compile for the</text>
@@ -332,14 +333,14 @@
 <rect class="n k" x="413.0" y="160.5" width="176.5" height="110" rx="6"/>
 <text class="t" text-anchor="middle" x="501.2" y="181.5">Charge</text>
 <text class="s" text-anchor="middle" x="501.2" y="198.5">first 2 s free, then 0.1</text>
-<text class="s" text-anchor="middle" x="501.2" y="214.0">credit a second, in a</text>
-<text class="s" text-anchor="middle" x="501.2" y="229.5">MongoDB transaction with</text>
+<text class="s" text-anchor="middle" x="501.2" y="214.0">credit a second, logged</text>
+<text class="s" text-anchor="middle" x="501.2" y="229.5">in a ledger with</text>
 <text class="s" text-anchor="middle" x="501.2" y="245.0">the balance before and</text>
 <text class="s" text-anchor="middle" x="501.2" y="260.5">after</text>
 <circle class="badge k" cx="415.0" cy="162.5" r="10"/><text class="bn" text-anchor="middle" x="415.0" y="166.7">7</text>
 <path class="e" d="M387.0,215.8 L411.0,215.8" marker-end="url(#ax3h-a)"/>
 </svg>
-<svg class="dia-v" viewBox="0 0 340 598" width="340" height="598" style="min-width:316px;max-width:340px" role="img" aria-label="How a compile runs: the request sets a time limit from the user&#x27;s balance, LaTeX runs inside a network-less bwrap sandbox pinned to eight cores, the process group is killed if time runs out, the log is parsed, and the time is charged in a database transaction."><defs><marker id="ax3v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax3v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<svg class="dia-v" viewBox="0 0 340 598" width="340" height="598" style="min-width:316px;max-width:340px" role="img" aria-label="How a compile runs: the request sets a time limit from the user&#x27;s balance, LaTeX runs inside a network-less bwrap sandbox pinned to eight cores, the process group is killed if time runs out, the log is parsed, and the time is charged to a ledger that keeps the balance before and after."><defs><marker id="ax3v-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="ax3v-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="n" x="26" y="14" width="304" height="48" rx="6"/>
 <text class="t" text-anchor="middle" x="178.0" y="35.0">Compile</text>
 <text class="s" text-anchor="middle" x="178.0" y="52.0">POST /api/compile for the project</text>
@@ -375,8 +376,8 @@
 <path class="e" d="M178.0,399.0 L178.0,421.0" marker-end="url(#ax3v-a)"/>
 <rect class="n k" x="26" y="511.0" width="304" height="80" rx="6"/>
 <text class="t" text-anchor="middle" x="178.0" y="532.0">Charge</text>
-<text class="s" text-anchor="middle" x="178.0" y="549.0">first 2 s free, then 0.1 credit a second, in a</text>
-<text class="s" text-anchor="middle" x="178.0" y="564.5">MongoDB transaction with the balance before and</text>
+<text class="s" text-anchor="middle" x="178.0" y="549.0">first 2 s free, then 0.1 credit a second, logged</text>
+<text class="s" text-anchor="middle" x="178.0" y="564.5">in a ledger with the balance before and</text>
 <text class="s" text-anchor="middle" x="178.0" y="580.0">after</text>
 <circle class="badge k" cx="28" cy="513.0" r="10"/><text class="bn" text-anchor="middle" x="28" y="517.2">7</text>
 <path class="e" d="M178.0,487.0 L178.0,509.0" marker-end="url(#ax3v-a)"/>
@@ -396,7 +397,7 @@
 
 <h3>Money: credits, Cashfree, refunds</h3>
 <p>Students pay in small amounts, so Alephtex sold credit packs instead of subscriptions: 100 credits for ₹50, 250 for ₹100, 1,500 for ₹500. Orders go through Cashfree in rupees. When the payment page returns, the server asks Cashfree what really happened and credits the account exactly once, so a refreshed page can't credit twice.</p>
-<p>Every change to a balance runs in a MongoDB transaction that records the before and after. Promo codes have percentages, expiry dates and use limits. A refund request holds the credits at once, an admin approves or rejects it, and a rejection gives them back. Invoices and refund updates go out by email.</p>
+<p>Every change to a balance is written to a ledger that records the before and after, inside a MongoDB transaction where the deployment supports one. Promo codes have percentages, expiry dates and use limits. A refund request holds the credits at once, an admin approves or rejects it, and a rejection gives them back. Invoices and refund updates go out by email.</p>
 <figure class="wide">
   <img src="../media/alephtex-billing.webp" width="1600" height="950" alt="The billing page with three credit packages: Medium, 100 credits for 50 rupees; Large, 250 credits for 100 rupees; X-Large, 1500 credits for 500 rupees; and a promo code field." loading="lazy">
   <figcaption>Billing, with a demo account.</figcaption>
@@ -405,10 +406,6 @@
 <h3>Running it like a small cloud</h3>
 <p>Behind the app sat the parts a company needs. Sign-in by Google or by email and password with bcrypt and a password policy, sessions in an encrypted cookie, middleware guarding every private page. Storage capped at 50 MB a project. An admin portal: users, analytics, credit and storage grants, refunds, promo codes, a waitlist with CSV export, bulk email, and kill switches that stop sign-ups or new projects in one click while setting the price of every model per token.</p>
 <p>Production ran on a Google Cloud VM behind Nginx with Let's Encrypt certificates for the app and the WebSocket host, MongoDB reachable only from the machine, and pm2 keeping the processes alive. I ran a full GitLab instance with CI/CD: a push ran the tests, then a deploy stage logged in to the VM, pulled, built and reloaded. Mail went out from the company's own address. It worked like a small cloud service.</p>
-<figure>
-  <img src="../media/alephtex-app-control.webp" width="1344" height="950" alt="Admin App Controls: switches to block new registrations and new projects, a project creation cost of 2, and input and output token costs for four Gemini models." loading="lazy">
-  <figcaption>App Controls in the admin portal. Every price in the product could change without a deploy.</figcaption>
-</figure>
 
 <h2 id="running-it-as-a-company">Running it as a company</h2>
 <p>I was the founder and the CEO, and mostly the whole team. The pitch deck said "driven by a solo founder", and it was true; friends helped now and then. Microsoft for Startups gave Alephtex $1,000 of credits and Google's free credits covered the rest of the cloud. I wrote the code, ran the servers, handled the payments, answered the email.</p>

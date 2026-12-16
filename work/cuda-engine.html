@@ -58,6 +58,7 @@
 <li><a href="#the-floor-from-first-principles">The floor, from first principles</a></li>
 <li><a href="#fast-first-then-right">Fast first, then right</a></li>
 <li><a href="#what-i-built">What I built</a></li>
+<li><a href="#inside-the-kernels">Inside the kernels</a></li>
 <li><a href="#what-it-does">What it does</a></li>
 <li><a href="#what-s-left">What's left</a></li>
 <li><a href="#what-i-learned">What I learned</a></li>
@@ -72,6 +73,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html" aria-current="page">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -94,7 +96,7 @@
 <p>So: no PyTorch, no vLLM, no llama.cpp. Hand-written kernels for one chip (Ada, sm_89, 36 streaming multiprocessors, 256 GB/s of memory bandwidth, 32 MB of L2 cache) and one model, Qwen3.5-9B. The same model already ran on the same card through stock llama.cpp, which made it the obvious thing to measure against.</p>
 
 <h2 id="the-floor-from-first-principles">The floor, from first principles</h2>
-<p>Start with arithmetic, not code. To produce one token for one user, the GPU has to read every weight of the model once. The Q4_K_M weights, the same file llama.cpp and Ollama run, come to about 5 GB. The card moves about 255 GB per second. So one ordinary token takes at least</p>
+<p>Start with arithmetic, not code. To produce one token for one user, the GPU has to read every weight of the model once. The Q4_K_M weights, the same file llama.cpp and Ollama run, come to 5.15 GB. The card moves 255 GB per second. So one ordinary token takes at least</p>
 <p class="wide" style="font-family:var(--serif);font-size:var(--s-sub);text-align:center">5.0 GB ÷ 255 GB/s ≈ 20 ms, so at most about 50 tokens a second</p>
 <p>No kernel, however clever, beats that for a single user reading one token per pass. There are only two ways past it. Make one read of the weights serve many people at once: if 32 users share a step, the same 5 GB produces 32 tokens. Or make one read check several tokens for the same person. The engine does both.</p>
 
@@ -104,7 +106,7 @@
 
 <div class="instrument wide" data-demo="floor" aria-label="Decode throughput as more users share one read of the weights, with and without speculative decoding">
   <p class="i-title">Share the read</p>
-  <p class="i-sub">Measured in one session on the laptop, greedy decoding, short context. Dots are measurements; the lines join them. Laptop clocks drift by about 15% with temperature.</p>
+  <p class="i-sub">Measured in one session on the laptop, greedy decoding, short context. Dots are measurements; the lines join them. Laptop clocks drift by ±15% with temperature.</p>
 </div>
 
 <h2 id="what-i-built">What I built</h2>
@@ -166,7 +168,7 @@
 <rect class="n f" x="22" y="316" width="240" height="80" rx="6"/>
 <text class="t" text-anchor="middle" x="142.0" y="337.0">Weights</text>
 <text class="s" text-anchor="middle" x="142.0" y="354.0">exact Q4_K_M blocks, repacked into</text>
-<text class="s" text-anchor="middle" x="142.0" y="369.5">tiles a warp loads at once (about 4.8</text>
+<text class="s" text-anchor="middle" x="142.0" y="369.5">tiles a warp loads at once (4.80</text>
 <text class="s" text-anchor="middle" x="142.0" y="385.0">GiB)</text>
 <rect class="n f" x="276" y="316" width="240" height="64" rx="6"/>
 <text class="t" text-anchor="middle" x="396.0" y="337.0">DeltaNet state</text>
@@ -412,7 +414,25 @@
 <p>With greedy decoding, the speculative output is token-identical to plain decoding at every batch size from 1 to 32.</p>
 
 <h3>Every free megabyte becomes context</h3>
-<p>On an 8 GB card memory is the real budget. The engine builds its graphs, measures what they actually use, and gives everything left except 64 MB to the attention cache. One user gets about 60,000 tokens of context with speculation on, 88,000 without; 32 users share 10,000 with speculation, 38,000 without. An OpenAI-compatible server with continuous batching sits on top.</p>
+<p>On an 8 GB card memory is the real budget. The engine builds its graphs, measures what they actually use, and gives everything left except 64 MB to the attention cache. One user gets 60,000 tokens of context with speculation on, 88,000 without; 32 users share 10,000 with speculation, 38,000 without. An OpenAI-compatible server with continuous batching sits on top.</p>
+
+<h2 id="inside-the-kernels">Inside the kernels</h2>
+<p>Most of a token's time goes to reading weights, so the GEMM is built around one question: how few instructions can stand between a 4-bit number in memory and the tensor core?</p>
+<p>The trick is in the bits of a half-precision float. At 1024 the gap between neighbouring fp16 values is exactly 1, so if I OR a 4-bit weight into the low bits of 1024's bit pattern, I get 1024 plus the weight, exactly. One <code>LOP3</code> instruction does this for two weights at once. Subtracting 1024 and applying the block's scale and minimum is one more fused instruction. The 5- and 6-bit blocks keep their top bits in a separate plane, and those bits are ORed into the same float before the subtraction, so one path decodes all three formats bit-exactly.</p>
+<p>The converter also lays the weights out so that each thread's 16-byte load already sits where <code>mma.sync</code> expects it. The weights go from memory to registers to the tensor core, with no shared memory and no shuffles. The tensor cores add in fp16, which is twice as fast as fp32 on this card, but only over 32 products at a time; then the sum moves into fp32.</p>
+<div class="table-scroll wide">
+<table>
+  <caption>What the main kernels read, and how close they come to the card's 255 GB/s. Speeds are worked out from measured step times.</caption>
+  <thead><tr><th>Kernel</th><th>What it moves</th><th class="n">Speed</th></tr></thead>
+  <tbody>
+    <tr class="me"><td>Whole step, one user, plain decode</td><td>all 5.15 GB of weights per token</td><td class="n">211–227 GB/s</td></tr>
+    <tr><td>DeltaNet update, 32 users</td><td>768 MB of state, read once and written once</td><td class="n">201 GB/s</td></tr>
+    <tr><td>Matrix multiplies, 32 users</td><td>the weights, once per step for all 32</td><td class="n">187 GB/s</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Results don't depend on timing. Partial sums are added in a fixed order rather than with atomics, ties in the argmax go to the lower token id, a long attention row is split by its own length and not by how busy the GPU is, and the sampling noise comes from a hash of the seed and position. The same input gives the same bits, whoever else is in the batch.</p>
+<p>Two things here are still slower than they could be. The new prefill attention loses 6% on 1,000-token prompts (1,534 to 1,437 tokens a second) while winning big on long ones, and the int8 cache values are still converted one by one rather than with the same bit trick.</p>
 
 <h2 id="what-it-does">What it does</h2>
 <div class="table-scroll wide">
@@ -425,8 +445,8 @@
   </tbody>
 </table>
 </div>
-<p>Plain decode for one user, 41 tokens a second, is about 80% of the 50 the floor allows. With the draft head it's 91: past the one-token floor, because one read of the weights now checks several tokens. At 32 users the engine produces <mark>1,100 tokens a second</mark> from one 8 GB laptop GPU. Through the server, with streaming 256-token replies, 32 people get 943 tokens a second between them.</p>
-<p>Then correctness. On 2,048 tokens of WikiText-2, the engine's next-token distributions sit at a KL divergence of <mark>0.00007</mark> from a PyTorch reference running the same GGUF weights, agreeing on the top token 99.9% of the time. Quantising the original model to Q4_K_M costs about 600 times more than that; the engine adds almost nothing on top.</p>
+<p>Plain decode for one user, 41 tokens a second, is 82% of the 50 the floor allows. With the draft head it's 91: past the one-token floor, because one read of the weights now checks several tokens. At 32 users the engine produces <mark>1,100 tokens a second</mark> from one 8 GB laptop GPU. Through the server, with streaming 256-token replies, 32 people get 943 tokens a second between them.</p>
+<p>Then correctness. On 2,048 tokens of WikiText-2, the engine's next-token distributions sit at a KL divergence of <mark>0.00007</mark> from a PyTorch reference running the same GGUF weights, agreeing on the top token 99.9% of the time. Quantising the original model to Q4_K_M costs 600 times more than that; the engine adds almost nothing on top.</p>
 <div class="table-scroll wide">
 <table>
   <caption>Same GGUF weights, same prompts, greedy decoding.</caption>
@@ -437,17 +457,17 @@
   </tbody>
 </table>
 </div>
-<p>MMLU is identical, as it should be with the same weights. On Ollama's same 100 GSM8K questions the engine scored 83% against Ollama's 77%. It ran its 850 questions in 180 seconds, about 524 tokens a second; Ollama took 1,368 seconds for 700. Per question that is about 9 times less time, mostly because the engine answers many questions in one batch.</p>
+<p>MMLU is identical, as it should be with the same weights. On Ollama's same 100 GSM8K questions the engine scored 83% against Ollama's 77%. It ran its 850 questions in 180 seconds, 524 tokens a second; Ollama took 1,368 seconds for 700. Per question that is 9.2 times less time, mostly because the engine answers many questions in one batch.</p>
 
 <h2 id="what-s-left">What's left</h2>
-<p>A profile of one 32-user step says where the time goes. The matrix multiplies are about 72% of it and run at about 60% of the weight-bandwidth limit, so a faster 4-bit GEMM is the biggest lever left. The DeltaNet update already runs at memory bandwidth; only a smaller state format would speed it up, and that would change the numbers the model computes. Fusing the small kernels is worth at most 3%.</p>
+<p>A profile of one 32-user step says where the time goes. The matrix multiplies take 72% of it, so a faster 4-bit GEMM is the biggest lever left. The DeltaNet update already runs at memory bandwidth; only a smaller state format would speed it up, and that would change the numbers the model computes. Fusing the small kernels is worth at most 3%.</p>
 <p>With sampling turned on, about one sequence in eight drifts from plain decoding after a hundred or so tokens, at a near-tied sample, because the GEMM split chosen for a verify pass can differ in the last bits. Making that identical too is on the list.</p>
 
 <h2 id="what-i-learned">What I learned</h2>
 <p>Do the arithmetic before the code. The 20 ms floor told me in one line what a single user could ever get from plain decoding, and pointed the effort at the two ways around it: batching, and checking several guesses in one read.</p>
 <p>And measure correctness before speed. My first engine had better-looking numbers than this one, but I couldn't trust its output. The second time I built the reference first and kept a kernel only if it matched.</p>
 </article>
-<nav class="pagenav" aria-label="More projects"><a href="bayesian-rag.html">Earlier: Bayesian Active RAG</a><a href="rtx-unlock.html">Later: RTX 4070 laptop unlock</a></nav>
+<nav class="pagenav" aria-label="More projects"><a href="deepfake.html">Earlier: Deepfake detection</a><a href="rtx-unlock.html">Later: RTX 4070 laptop unlock</a></nav>
 
 </div>
 </main>

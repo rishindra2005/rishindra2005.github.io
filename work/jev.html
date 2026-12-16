@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A fast decision model, rebuilt in the open | Risheendra</title>
-<meta name="description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in about 12 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
+<meta name="description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in 12.2 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
 <meta property="og:title" content="A fast decision model, rebuilt in the open | Risheendra">
-<meta property="og:description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in about 12 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
+<meta property="og:description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in 12.2 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rishindra2005.github.io/work/jev.html">
 <meta property="og:site_name" content="Risheendra">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="A fast decision model, rebuilt in the open | Risheendra">
-<meta name="twitter:description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in about 12 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
+<meta name="twitter:description" content="Twelve days rebuilding a closed &quot;System One&quot; decision model in the open on a laptop GPU: Qwen3.5-0.8B cut to a 752M backbone with decision heads, 27.7% to 66.46% on a 22-task benchmark in 12.2 ms, then recurrent loops, LoRAs, latent-space losses and custom layers.">
 <meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
 <meta name="author" content="Risheendra">
 <meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
@@ -72,6 +72,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html" aria-current="page">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -200,7 +201,7 @@
 <p>On top I wrote the readout: a cross-attention "query fork" over the processed prompt, and separate heads for choices, scores and yes/no. The loss mixes cross-entropy with a Brier term, so the probabilities come out calibrated. The local server speaks the same wire format as Jev's SDK, so it's a drop-in replacement.</p>
 <!--dia:jev-arch-->
 <figure class="dia wide"><div class="dia-frame">
-<svg viewBox="0 0 800 260" width="800" height="260" style="min-width:744px;max-width:976px" role="img" aria-label="The decision model. A situation and typed questions go into Qwen3.5-0.8B cut down to a 752-million-parameter, 24-layer text backbone, 18 linear-attention and 6 full-attention layers, with the vision tower, language-model head and multi-token-prediction layers removed. A cross-attention query fork reads the processed prompt, and separate heads answer choices, scores and yes/no, returning calibrated probabilities in one forward pass in about 12 ms. Training mixes cross-entropy with a Brier term."><defs><marker id="jv1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="jv1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<svg viewBox="0 0 800 260" width="800" height="260" style="min-width:744px;max-width:976px" role="img" aria-label="The decision model. A situation and typed questions go into Qwen3.5-0.8B cut down to a 752-million-parameter, 24-layer text backbone, 18 linear-attention and 6 full-attention layers, with the vision tower, language-model head and multi-token-prediction layers removed. A cross-attention query fork reads the processed prompt, and separate heads answer choices, scores and yes/no, returning calibrated probabilities in one forward pass in 12.2 ms. Training mixes cross-entropy with a Brier term."><defs><marker id="jv1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="jv1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="n" x="8" y="76" width="150" height="86" rx="6"/>
 <text class="t" text-anchor="middle" x="83.0" y="99.5">Situation +</text>
 <text class="t" text-anchor="middle" x="83.0" y="116.5">questions</text>
@@ -231,7 +232,7 @@
 <text class="t" text-anchor="middle" x="746.0" y="100.2">Output</text>
 <text class="s" text-anchor="middle" x="746.0" y="117.2">calibrated</text>
 <text class="s" text-anchor="middle" x="746.0" y="132.8">probabilities,</text>
-<text class="s" text-anchor="middle" x="746.0" y="148.2">~12 ms</text>
+<text class="s" text-anchor="middle" x="746.0" y="148.2">12.2 ms</text>
 <path class="e k" d="M684.0,55.0 L691.0,55.0 L691.0,119.0 L698.0,119.0" marker-end="url(#jv1-ak)"/>
 <path class="e" d="M684.0,117.0 L691.0,117.0 L691.0,119.0 L698.0,119.0" marker-end="url(#jv1-a)"/>
 <path class="e" d="M684.0,179.0 L691.0,179.0 L691.0,119.0 L698.0,119.0" marker-end="url(#jv1-a)"/>
@@ -252,7 +253,7 @@
 <h2 id="pushing-the-boundaries">Pushing the boundaries</h2>
 <p>Then I tried everything I'd been curious about, one family at a time, on the same benchmark.</p>
 <h3>LoRAs, and a bug in the measurement</h3>
-<p>Training loss looked far better than validation loss, which smelled like overfitting. It wasn't, mostly. Training capped choices at 32 slots while validation used up to 151; focal loss shrank the training loss about 44 times on easy items; and the LoRA gradients were 28 times larger than the heads', so 99% of steps were clipped and the heads starved. Weight decay of 0.05 gave the lowest validation loss; a clip of 2.0 gave the best choice accuracy, 58.89% against 56.67%.</p>
+<p>Training loss looked far better than validation loss, which smelled like overfitting. It wasn't, mostly. Training capped choices at 32 slots while validation used up to 151; focal loss shrank the training loss 44 times on easy items; and the LoRA gradients were 28 times larger than the heads', so 99% of steps were clipped and the heads starved. Weight decay of 0.05 gave the lowest validation loss; a clip of 2.0 gave the best choice accuracy, 58.89% against 56.67%.</p>
 <h3>Recurrent loops</h3>
 <p>Can a small model think longer by running its top layers again? I looped layers 20 to 23 two and three times, trained through the unrolled loop. Some tasks liked it a lot: ARC from 66.6% to 71.5%, intent detection from 58.8% to 64.0%, hate-speech rating from 42.6% to 53.0%. On the full 500-item run, though, the looped champion scored 65.19% against 66.46% for the simple one, and cost 20 to 40% more time. Real per-task gains; no overall gain.</p>
 <h3>Custom layers</h3>
@@ -268,7 +269,7 @@
 <p>While it was fresh I made a narrated walkthrough of the whole thing, in the style of 3Blue1Brown: why decisions don't need token-by-token generation, the surgery on the backbone, the loop experiments and the scoring rules.</p>
 <figure class="wide">
   <video controls preload="none" playsinline poster="../media/jev-walkthrough-poster.jpg" width="1280" height="720"><source src="../media/jev-walkthrough.mp4" type="video/mp4"></video>
-  <figcaption>About 6 minutes 40 seconds, made in September 2026. The 71% it mentions is one task, ARC Challenge, in one of the loop experiments; across all 22 tasks the best result is the 66.46% above.</figcaption>
+  <figcaption>6.65 minutes, made in September 2026. The 71% it mentions is one task, ARC Challenge, in one of the loop experiments; across all 22 tasks the best result is the 66.46% above.</figcaption>
 </figure>
 
 <h2 id="what-i-learned">What I learned</h2>

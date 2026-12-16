@@ -58,6 +58,7 @@
 <li><a href="#the-learning-one-came-first">The learning one came first</a></li>
 <li><a href="#optima-from-first-principles">OPTIMA, from first principles</a></li>
 <li><a href="#measuring-it-honestly">Measuring it honestly</a></li>
+<li><a href="#all-the-numbers-wins-and-losses">All the numbers, wins and losses</a></li>
 <li><a href="#the-paper">The paper</a></li>
 <li><a href="#what-i-learned">What I learned</a></li>
 </ol>
@@ -71,6 +72,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -84,7 +86,7 @@
 <article class="prose">
 <p class="crumb"><a href="../index.html#below">Back to the story</a></p>
 <h1>OPTIMA</h1>
-<p class="lead">OPTIMA is my second Linux CPU scheduler, built from three textbook algorithms instead of learning. On my bare laptop, against Linux's default scheduler, it cut the delay of a message between two processes from <mark>1.70 to 1.26 µs</mark> (26% lower), moved 35% more pipe messages a second, and built the Linux kernel in 10.22 s instead of 13.58. Its weak spot is the request tail: 39.74 ms at the 99th percentile, against the default's 26.40.</p>
+<p class="lead">OPTIMA is my second Linux CPU scheduler, built from three textbook algorithms instead of learning. On my bare laptop, against Linux's default scheduler, it cut the delay of a message between two processes from <mark>1.70 to 1.26 µs</mark> (26% lower), moved 35% more pipe messages a second, and spread CPU time between threads 70 times more evenly. Its weak spot is the request tail: 39.74 ms at the 99th percentile, against the default's 26.40.</p>
 <blockquote class="page-q"><p>“Simplicity is prerequisite for reliability.”</p><cite>Edsger W. Dijkstra</cite></blockquote>
 <p>It started from one observation: my laptop has four fast cores and eight slow ones, and Linux treats them nearly the same.</p>
 
@@ -229,12 +231,38 @@
 <p>The two rigs don't agree, and both matter. Here they are side by side, OPTIMA against Linux's default (CFS/EEVDF):</p>
 <div class="instrument wide">
   <p class="i-title">OPTIMA against the default scheduler</p>
-  <div class="chart" style="height:400px" role="img" aria-label="Pipe latency: VM 16.06 to 2.55 microseconds, bare metal 1.70 to 1.26. Pipe throughput: VM 62,335 to 392,691 messages per second, bare metal 587 thousand to 794 thousand. Kernel compile: VM 3.29 to 6.03 seconds, slower; bare metal 13.58 to 10.22 seconds, faster." data-chart='{"type":"pairs","groups":[{"label":"Pipe latency, VM (lower is better)","delta":"−84%","a":{"value":16.06,"text":"default 16.06 µs"},"b":{"value":2.55,"text":"OPTIMA 2.55 µs"}},{"label":"Pipe latency, bare metal","delta":"−26%","a":{"value":1.70,"text":"default 1.70 µs"},"b":{"value":1.26,"text":"OPTIMA 1.26 µs"}},{"label":"Pipe throughput, VM (higher is better)","delta":"+530%","a":{"value":62335,"text":"default 62,335/s"},"b":{"value":392691,"text":"OPTIMA 392,691/s"}},{"label":"Pipe throughput, bare metal","delta":"+35%","a":{"value":587,"text":"default 587k/s"},"b":{"value":794,"text":"OPTIMA 794k/s"}},{"label":"Kernel compile, VM (lower is better)","delta":"+83% slower","bad":1,"a":{"value":3.29,"text":"default 3.29 s"},"b":{"value":6.03,"text":"OPTIMA 6.03 s"}},{"label":"Kernel compile, bare metal","delta":"−25%","a":{"value":13.58,"text":"default 13.58 s"},"b":{"value":10.22,"text":"OPTIMA 10.22 s"}}]}'></div>
+  <div class="chart" style="height:400px" role="img" aria-label="Pipe latency: VM 16.06 to 2.55 microseconds, bare metal 1.70 to 1.26. Pipe throughput: VM 62,335 to 392,691 messages per second, bare metal 587 thousand to 794 thousand. Kernel compile in the VM: 3.29 to 6.03 seconds, slower." data-chart='{"type":"pairs","groups":[{"label":"Pipe latency, VM (lower is better)","delta":"−84%","a":{"value":16.06,"text":"default 16.06 µs"},"b":{"value":2.55,"text":"OPTIMA 2.55 µs"}},{"label":"Pipe latency, bare metal","delta":"−26%","a":{"value":1.70,"text":"default 1.70 µs"},"b":{"value":1.26,"text":"OPTIMA 1.26 µs"}},{"label":"Pipe throughput, VM (higher is better)","delta":"+530%","a":{"value":62335,"text":"default 62,335/s"},"b":{"value":392691,"text":"OPTIMA 392,691/s"}},{"label":"Pipe throughput, bare metal","delta":"+35%","a":{"value":587,"text":"default 587k/s"},"b":{"value":794,"text":"OPTIMA 794k/s"}},{"label":"Kernel compile, VM (lower is better)","delta":"+83% slower","bad":1,"a":{"value":3.29,"text":"default 3.29 s"},"b":{"value":6.03,"text":"OPTIMA 6.03 s"}}]}'></div>
   <p class="out">In each pair the first bar is the default scheduler and the second is OPTIMA. From the VM and bare-metal reports in the repository.</p>
 </div>
 <p>Where programs talk to each other, OPTIMA wins on both rigs. In the VM it also moved loopback network traffic from 57.6 to 111.5 Gbit/s and cut the worst cyclictest latency spike from 8,383 to 450 µs, with zero audio dropouts against 3.67 for the default. Two caveats belong next to that.</p>
 <p>The VM's default scheduler was unusually slow (16.06 µs against 1.70 on bare metal), which inflates the 84%. And the stock sched_ext schedulers, rusty and rlfifo, get much of the same messaging and audio gain in the VM, so part of the credit belongs to sched_ext and to the wake-up handoff itself.</p>
-<p>Where it loses: in the VM, heavy number-crunching. Kernel compile took 83% longer and sysbench CPU throughput fell 48.5%, and schbench's request tail grew 343%, a bimodal profile I describe in the paper. On bare metal, compile went the other way and got faster, while schbench's wake-up median rose from 3 to 33 µs and its 99th-percentile request latency from 26.40 to 39.74 ms. So the trade-off depends on the machine under it.</p>
+<p>Where it loses: in the VM, heavy number-crunching. Kernel compile took 83% longer and sysbench CPU throughput fell 48.5%, and schbench's request tail grew 343%, a bimodal profile I describe in the paper. On bare metal, compile looked faster (10.22 s against 13.58), but the default ran first with a cold cache and every sched_ext scheduler beat it by the same margin, so I don't count it. Meanwhile schbench's wake-up median rose from 3 to 33 µs and its 99th-percentile request latency from 26.40 to 39.74 ms. So the trade-off depends on the machine under it.</p>
+
+<h2 id="all-the-numbers-wins-and-losses">All the numbers, wins and losses</h2>
+<p>The VM rows are means of three runs; the bare-metal and container rows are single runs. Lower is better unless marked.</p>
+<div class="table-scroll wide">
+<table>
+  <caption>OPTIMA against Linux's default (CFS/EEVDF). VM: 12 pinned virtual CPUs on 2 fast and 4 slow cores. Container: the same cores fenced with cgroups on the bare laptop. Energy: read from the CPU's RAPL counters, five runs.</caption>
+  <thead><tr><th>Test</th><th>Where</th><th class="n">Default</th><th class="n">OPTIMA</th><th class="n">Change</th></tr></thead>
+  <tbody>
+    <tr class="me"><td>Message between two processes (pipe)</td><td>bare metal</td><td class="n">1.70 µs</td><td class="n">1.26 µs</td><td class="n">−26%, best of 10</td></tr>
+    <tr class="me"><td>Message between two processes (pipe)</td><td>VM</td><td class="n">16.06 µs</td><td class="n">2.55 ± 0.05 µs</td><td class="n">−84%</td></tr>
+    <tr class="me"><td>Slowest 1% of wake-ups (schbench)</td><td>bare metal</td><td class="n">3.48 ms</td><td class="n">1.35 ms</td><td class="n">−61%</td></tr>
+    <tr class="me"><td>Spread of work between threads (sysbench σ)</td><td>VM</td><td class="n">2,303</td><td class="n">46</td><td class="n">−98%</td></tr>
+    <tr class="me"><td>Loopback network (higher is better)</td><td>VM</td><td class="n">57.6 Gbit/s</td><td class="n">111.5 Gbit/s</td><td class="n">+94%</td></tr>
+    <tr class="me"><td>Redis GET, slowest 1%</td><td>container</td><td class="n">0.231 ms</td><td class="n">0.111 ms</td><td class="n">−52%</td></tr>
+    <tr class="me"><td>Energy for 100,000 pipe messages</td><td>bare metal</td><td class="n">4.01 J</td><td class="n">3.10 J</td><td class="n">−23%</td></tr>
+    <tr><td>Slowest 1% of requests (schbench)</td><td>VM</td><td class="n">38.5 ms</td><td class="n">170.8 ms</td><td class="n">+343%</td></tr>
+    <tr><td>Slowest 1% of requests (schbench)</td><td>bare metal</td><td class="n">26.4 ms</td><td class="n">39.7 ms</td><td class="n">+51%</td></tr>
+    <tr><td>Kernel compile</td><td>VM</td><td class="n">3.29 s</td><td class="n">6.03 s</td><td class="n">+83%</td></tr>
+    <tr><td>sysbench CPU (higher is better)</td><td>VM</td><td class="n">11,712/s</td><td class="n">6,028/s</td><td class="n">−49%</td></tr>
+    <tr><td>Redis GET, slowest 1%</td><td>VM</td><td class="n">250 µs</td><td class="n">319 µs</td><td class="n">+28%</td></tr>
+    <tr><td>API gateway, slowest 1%</td><td>VM</td><td class="n">77.0 ms</td><td class="n">100.8 ms</td><td class="n">+31%</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Redis shows why I keep both rigs: its tail halved in the container and got 28% worse in the VM. I also wrote a small order-matching engine, two threads and a lock-free ring like an exchange's core, to see if any of this helped trading-style work. One run cut its slowest 1% of orders by 36%; three more in the VM disagreed, and by median the default won. What held up was the spread: OPTIMA's median stayed between <mark>154 and 292 µs</mark> across runs, the default's between 184 and 1,207. I don't count it as a win.</p>
+<p>One correction. My first container results showed OPTIMA four to five times better than the default. The default had been squeezed to 1,340 sysbench events a second by a broken setup; fixed, it did 6,482. I threw that file away and reran everything, and these tables come from the reruns.</p>
 
 <h2 id="the-paper">The paper</h2>
 <p>I wrote OPTIMA up as a 12-page systems paper in USENIX format, with a separate document of proofs for the scheduling model and an artifact bundle so anyone can rebuild the rig and rerun every number. The <a href="https://github.com/rishindra2005/scx_optima">public repository</a> has the bundle and every benchmark report. I'm preparing a workshop submission.</p>

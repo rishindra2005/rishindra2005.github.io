@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deepfake detection that admits what it cannot see | Risheendra</title>
+<meta name="description" content="My AI302 team project: nine detectors stitched into one small fusion network over video, frequency and audio, with checks for fully AI-generated video and cloned voices. 0.99 AUC on the data it knows, 0.55 on a dataset it has never seen, and both numbers are on the page.">
+<meta property="og:title" content="Deepfake detection that admits what it cannot see | Risheendra">
+<meta property="og:description" content="My AI302 team project: nine detectors stitched into one small fusion network over video, frequency and audio, with checks for fully AI-generated video and cloned voices. 0.99 AUC on the data it knows, 0.55 on a dataset it has never seen, and both numbers are on the page.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rishindra2005.github.io/work/deepfake.html">
+<meta property="og:site_name" content="Risheendra">
+<meta property="og:image" content="https://rishindra2005.github.io/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hi, I'm Risheendra. Operating systems, Linux schedulers, GPU code, and a startup.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deepfake detection that admits what it cannot see | Risheendra">
+<meta name="twitter:description" content="My AI302 team project: nine detectors stitched into one small fusion network over video, frequency and audio, with checks for fully AI-generated video and cloned voices. 0.99 AUC on the data it knows, 0.55 on a dataset it has never seen, and both numbers are on the page.">
+<meta name="twitter:image" content="https://rishindra2005.github.io/media/og.png">
+<meta name="author" content="Risheendra">
+<meta name="theme-color" content="#F3F6F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12191C" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://rishindra2005.github.io/work/deepfake.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<link rel="stylesheet" href="../css/site.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body class="is-work">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="site-name" href="../index.html">Risheendra</a>
+    <p class="site-tag">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html#story">Story</a>
+      <a href="../index.html#work" aria-current="page">The deep ones</a>
+      <a href="../timeline.html">Timeline</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+<aside class="rail" aria-label="Site index">
+<a class="rail-name" href="../index.html">Risheendra</a>
+<p class="rail-sub">Computer science student. I write operating systems, Linux schedulers and GPU code, and I ran a startup.</p>
+<ul class="rail-nav">
+<li><a href="../index.html#story">Story</a></li>
+<li><a href="../index.html#work">The deep ones</a></li>
+<li><a href="../timeline.html">Timeline</a></li>
+<li><a href="../index.html#contact">Contact</a></li>
+</ul>
+<p class="rail-h">On this page</p><ol class="rail-toc">
+<li><a href="#why-stitch-detectors-together">Why stitch detectors together</a></li>
+<li><a href="#what-is-ours-and-what-is-borrowed">What is ours and what is borrowed</a></li>
+<li><a href="#the-numbers-with-the-catch">The numbers, with the catch</a></li>
+<li><a href="#fully-generated-video-and-cloned-voices">Fully generated video and cloned voices</a></li>
+<li><a href="#what-breaks-it">What breaks it</a></li>
+<li><a href="#running-it">Running it</a></li>
+<li><a href="#what-i-take-from-it">What I take from it</a></li>
+</ol>
+<p class="rail-h">The deep ones</p><ul class="rail-work">
+<li><a href="alephtex.html">Alephtex</a></li>
+<li><a href="sd-club.html">SD club platform</a></li>
+<li><a href="my-cool-os.html">my_cool_os</a></li>
+<li><a href="rdtai.html">scx_rdtai</a></li>
+<li><a href="optima.html">OPTIMA</a></li>
+<li><a href="x402.html">x402-avm</a></li>
+<li><a href="prime.html">Billionth prime</a></li>
+<li><a href="jev.html">Fast decision model</a></li>
+<li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html" aria-current="page">Deepfake detection</a></li>
+<li><a href="cuda-engine.html">CUDA engine</a></li>
+<li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
+<li><a href="multicore.html">Multicore server</a></li>
+<li><a href="wa-desk.html">wa-desk</a></li>
+</ul>
+<p class="rail-foot"><a href="https://github.com/rishindra2005">GitHub</a> <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> <a href="https://huggingface.co/risheendra">Hugging Face</a></p>
+</aside>
+<div class="page">
+<main id="main">
+<div class="wrap">
+<article class="prose">
+<p class="crumb"><a href="../index.html#autumn">Back to the story</a></p>
+<h1>Deepfake detection</h1>
+<p class="lead">A program that takes a video and says whether the face was swapped, the whole clip was generated, or the voice was cloned. We built it for my machine learning course (AI302) in December 2026, three students and a professor guiding us. The part I care about is not the score. It is that the score changes from 0.99 to 0.55 depending on whether the detector has seen the dataset before, and we measured that instead of hiding it.</p>
+<blockquote class="page-q"><p>“The first principle is that you must not fool yourself, and you are the easiest person to fool.”</p><cite>Richard Feynman</cite></blockquote>
+
+<h2 id="why-stitch-detectors-together">Why stitch detectors together</h2>
+<p>Training one big network from scratch on a single laptop GPU would have given us one more model that memorises one dataset. Good public detectors already exist, each trained on a different dataset, so we froze nine of them and trained only the part that decides how much to trust each one.</p>
+<p>Every clip is cut to 16 frames, the face is found and cropped, and the audio is pulled out at 16 kHz. Five pretrained visual detectors, a frequency network and three audio models each turn that into a score and an embedding, and we store those once on disk. A small fusion network then learns from the stored numbers, so training takes minutes and not hours. It lets the experts attend to each other, weighs them per frame, follows them over time with a recurrent layer and a dilated convolution, and ignores the ones that are missing, which is what happens when a clip has no sound.</p>
+
+<!--dia:deepfake-arch-->
+<figure class="dia wide"><div class="dia-frame">
+<svg viewBox="0 0 800 330" width="800" height="330" style="min-width:744px;max-width:976px" role="img" aria-label="The pipeline. A video is cut into 16 frames and 16 kilohertz audio. Faces are cropped. Five pretrained visual detectors, our own frequency network and three audio models each produce an embedding and a fake score, stored in a cache. A small fusion network with gated cross-modal attention, a Bi-GRU and a dilated convolution reads the cache. A cascade then checks provenance metadata, an AI-generated-video head, the face-swap fusion score and an AI-voice head, and returns one of five verdicts."><defs><marker id="df-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="df-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+<rect class="n" x="8" y="20" width="150" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="83" y="49">Video in</text>
+<text class="s" text-anchor="middle" x="83" y="66">16 frames, faces cropped,</text>
+<text class="s" text-anchor="middle" x="83" y="81">audio at 16 kHz</text>
+<rect class="n" x="190" y="8" width="210" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="295" y="32">Nine experts, frozen</text>
+<text class="s" text-anchor="middle" x="295" y="50">5 pretrained visual</text>
+<text class="s" text-anchor="middle" x="295" y="66">1 frequency CNN (ours)</text>
+<text class="s" text-anchor="middle" x="295" y="82">3 audio (one ours)</text>
+<rect class="n f" x="430" y="20" width="150" height="72" rx="6"/>
+<text class="t" text-anchor="middle" x="505" y="49">Feature cache</text>
+<text class="s" text-anchor="middle" x="505" y="66">embedding + fake score</text>
+<text class="s" text-anchor="middle" x="505" y="81">per expert, per frame</text>
+<rect class="n k" x="610" y="8" width="182" height="96" rx="6"/>
+<text class="t" text-anchor="middle" x="701" y="32">Fusion network</text>
+<text class="s" text-anchor="middle" x="701" y="50">gated cross-modal attention</text>
+<text class="s" text-anchor="middle" x="701" y="66">Bi-GRU + dilated conv</text>
+<text class="s" text-anchor="middle" x="701" y="82">missing-expert mask</text>
+<path class="e" d="M158,56 L188,56" marker-end="url(#df-a)"/>
+<path class="e" d="M400,56 L428,56" marker-end="url(#df-a)"/>
+<path class="e k" d="M580,56 L608,56" marker-end="url(#df-ak)"/>
+<rect class="grp k" x="8" y="150" width="784" height="172" rx="8"/><text class="h" x="18" y="168">Verdict cascade, checked in this order</text>
+<rect class="n" x="24" y="182" width="170" height="66" rx="6"/>
+<text class="t" text-anchor="middle" x="109" y="208">1. Provenance</text>
+<text class="s" text-anchor="middle" x="109" y="226">signed "AI-made" tag?</text>
+<rect class="n" x="212" y="182" width="170" height="66" rx="6"/>
+<text class="t" text-anchor="middle" x="297" y="208">2. Whole clip generated?</text>
+<text class="s" text-anchor="middle" x="297" y="226">trained head, p ≥ 0.358</text>
+<rect class="n k" x="400" y="182" width="170" height="66" rx="6"/>
+<text class="t" text-anchor="middle" x="485" y="208">3. Face swap?</text>
+<text class="s" text-anchor="middle" x="485" y="226">fusion, larger of video/audio</text>
+<rect class="n" x="588" y="182" width="190" height="66" rx="6"/>
+<text class="t" text-anchor="middle" x="683" y="208">4. Cloned voice?</text>
+<text class="s" text-anchor="middle" x="683" y="226">fine-tuned XLSR, p ≥ 0.93</text>
+<path class="e" d="M194,215 L210,215" marker-end="url(#df-a)"/>
+<path class="e" d="M382,215 L398,215" marker-end="url(#df-a)"/>
+<path class="e" d="M570,215 L586,215" marker-end="url(#df-a)"/>
+<text class="s" text-anchor="middle" x="400" y="282">Result: REAL, FAKE, AI-GENERATED, AI-VOICE or NO_FACE, with Grad-CAM, spectrum and SHAP views</text>
+<path class="e k" d="M701,104 L701,128 L400,128 L400,150" marker-end="url(#df-ak)"/>
+</svg>
+</div><figcaption>One pass through the system. The fusion network is the part we trained on the cached scores; the heads in the cascade were trained separately. <span class="swipe">Swipe to see all of it.</span></figcaption></figure>
+<!--/dia:deepfake-arch-->
+
+<h2 id="what-is-ours-and-what-is-borrowed">What is ours and what is borrowed</h2>
+<p>Most of the detectors are other people's work, used under their licences: an EfficientNet-B7 from the 2019 Kaggle deepfake challenge, a ConvNeXt+Swin model called GenConViT, a small ViT from Community Forensics, two MS-EffGCViT networks, and two Wav2Vec 2.0 voice detectors. Two of the licences matter: the GenConViT weights are non-commercial, and one helper package pulls in an AGPL library, so this could not ship as a product as it stands.</p>
+<p>What we trained ourselves is a frequency network (FFT spectrum, block-DCT coefficients and a noise residual, in three branches), an audio CNN on log-Mel features (0.35 million parameters), the fusion network (11.8 MB), a head that spots fully generated video, and a voice detector made by fine-tuning the top four layers of a Wav2Vec 2.0 model.</p>
+
+<h2 id="the-numbers-with-the-catch">The numbers, with the catch</h2>
+<p>The final model scores very well on the datasets it knows. The table is the model that ships, on held-out test splits of each dataset.</p>
+<div class="table-scroll wide"><table>
+<caption>Final model on held-out test splits.</caption>
+<thead><tr><th>Test set</th><th class="n">Videos</th><th class="n">AUC</th><th class="n">Accuracy</th></tr></thead>
+<tbody>
+<tr><td>FakeAVCeleb (video + audio)</td><td class="n">2,564</td><td class="n">1.000</td><td class="n">99.8%</td></tr>
+<tr><td>FaceForensics++</td><td class="n">280</td><td class="n">0.995</td><td class="n">96.1%</td></tr>
+<tr><td>DFDC</td><td class="n">240</td><td class="n">0.992</td><td class="n">95.8%</td></tr>
+<tr><td>Celeb-DF v2</td><td class="n">518</td><td class="n">0.996</td><td class="n">96.5%</td></tr>
+</tbody></table></div>
+<p>That table flatters us, and we knew why. Several of the borrowed detectors were already trained on FaceForensics++, DFDC or Celeb-DF, so on those sets the system has effectively seen the answers. So each expert carries a note of what it was pretrained on, and we repeated the test by hiding one whole dataset from the fusion network and removing every expert that had seen it.</p>
+<div class="table-scroll wide"><table>
+<caption>Same model family, with and without prior exposure to the dataset.</caption>
+<thead><tr><th>Held-out dataset</th><th class="n">AUC, seen</th><th class="n">AUC, never seen</th></tr></thead>
+<tbody>
+<tr><td>FakeAVCeleb</td><td class="n">1.000</td><td class="n">0.945</td></tr>
+<tr><td>Celeb-DF v2</td><td class="n">0.996</td><td class="n">0.903</td></tr>
+<tr><td>FaceForensics++</td><td class="n">0.995</td><td class="n">0.811</td></tr>
+<tr><td>DFDC</td><td class="n">0.992</td><td class="n">0.545</td></tr>
+</tbody></table></div>
+<p>An AUC of 0.5 is a coin flip, so on DFDC with no prior exposure the system is close to guessing. We kept that row in the README, the deck and here. The test sets are also small, a few hundred videos each, so the intervals are wide (DFDC unseen: 0.47 to 0.62). A frequency network we trained on FakeAVCeleb reached 0.975 there and 0.57 on FaceForensics++: it learned that dataset, not faking.</p>
+
+<h2 id="fully-generated-video-and-cloned-voices">Fully generated video and cloned voices</h2>
+<p>Face-swap detectors look for blending seams on a real face. A clip made end to end by a video model has no seams, so the cascade has separate checks. A small trained head over three frozen image models reaches AUC 0.985 on 280 clips, against 0.58 for the off-the-shelf detector it is built on. Holding out one generator at a time it scored between 0.94 and 1.00 for nine of them, with Veo 3 the hardest.</p>
+<p>It also has a clear weakness. When we held out Pexels stock footage as a real source, 63% of it was flagged as AI. Real footage in a style the head never saw looks synthetic to it. For voices, fine-tuning gave an AUC of 0.88 on Deepfake-Eval-2024 against 0.51 to 0.72 for the off-the-shelf models, but at the cautious threshold we chose (0.7% false alarms) it catches 61.7% of cloned voices.</p>
+
+<h2 id="what-breaks-it">What breaks it</h2>
+<p>We degraded FaceForensics++ test videos and re-ran the whole system. AUC is 0.99 clean, 0.88 at 100 kbps H.264, 0.74 at half resolution, 0.64 after a blur, and 0.66 at a simulated worst-case compression (CRF 40; the real FaceForensics++ c40 files were not available, so the file says simulated). A clip that has been through a messaging app is closer to the bottom of that table than the top.</p>
+
+<h2 id="running-it">Running it</h2>
+<p>A FastAPI app takes an upload and returns the verdict with the evidence: Grad-CAM heat maps on each face, the frequency spectrum, which expert the network trusted per frame, and SHAP values per expert and per modality. The fusion network and two experts export to ONNX with a maximum difference under 4e-5 from PyTorch, and under TensorRT FP16 on my laptop's RTX 4070 the fusion step takes 0.81 ms and 15,283 sequences per second. The whole pipeline, with face detection and the heavy experts, runs 4.42 frames a second. A Docker image builds and serves the app, but we only tested it on CPU. Training was tracked in MLflow with a watchdog for NaN losses, loss spikes and calibration drift.</p>
+
+<h2 id="what-i-take-from-it">What I take from it</h2>
+<p>The fusion network is the easy part. The hard part is knowing which of your own numbers to believe. The 0.99 figures are real measurements, and still tell you almost nothing about a video from somewhere new. If I did it again I would start from the leave-one-dataset-out table and treat the in-domain one as a sanity check. The next steps in our write-up are more varied real footage, training that is adversarial across datasets, and replacing the non-commercial and AGPL parts.</p>
+</article>
+<nav class="pagenav" aria-label="More projects"><a href="bayesian-rag.html">Earlier: Bayesian Active RAG</a><a href="cuda-engine.html">Later: A CUDA engine for Qwen3.5-9B</a></nav>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Risheendra, B.Tech (Hons.) CSE, Aurora University, 2024 to 2028.</p>
+    <p><a href="https://github.com/rishindra2005">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/risheendra">LinkedIn</a> &nbsp; <a href="https://huggingface.co/risheendra">Hugging Face</a> &nbsp; rishindra.hackbox@gmail.com</p>
+    <p>Every number on this site comes from a log, a benchmark file, a repository or a commit. Where I could not find the file, the number is not here.</p>
+  </div>
+</footer>
+</div>
+</div>
+<script src="../js/site.js"></script>
+</body>
+</html>

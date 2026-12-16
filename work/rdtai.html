@@ -61,6 +61,7 @@
 <li><a href="#from-a-tree-to-a-table">From a tree to a table</a></li>
 <li><a href="#what-it-did">What it did</a></li>
 <li><a href="#what-it-cost">What it cost</a></li>
+<li><a href="#all-the-numbers-wins-and-losses">All the numbers, wins and losses</a></li>
 <li><a href="#upstream-and-a-companion">Upstream, and a companion</a></li>
 <li><a href="#the-paper">The paper</a></li>
 <li><a href="#what-i-learned">What I learned</a></li>
@@ -75,6 +76,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -265,14 +267,14 @@
 
 <h2 id="from-a-tree-to-a-table">From a tree to a table</h2>
 <p>It didn't start as a table. The first version, on 26 March, was a hand-built decision tree stored in a kernel map: is the wait long, is the cache busy, is the burst short, then pick a move. My commit message on the first test run says it plainly: "works but not much improvements".</p>
-<p>A tree only knows the questions I thought to ask. So I replaced it with the state table, and in early April the learner ran end to end. In June I benchmarked it against the other sched_ext schedulers and wrote up where it won and where it lost. In September I acted on the losses: the cache veto on migration, per-core reward tallies, and batched table updates.</p>
+<p>A tree only knows the questions I thought to ask. So I replaced it with the state table, and in early April the learner ran end to end. On 2 April I benchmarked it against the other sched_ext schedulers, and in June I wrote up where it won and where it lost. In September I acted on the losses: the cache veto on migration, per-core reward tallies, and batched table updates.</p>
 
 <h2 id="what-it-did">What it did</h2>
-<p>In my June runs it was best at the thing users feel most, the slowest requests. In schbench, a benchmark that imitates a server under heavy load, the slowest 0.1% of requests finished in 20.96 ms. The scheduler it grew from, scx_rusty, took 64.70 ms.</p>
+<p>In my April runs it was best at the thing users feel most, the slowest requests. In schbench, a benchmark that imitates a server under heavy load, the slowest 0.1% of requests finished in 20.96 ms. The scheduler it grew from, scx_rusty, took 64.70 ms.</p>
 <div class="instrument wide">
-  <p class="i-title">Slowest 0.1% of requests, schbench, June runs</p>
+  <p class="i-title">Slowest 0.1% of requests, schbench, April runs</p>
   <div class="chart" style="height:210px" role="img" aria-label="Request latency at the 99.9th percentile: scx_rdtai 20.96 ms, scx_rustland 45.25 ms, scx_rlfifo 48.19 ms, scx_rusty 64.70 ms. Lower is better." data-chart='{"type":"bars","max":70,"rows":[{"label":"scx_rdtai (mine)","value":20.96,"text":"20.96 ms","hi":1},{"label":"scx_rustland","value":45.248,"text":"45.25 ms"},{"label":"scx_rlfifo","value":48.192,"text":"48.19 ms"},{"label":"scx_rusty, where it started","value":64.704,"text":"64.70 ms","base":1}]}'></div>
-  <p class="out">Lower is better. From my June benchmark report.</p>
+  <p class="out">Lower is better. From my April benchmark run, written up in June.</p>
 </div>
 <p>The same runs had it moving 121.24 Gbit/s over the loopback network, against 78.23 for rusty, and building the Linux kernel within half a second of the fastest.</p>
 <p>In October I ran a bigger comparison on the bare laptop, all 24 threads, against nine other schedulers including the Linux default. rdtai again had the shortest tail: 17.50 ms at the 99th percentile, against 26.40 ms for the default.</p>
@@ -284,9 +286,30 @@
 
 <h2 id="what-it-cost">What it cost</h2>
 <p>rdtai pays for its short request tail in three places.</p>
-<p>First, wake-ups. In the June runs the slowest 1% of wake-ups took 7.96 ms, where the plain FIFO scheduler took 1.99. On bare metal it was 9.07 ms against the default's 3.48. My reading of it: the table learns to hold back minor background threads so the busy ones keep running, and the held-back threads notice.</p>
-<p>Second, the cache. In June it had the highest cache-miss rate of the four, 20.71% against 13.45% for FIFO, because the migrate move was too eager. That's what the September cache veto was for, and on bare metal in October its rate was down to 12.82%, below the default's 14.12%.</p>
+<p>First, wake-ups. In the April runs the slowest 1% of wake-ups took 7.96 ms, where the plain FIFO scheduler took 1.99. On bare metal it was 9.07 ms against the default's 3.48. My reading of it: the table learns to hold back minor background threads so the busy ones keep running, and the held-back threads notice.</p>
+<p>Second, the cache. In April it had the highest cache-miss rate of the four, 20.71% against 13.45% for FIFO, because the migrate move was too eager. That's what the September cache veto was for, and on bare metal in October its rate was down to 12.82%, below the default's 14.12%.</p>
 <p>Third, very short jobs. Measuring and looking up every decision has a cost, and for tiny Redis lookups the median went from 0.079 ms under rustland to 0.215 ms. On bare metal, hackbench, which is almost nothing but short messages, took 0.289 s against the default's 0.144.</p>
+
+<h2 id="all-the-numbers-wins-and-losses">All the numbers, wins and losses</h2>
+<p>Charts pick one test. Here is the October table against Linux's default scheduler, with the losses left in. Each row is <mark>one run</mark>, so treat small gaps as noise.</p>
+<div class="table-scroll wide">
+<table>
+  <caption>scx_rdtai against Linux's default (EEVDF). "Bare metal" is the whole laptop, 24 threads; "container" is 12 threads fenced off with cgroups and half the L3 cache. Lower is better except where marked.</caption>
+  <thead><tr><th>Test</th><th>Where</th><th class="n">Default</th><th class="n">scx_rdtai</th><th class="n">Change</th></tr></thead>
+  <tbody>
+    <tr class="me"><td>Slowest 1% of requests (schbench)</td><td>bare metal</td><td class="n">26.40 ms</td><td class="n">17.50 ms</td><td class="n">−34%, best of 10</td></tr>
+    <tr class="me"><td>Slowest 0.1% of requests (schbench)</td><td>container</td><td class="n">15.34 ms</td><td class="n">10.80 ms</td><td class="n">−30%, best of 10</td></tr>
+    <tr class="me"><td>Redis GET, slowest 1%</td><td>container</td><td class="n">0.231 ms</td><td class="n">0.199 ms</td><td class="n">−14%</td></tr>
+    <tr class="me"><td>Cache-miss rate</td><td>bare metal</td><td class="n">14.12%</td><td class="n">12.82%</td><td class="n">−9%</td></tr>
+    <tr class="me"><td>Spread of work between threads (sysbench σ)</td><td>bare metal</td><td class="n">1,077</td><td class="n">598</td><td class="n">−44%</td></tr>
+    <tr><td>Slowest 1% of wake-ups (schbench)</td><td>bare metal</td><td class="n">3.48 ms</td><td class="n">9.07 ms</td><td class="n">+161%</td></tr>
+    <tr><td>hackbench, processes</td><td>bare metal</td><td class="n">0.144 s</td><td class="n">0.289 s</td><td class="n">2× slower</td></tr>
+    <tr><td>Loopback network (higher is better)</td><td>container</td><td class="n">126.3 Gbit/s</td><td class="n">84.8 Gbit/s</td><td class="n">−33%</td></tr>
+    <tr><td>Worst timer delay (cyclictest)</td><td>container</td><td class="n">48 µs</td><td class="n">169 µs</td><td class="n">3.5× worse</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The cache veto has a cleaner before-and-after. On 30 September I ran the benchmarks at 10:16, added the veto, and ran them again at 12:01. Redis median latency went from 0.183 to <mark>0.079 ms</mark>, loopback network from 71 to 107 Gbit/s, and the worst timer delay from 402 to 214 µs. hackbench got 8% slower. A third run that afternoon swung the worst timer delay to 1,101 µs, which is why I don't lean on any single run.</p>
 
 <h2 id="upstream-and-a-companion">Upstream, and a companion</h2>
 <p>I offered rdtai to the sched_ext project as a pull request. The maintainer closed it within hours and asked for what kernel projects expect: a series of small, descriptive commits, each with a clear plan and motivation. That was fair, and it changed how I write commits.</p>

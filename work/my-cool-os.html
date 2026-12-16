@@ -71,6 +71,7 @@
 <li><a href="prime.html">Billionth prime</a></li>
 <li><a href="jev.html">Fast decision model</a></li>
 <li><a href="bayesian-rag.html">Bayesian Active RAG</a></li>
+<li><a href="deepfake.html">Deepfake detection</a></li>
 <li><a href="cuda-engine.html">CUDA engine</a></li>
 <li><a href="rtx-unlock.html">RTX 4070 unlock</a></li>
 <li><a href="multicore.html">Multicore server</a></li>
@@ -84,7 +85,7 @@
 <article class="prose">
 <p class="crumb"><a href="../index.html#below">Back to the story</a></p>
 <h1>my_cool_os</h1>
-<p class="lead">An operating system I wrote from scratch: about 7,200 lines of Rust and 136 lines of assembly. In an emulator it boots to a desktop with windows, a FAT32 disk, programs in protected user mode, a C compiler that runs inside it, and <mark>Doom</mark>.</p>
+<p class="lead">An operating system I wrote from scratch: 7,200 lines of Rust and 136 lines of assembly. In an emulator it boots to a desktop with windows, a FAT32 disk, programs in protected user mode, a C compiler that runs inside it, and <mark>Doom</mark>.</p>
 <blockquote class="page-q"><p>“What I cannot create, I do not understand.”</p><cite>Richard Feynman</cite></blockquote>
 <p>It started as a doubt: can I make my own OS? Trying it taught me paging, memory maps, mode switching and how the parts of a computer talk to each other.</p>
 
@@ -258,7 +259,7 @@ Launching interactive Shell...</code></pre>
 <figure class="dia wide"><div class="dia-frame">
 <svg viewBox="0 0 800 504" width="800" height="504" style="min-width:744px;max-width:976px" role="img" aria-label="my_cool_os architecture, top to bottom. User programs in Ring 3: doom.elf, TinyCC, C programs built with musl, and my small libc. They enter the kernel with the syscall instruction; an assembly stub saves a frame and a Rust dispatcher handles Linux x86-64 syscall numbers plus five of my own. The kernel: processes and a round-robin scheduler with a page table per process, memory with a frame allocator, heap and four-level paging, the FAT32 file system, the ELF loader, the window manager and shell, and interrupt handling. Drivers: ATA disk, PS/2 keyboard and mouse, framebuffer, serial, real-time clock and the timer. Hardware in QEMU: a disk image holding doom.elf, DOOM1.WAD and C sources."><defs><marker id="os1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker><marker id="os1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah k" d="M0,1 L10,5 L0,9 z"/></marker></defs>
 <rect class="grp" x="8" y="362" width="784" height="76" rx="8"/><text class="h" x="18" y="379">Drivers</text>
-<rect class="grp" x="8" y="196" width="784" height="150" rx="8"/><text class="h" x="18" y="213">Ring 0: the kernel, about 7,200 lines of Rust</text>
+<rect class="grp" x="8" y="196" width="784" height="150" rx="8"/><text class="h" x="18" y="213">Ring 0: the kernel, 7,200 lines of Rust</text>
 <rect class="grp" x="8" y="8" width="784" height="92" rx="8"/><text class="h" x="18" y="25">Ring 3: user programs, each in its own address space</text>
 <rect class="n k" x="22" y="32" width="180" height="56" rx="6"/>
 <text class="t" text-anchor="middle" x="112.0" y="56.8">doom.elf</text>
